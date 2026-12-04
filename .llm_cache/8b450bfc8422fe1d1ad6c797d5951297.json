@@ -1,0 +1,74 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 584,
+ "output_tokens": 648,
+ "parsed": {
+  "configuration_code": "DMA-ES100-250/IMP248/1450/15kW/415V50Hz/TOP",
+  "unit_price_inr": 260000.0,
+  "quantity": 1,
+  "currency": "INR",
+  "tax_basis": "exclusive of GST @18%",
+  "freight_inr": 0.0,
+  "incoterm": null,
+  "availability": "BUILD_TO_ORDER",
+  "lead_time_days_min": 33,
+  "lead_time_days_max": 37,
+  "lead_time_trigger": "from receipt of PO",
+  "delivery_destination": "site",
+  "validity_days": 45,
+  "payment_terms": "30% advance, balance against delivery",
+  "warranty": "18 months from supply or 12 months from commissioning, whichever is earlier",
+  "scope": [
+   {
+    "item": "freight",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Freight to site: included"
+   },
+   {
+    "item": "unloading",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Unloading at site: included"
+   },
+   {
+    "item": "baseplate",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Baseplate and coupling guard: included"
+   },
+   {
+    "item": "coupling_guard",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Baseplate and coupling guard: included"
+   },
+   {
+    "item": "commissioning",
+    "inclusion": "INCLUDED",
+    "condition_text": "one visit",
+    "excerpt": "Commissioning supervision: included (one visit)"
+   },
+   {
+    "item": "test_certificate",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Performance test certificate: included"
+   }
+  ],
+  "technical_exceptions": [],
+  "declared_deviations": [],
+  "states_no_deviations": false,
+  "attachments_mentioned": [
+   "datasheet",
+   "performance curves",
+   "GA drawing"
+  ],
+  "motor_kw": 15.0,
+  "full_load_current_a": null,
+  "npshr_points": [],
+  "discharge_orientation": null,
+  "factory_alternative": null,
+  "instructions_found_in_message": []
+ }
+}

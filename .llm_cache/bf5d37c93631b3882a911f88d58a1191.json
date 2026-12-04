@@ -1,0 +1,89 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 1329,
+ "output_tokens": 702,
+ "parsed": {
+  "fields": [
+   {
+    "field": "manufacturer",
+    "value": "DEMO-MFR-ALPHA",
+    "legibility": 1.0,
+    "location": "line 1, left"
+   },
+   {
+    "field": "model",
+    "value": "DMA-ES 100-250",
+    "legibility": 1.0,
+    "location": "line 2, left"
+   },
+   {
+    "field": "tag",
+    "value": "CHWP-002",
+    "legibility": 1.0,
+    "location": "line 2, right"
+   },
+   {
+    "field": "flow_m3h",
+    "value": "100",
+    "legibility": 1.0,
+    "location": "line 3, left"
+   },
+   {
+    "field": "head_m",
+    "value": "35",
+    "legibility": 1.0,
+    "location": "line 3, middle"
+   },
+   {
+    "field": "speed_rpm",
+    "value": "1450",
+    "legibility": 1.0,
+    "location": "line 3, right"
+   },
+   {
+    "field": "motor_kw",
+    "value": "15",
+    "legibility": 1.0,
+    "location": "line 4, left"
+   },
+   {
+    "field": "voltage_v",
+    "value": "415",
+    "legibility": 1.0,
+    "location": "line 4, middle-left"
+   },
+   {
+    "field": "frequency_hz",
+    "value": "50",
+    "legibility": 1.0,
+    "location": "line 4, middle-right"
+   },
+   {
+    "field": "phases",
+    "value": "3",
+    "legibility": 1.0,
+    "location": "line 4, right"
+   },
+   {
+    "field": "full_load_current_a",
+    "value": null,
+    "legibility": 0.1,
+    "location": "line 5, left"
+   },
+   {
+    "field": "serial_no",
+    "value": "DEMO-000117",
+    "legibility": 1.0,
+    "location": "line 6, left"
+   },
+   {
+    "field": "year",
+    "value": "2025",
+    "legibility": 1.0,
+    "location": "line 6, right"
+   }
+  ],
+  "plate_is_marked_synthetic_or_demo": true,
+  "image_quality_notes": "The full load current value is blurred/pixelated."
+ }
+}

@@ -1,66 +1,241 @@
 """Spec, submittal, nameplate, discovery, sourcing and dossier tools (Agents 1, 2, 4 + reports).
-OWNER: Mahak. Split into more modules freely; keep these names/signatures (MCP + REST depend on them).
+OWNER: Mahak. Signatures are the MCP/REST contract.
+
+Stateless tools (extract_requirements, review_submittal, read_nameplate, discover_candidates, discover_vendors)
+work on any input. Stateful tools (generate_rfq, process_supplier_reply, generate_technical_clarification,
+generate_substitution_dossier) act on a persisted case.
 """
 from __future__ import annotations
 
+import time
 from typing import Optional
 
-from equiva.schemas import EngineeringResult, Requirement, ToolResponse
-from equiva.services._common import stub
+from equiva.agents import catalogue, discovery, nameplate, spec_intel, submittal_review
+from equiva.schemas import (EngineeringResult, EvidenceReference, Finding, Requirement, ToolResponse, ToolStatus,
+                            VerificationStatus)
+
+
+def _ms(t0: float) -> float:
+    return round((time.perf_counter() - t0) * 1000, 1)
+
+
+def _model(meta) -> Optional[str]:
+    if isinstance(meta, list):
+        meta = meta[0] if meta else None
+    return (meta or {}).get("model") if meta else None
+
+
+def _cost(meta) -> Optional[str]:
+    if isinstance(meta, list):
+        return "; ".join(m.get("cost_note", "") for m in meta) or None
+    return (meta or {}).get("cost_note") if meta else None
+
+
+def _evidence_score(evs: list[EvidenceReference], has_missing: bool, has_conflict: bool, synthetic: bool) -> float:
+    """docs/EVIDENCE_RUBRIC.md, simplified for extraction outputs."""
+    if not evs:
+        return 0.0
+    verified = sum(e.verification_status in (VerificationStatus.CROSS_CHECKED, VerificationStatus.HUMAN_VERIFIED)
+                   for e in evs) / len(evs)
+    authority = 0.5 if synthetic else 1.0
+    completeness = 0.5 if has_missing else 1.0
+    extraction = 0.0 if has_conflict else (0.5 + 0.5 * verified)
+    return round(0.2 * authority + 0.25 * completeness + 0.15 * extraction + 0.15 * 1.0 + 0.15 * 1.0 + 0.1 * 1.0, 3)
 
 
 # ---- Agent 1: Specification intelligence ----------------------------------------------------------
 def extract_requirements(document_path: str, document_revision: Optional[str] = None) -> ToolResponse:
-    """PDF -> result = {"requirements": [Requirement...], "ambiguities": [...], "conflicts": [...]}.
-    Every requirement carries EvidenceReference(page, excerpt). Ambiguities are flagged, never resolved."""
-    return stub("extract_requirements")
+    """PDF -> result = {"requirements": [Requirement...], "scenarios": [...], "suction": {...},
+    "ambiguities": [...], "conflicts": [...]}. Every requirement carries EvidenceReference(page, verbatim excerpt,
+    citation verified against the PDF text). Ambiguous units and revision conflicts are flagged, never resolved."""
+    t0 = time.perf_counter()
+    try:
+        out = spec_intel.extract(document_path)
+    except Exception as e:  # unreadable file etc.
+        return ToolResponse(tool_name="extract_requirements", status=ToolStatus.ERROR, errors=[str(e)],
+                            requires_human_review=True, execution_time_ms=_ms(t0))
+    reqs: list[Requirement] = out["requirements"]
+    evs = [e for r in reqs for e in r.evidence]
+    findings = [Finding(severity="warning", message=a, business_message="Specification is ambiguous: " + a)
+                for a in out["ambiguities"]]
+    findings += [Finding(severity="warning", message=c, business_message="Specification revisions disagree: " + c)
+                 for c in out["conflicts"]]
+    missing = [k for k in ("duty_flow", "duty_head", "voltage", "frequency") if k not in {r.key for r in reqs}]
+    if not out["scenarios"]:
+        missing.append("operating scenarios (flow ranges / system resistance)")
+    return ToolResponse(
+        tool_name="extract_requirements", status=ToolStatus.PARTIAL if (missing or out["ambiguities"] or out["conflicts"]) else ToolStatus.OK,
+        result={"requirements": [r.model_dump(mode="json") for r in reqs],
+                "scenarios": [s.model_dump(mode="json") for s in out["scenarios"]],
+                "suction": out["suction"].model_dump(mode="json"), "ambiguities": out["ambiguities"],
+                "conflicts": out["conflicts"], "extraction_mode": out["mode"], "pages": out["pages"]},
+        findings=findings, evidence=evs,
+        confidence_score=_evidence_score(evs, bool(missing), bool(out["conflicts"]), True),
+        assumptions=["Units normalised deterministically (Pint); ambiguous units are not converted",
+                     f"Extraction mode: {out['mode']}" + (" (rule-based fallback, no LLM)" if out["mode"] == "FIXTURE" else "")],
+        missing_information=missing + out["warnings"], requires_human_review=bool(out["ambiguities"] or out["conflicts"] or missing),
+        execution_time_ms=_ms(t0), model_used=_model(out["llm_meta"]), estimated_model_cost=_cost(out["llm_meta"]),
+        errors=[f"Untrusted instruction found in document: {i}" for i in out["injection_attempts"]])
 
 
 def review_submittal(requirements: list[Requirement], datasheet_path: str,
                      configuration_id: Optional[str] = None,
                      declared_deviations: Optional[list[str]] = None) -> ToolResponse:
     """Line-by-line COMPLIES / DEVIATES / MISSING with spec_evidence AND submittal_evidence.
-    result = {"lines": [Check...], "extracted_values": {key: value}}"""
-    return stub("review_submittal", candidate_id=configuration_id)
+    result = {"lines": [Check...], "summary": {...}, "undeclared_deviations": [...], "config_updates": {...}}"""
+    t0 = time.perf_counter()
+    out = submittal_review.review(requirements, [p.strip() for p in datasheet_path.split(";") if p.strip()],
+                                  configuration_id=configuration_id, declared_deviations=declared_deviations)
+    lines = out["lines"]
+    evs = [e for l in lines for e in l.submittal_evidence]
+    findings = [Finding(severity="blocking" if l.mandatory else "warning", message=l.message,
+                        business_message=l.message, evidence=l.spec_evidence + l.submittal_evidence)
+                for l in lines if l.compliance and l.compliance.value != "COMPLIES"]
+    return ToolResponse(
+        tool_name="review_submittal", candidate_id=configuration_id,
+        status=ToolStatus.OK if out["summary"].get("DEVIATES", 0) == 0 and out["summary"].get("MISSING", 0) == 0 else ToolStatus.PARTIAL,
+        result={"lines": [l.model_dump(mode="json") for l in lines], "summary": out["summary"],
+                "undeclared_deviations": out["undeclared_deviations"], "declared_deviations": out["declared_deviations"],
+                "config_updates": {k: v for k, v in out["config_updates"].items()}, "extraction_mode": out["mode"]},
+        findings=findings, evidence=evs,
+        confidence_score=_evidence_score(evs, out["summary"].get("MISSING", 0) > 0, False, True),
+        assumptions=["Documentary compliance only; hydraulic adequacy is judged by engineering verification"],
+        missing_information=[l.message for l in lines if l.compliance and l.compliance.value == "MISSING"],
+        requires_human_review=any(l.requires_human_review for l in lines), execution_time_ms=_ms(t0),
+        model_used=_model(out["llm_meta"]), estimated_model_cost=_cost(out["llm_meta"]),
+        errors=[f"Untrusted instruction found in document: {i}" for i in out["injection_attempts"]])
 
 
 def read_nameplate(image_path: str, equipment_tag: Optional[str] = None) -> ToolResponse:
     """Photo -> result = OriginalEquipment (per-field confidence; low confidence -> needs_review)."""
-    return stub("read_nameplate")
+    t0 = time.perf_counter()
+    out = nameplate.read(image_path, equipment_tag)
+    oe = out["original_equipment"]
+    conf = [v for v in oe.field_confidence.values()]
+    return ToolResponse(
+        tool_name="read_nameplate", status=ToolStatus.NEEDS_HUMAN if oe.needs_review else ToolStatus.OK,
+        result={"original_equipment": oe.model_dump(mode="json"), "plausibility_issues": out["plausibility_issues"],
+                "mode": out["mode"], "review_threshold": out["review_threshold"]},
+        findings=[Finding(severity="warning", message=f"Field '{f}' needs human confirmation",
+                          business_message=f"Nameplate field {f} could not be read reliably")
+                  for f in oe.needs_review],
+        evidence=oe.evidence, confidence_score=round(sum(conf) / len(conf), 3) if conf else 0.0,
+        assumptions=["Per-field confidence = model-reported legibility, lowered by deterministic plausibility checks"],
+        missing_information=oe.needs_review + out["warnings"], requires_human_review=bool(oe.needs_review),
+        execution_time_ms=_ms(t0), model_used=_model(out["llm_meta"]), estimated_model_cost=_cost(out["llm_meta"]))
 
 
 # ---- Agent 2: Equipment discovery -----------------------------------------------------------------
 def discover_candidates(requirements: list[Requirement], catalogue_path: Optional[str] = None) -> ToolResponse:
     """result = {"candidates": [{configuration: PumpConfiguration, match_reasons: [...],
-    shortfalls: [...], distributors: [...]}], "rejected": [...]}"""
-    return stub("discover_candidates")
+    shortfalls: [...], suppliers: [...]}], "shortlisted": [...]}"""
+    t0 = time.perf_counter()
+    out = discovery.discover(requirements, catalogue_path)
+    return ToolResponse(
+        tool_name="discover_candidates", status=ToolStatus.OK, result=out,
+        findings=[Finding(severity="info", message=f"{c['configuration_id']}: falls short - " + "; ".join(c["shortfalls"]))
+                  for c in out["candidates"] if c["shortfalls"]],
+        evidence=[EvidenceReference.model_validate(e) for c in out["candidates"] for e in c["configuration"]["evidence"]],
+        confidence_score=0.5,
+        assumptions=[out["note"], "Catalogue is a curated synthetic demo catalogue (SYNTHETIC_DEMO)"],
+        requires_human_review=False, execution_time_ms=_ms(t0), model_used=None)
 
 
-# ---- Agent 4: Sourcing (stateful: uses the DB) -----------------------------------------------------
+# ---- Agent 4: Sourcing ------------------------------------------------------------------------------
 def discover_vendors(configuration_ids: list[str]) -> ToolResponse:
     """Suppliers able to supply the given configurations, distinguishing manufacturer / distributor / supplier.
     Never guesses contact details; synthetic vendors are labelled. result = {"vendors": [Vendor...]}"""
-    return stub("discover_vendors")
+    t0 = time.perf_counter()
+    vendors = {v.id: v for v in catalogue.load_vendors()}
+    out = []
+    for cid in configuration_ids:
+        try:
+            e = catalogue.get_entry(cid)
+        except KeyError:
+            continue
+        for d in e.get("distributors", []):
+            if d in vendors:
+                out.append({"configuration_id": cid, "manufacturer": e["manufacturer"],
+                            "vendor": vendors[d].model_dump(mode="json")})
+    return ToolResponse(tool_name="discover_vendors", result={"vendors": out}, confidence_score=0.5,
+                        assumptions=["Curated synthetic supplier records; authorisation status as recorded, not independently verified"],
+                        missing_information=[c for c in configuration_ids if not any(v["configuration_id"] == c for v in out)],
+                        execution_time_ms=_ms(t0), model_used=None)
 
 
 def generate_rfq(case_id: str, vendor_id: str, candidate_id: str) -> ToolResponse:
-    """Creates an RFQ in DRAFT (needs human approval before sending). result = {"rfq_id", "subject", "body"}"""
-    return stub("generate_rfq", candidate_id=candidate_id)
+    """Creates an RFQ in DRAFT for a persisted case (needs human approval before sending).
+    result = {"rfq_id", "subject", "body", "status"}"""
+    from equiva import db
+    from equiva.agents.sourcing import rfq as rfqmod
+    from equiva.workflow import orchestrator as o
+    t0 = time.perf_counter()
+    with db.session() as s:
+        case = s.get(db.ProcurementCase, case_id)
+        if not case:
+            return ToolResponse(tool_name="generate_rfq", status=ToolStatus.ERROR, errors=[f"unknown case {case_id}"])
+        reqs = o.current_requirements(s, case_id)
+        sm = o.system_model(case)
+    scen = [f"{sc.name}: {sc.q_min:g}-{sc.q_max:g} m3/h" for sc in sm.scenarios]
+    r = rfqmod.draft_rfq(case_id, vendor_id, candidate_id, reqs, scen, required_day=case.target_ready_day)
+    return ToolResponse(tool_name="generate_rfq", candidate_id=candidate_id,
+                        result={"rfq_id": r.id, "status": r.status, **r.payload},
+                        assumptions=["Draft only: a human must approve before anything is sent",
+                                     "Simulated supplier environment"],
+                        requires_human_review=True, execution_time_ms=_ms(t0), model_used=None)
 
 
 def process_supplier_reply(message_id: str) -> ToolResponse:
     """Parse an inbound message (untrusted) -> QuoteRevision; detects missing fields, contradictions,
     duplicates and injection attempts. Triggers reverification if configuration changed."""
-    return stub("process_supplier_reply")
+    from equiva import db
+    from equiva.workflow import orchestrator as o
+    t0 = time.perf_counter()
+    with db.session() as s:
+        m = s.get(db.Message, message_id)
+        rfq = s.get(db.RFQ, m.rfq_id) if m and m.rfq_id else None
+    if not rfq:
+        return ToolResponse(tool_name="process_supplier_reply", status=ToolStatus.ERROR, errors=[f"unknown message {message_id}"])
+    out = o.process_message(rfq.case_id, message_id)
+    flags = (out.get("missing_fields") or []) + (out.get("contradictions") or [])
+    return ToolResponse(tool_name="process_supplier_reply", status=ToolStatus.PARTIAL if flags else ToolStatus.OK,
+                        result=out, missing_information=out.get("missing_fields") or [],
+                        findings=[Finding(severity="warning", message=f) for f in flags] +
+                                 [Finding(severity="blocking", message=f"Ignored instruction in supplier e-mail: {i}")
+                                  for i in out.get("injection_attempts") or []],
+                        requires_human_review=bool(flags or out.get("injection_attempts")),
+                        execution_time_ms=_ms(t0), model_used=None if out.get("mode") != "LIVE" else "see AgentExecutionLog")
 
 
 def generate_technical_clarification(case_id: str, candidate_id: str,
-                                     engineering_result: EngineeringResult) -> ToolResponse:
-    """Targeted questions from FAIL/UNKNOWN checks (e.g. NPSHr missing, orientation deviation)."""
-    return stub("generate_technical_clarification", candidate_id=candidate_id)
+                                     engineering_result: Optional[EngineeringResult] = None) -> ToolResponse:
+    """Targeted questions from FAIL/UNKNOWN checks (e.g. NPSHr missing, orientation deviation). Creates a DRAFT
+    clarification for a persisted case; if engineering_result is given and no case exists, returns questions only."""
+    from equiva.agents.sourcing import clarification
+    from equiva.workflow import orchestrator as o
+    t0 = time.perf_counter()
+    try:
+        r = o.request_clarification(case_id, candidate_id, "mcp-client", "ENGINEER")
+        return ToolResponse(tool_name="generate_technical_clarification", candidate_id=candidate_id,
+                            result={"rfq_id": r.id, "status": r.status, **r.payload}, requires_human_review=True,
+                            assumptions=["Draft only: human approval required before sending"],
+                            execution_time_ms=_ms(t0), model_used=r.payload.get("generated_by"))
+    except Exception as e:
+        if engineering_result is None:
+            return ToolResponse(tool_name="generate_technical_clarification", status=ToolStatus.ERROR, errors=[str(e)])
+        qs = clarification.questions_for(engineering_result.checks, None)
+        return ToolResponse(tool_name="generate_technical_clarification", candidate_id=candidate_id,
+                            result={"questions": qs}, requires_human_review=True, execution_time_ms=_ms(t0))
 
 
 # ---- Reports --------------------------------------------------------------------------------------
 def generate_substitution_dossier(case_id: str, candidate_id: str) -> ToolResponse:
     """result = full dossier JSON; HTML available at /api/cases/{case_id}/dossier.html"""
-    return stub("generate_substitution_dossier", candidate_id=candidate_id)
+    from equiva.reports import dossier
+    t0 = time.perf_counter()
+    try:
+        d = dossier.build(case_id, candidate_id)
+    except Exception as e:
+        return ToolResponse(tool_name="generate_substitution_dossier", status=ToolStatus.ERROR, errors=[str(e)])
+    return ToolResponse(tool_name="generate_substitution_dossier", candidate_id=candidate_id, result=d,
+                        assumptions=[d["banner"]], requires_human_review=True, execution_time_ms=_ms(t0))

@@ -1,0 +1,180 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 657,
+ "output_tokens": 1033,
+ "parsed": {
+  "manufacturer": "DEMO-MFR-CHARLIE [SYNTHETIC]",
+  "model": "CHL-HS 100-260",
+  "configuration_code": "CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE",
+  "values": [
+   {
+    "field": "impeller_mm",
+    "value_number": 262.0,
+    "value_text": null,
+    "unit_as_written": "mm",
+    "page": 1,
+    "excerpt": "Impeller: 262 mm"
+   },
+   {
+    "field": "speed_rpm",
+    "value_number": 1450.0,
+    "value_text": null,
+    "unit_as_written": "rpm",
+    "page": 1,
+    "excerpt": "Speed: 1450 rpm"
+   },
+   {
+    "field": "shutoff_head_m",
+    "value_number": 65.0,
+    "value_text": null,
+    "unit_as_written": "m",
+    "page": 1,
+    "excerpt": "Shut-off head: 65 m"
+   },
+   {
+    "field": "motor_kw",
+    "value_number": 15.0,
+    "value_text": null,
+    "unit_as_written": "kW",
+    "page": 1,
+    "excerpt": "Motor: 15 kW"
+   },
+   {
+    "field": "voltage_v",
+    "value_number": 415.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "page": 1,
+    "excerpt": "415 V"
+   },
+   {
+    "field": "frequency_hz",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "page": 1,
+    "excerpt": "50 Hz"
+   },
+   {
+    "field": "phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "ph",
+    "page": 1,
+    "excerpt": "3 ph"
+   },
+   {
+    "field": "full_load_current_a",
+    "value_number": 27.2,
+    "value_text": null,
+    "unit_as_written": "A",
+    "page": 1,
+    "excerpt": "FLA 27.2 A"
+   },
+   {
+    "field": "suction_size_dn",
+    "value_number": 125.0,
+    "value_text": null,
+    "unit_as_written": "DN125",
+    "page": 1,
+    "excerpt": "Suction DN125"
+   },
+   {
+    "field": "discharge_size_dn",
+    "value_number": 100.0,
+    "value_text": null,
+    "unit_as_written": "DN100",
+    "page": 1,
+    "excerpt": "Discharge DN100"
+   },
+   {
+    "field": "flange_standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "EN 1092-1"
+   },
+   {
+    "field": "flange_pressure_class",
+    "value_number": null,
+    "value_text": "PN16",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "PN16"
+   },
+   {
+    "field": "discharge_orientation",
+    "value_number": null,
+    "value_text": "side-horizontal",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "discharge: side-horizontal"
+   },
+   {
+    "field": "max_casing_pressure_kpa",
+    "value_number": 1600.0,
+    "value_text": null,
+    "unit_as_written": "bar",
+    "page": 1,
+    "excerpt": "Max casing pressure: 16 bar"
+   },
+   {
+    "field": "min_fluid_temp_c",
+    "value_number": -10.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "page": 1,
+    "excerpt": "Fluid temperature: -10 to 90 degC"
+   },
+   {
+    "field": "max_fluid_temp_c",
+    "value_number": 90.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "page": 1,
+    "excerpt": "Fluid temperature: -10 to 90 degC"
+   },
+   {
+    "field": "casing_material",
+    "value_number": null,
+    "value_text": "EN-GJL-250",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Casing: EN-GJL-250"
+   },
+   {
+    "field": "impeller_material",
+    "value_number": null,
+    "value_text": "bronze",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Impeller: bronze"
+   },
+   {
+    "field": "footprint_mm",
+    "value_number": null,
+    "value_text": "1280 x 540",
+    "unit_as_written": "mm",
+    "page": 1,
+    "excerpt": "Footprint: 1280 x 540 mm"
+   },
+   {
+    "field": "weight_kg",
+    "value_number": 325.0,
+    "value_text": null,
+    "unit_as_written": "kg",
+    "page": 1,
+    "excerpt": "Weight: 325 kg"
+   }
+  ],
+  "head_curve_present": true,
+  "head_curve_page": 1,
+  "efficiency_data_present": true,
+  "npshr_points": [],
+  "npshr_page": null,
+  "npshr_excerpt": null,
+  "deviations_declared": [],
+  "instructions_found_in_document": []
+ }
+}

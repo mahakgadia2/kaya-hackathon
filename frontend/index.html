@@ -1,3 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Equiva</title></head>
-<body><h1>Equiva - Proof Before Procurement</h1><p>Frontend placeholder (owner: Mahak). API health: <a href="/api/health">/api/health</a></p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equiva — Proof Before Procurement</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>equiva.</b><div>Proof before procurement</div></div>
+    <h4>Projects</h4>
+    <div id="projects"></div>
+    <h4>Demo controls</h4>
+    <div class="ctl">
+      <div class="small" style="color:#9fb1c2;margin-bottom:4px">Simulated project day: <b id="simday" style="color:#fff">–</b></div>
+      <button class="btn small" id="btnAdvance" title="Moves the simulated clock; supplier replies and follow-ups are processed">Advance clock +1 day</button>
+      <button class="btn small" id="btnReset">Reset demo data</button>
+    </div>
+    <div class="foot">
+      <div>AI: <span id="llmMode">…</span></div>
+      <div style="margin-top:6px">All manufacturers, products, vendors, prices and e-mails are <b>synthetic</b>. Supplier e-mail is <b>simulated</b>. Screening results require responsible engineering review.</div>
+      <div style="margin-top:6px"><a href="/docs" style="color:#8fc7d2">REST API</a> · MCP: <span class="mono">python -m equiva.mcp_server</span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div class="title"><b id="caseTitle">No case selected</b><div id="caseSub"></div></div>
+      <span id="caseState"></span>
+      <a class="btn small" id="dossierLink" target="_blank">Dossier</a>
+      <div class="roles" id="roles">
+        <button data-role="ENGINEER">Engineer</button><button data-role="MANAGER">Manager</button><button data-role="PROCUREMENT">Procurement</button>
+      </div>
+      <div class="rolenote">Demo role switcher — not authentication</div>
+      <div class="bell" id="bell" title="Notifications">🔔<span id="bellCount" hidden>0</span></div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+    <section class="content" id="content"><div class="empty">Loading…</div></section>
+  </main>
+</div>
+<div id="drawer" class="drawer" hidden></div>
+<div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
+<script src="app.js"></script>
+<script src="views.js"></script>
+</body>
+</html>

@@ -18,8 +18,8 @@ def questions_for(checks: list[Check], configuration_code: Optional[str], q_rang
     for c in checks:
         key = c.requirement_key
         bad = c.status in (CheckStatus.FAIL, CheckStatus.UNKNOWN) or c.compliance in (ComplianceStatus.DEVIATES, ComplianceStatus.MISSING)
-        if not bad or key in seen:
-            continue
+        if not bad or key in seen or key.startswith("spool_") or (not c.mandatory and c.category != "unsupported"):
+            continue   # our own site modification / non-mandatory items are not supplier questions
         seen.add(key)
         if key in ("npshr_curve",) or (c.category == "suction" and c.status == CheckStatus.UNKNOWN):
             qs.append(f"Please provide NPSH required (3% head drop) at {q_range[0]:g}-{q_range[1]:g} m3/h for the exact "
@@ -49,7 +49,7 @@ def questions_for(checks: list[Check], configuration_code: Optional[str], q_rang
             qs.append(f"Please confirm {c.requirement_key.replace('_', ' ')} for {code} (required: {c.required}).")
         elif c.status == CheckStatus.FAIL:
             qs.append(f"{c.message}. Please advise whether a compliant configuration is available.")
-    return qs
+    return list(dict.fromkeys(qs))
 
 
 def polish(questions: list[str], vendor_name: str, rfq_id: str, case_id: Optional[str] = None) -> tuple[Optional[str], str]:

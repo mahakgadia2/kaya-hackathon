@@ -1,0 +1,73 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 534,
+ "output_tokens": 632,
+ "parsed": {
+  "configuration_code": "CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE",
+  "unit_price_inr": 230000.0,
+  "quantity": 1,
+  "currency": "INR",
+  "tax_basis": "exclusive of GST 18%",
+  "freight_inr": null,
+  "incoterm": null,
+  "availability": "SUPPLIER_REPORTED_STOCK",
+  "lead_time_days_min": 12,
+  "lead_time_days_max": 16,
+  "lead_time_trigger": "from PO",
+  "delivery_destination": "site",
+  "validity_days": 30,
+  "payment_terms": "100% against delivery",
+  "warranty": "18 months",
+  "scope": [
+   {
+    "item": "freight",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Freight and unloading to site: included."
+   },
+   {
+    "item": "unloading",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Freight and unloading to site: included."
+   },
+   {
+    "item": "baseplate",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Baseplate, coupling guard: included."
+   },
+   {
+    "item": "coupling_guard",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Baseplate, coupling guard: included."
+   },
+   {
+    "item": "commissioning",
+    "inclusion": "INCLUDED",
+    "condition_text": "one visit",
+    "excerpt": "Commissioning: included (one visit)."
+   },
+   {
+    "item": "test_certificate",
+    "inclusion": "INCLUDED",
+    "condition_text": null,
+    "excerpt": "Test certificate: included."
+   }
+  ],
+  "technical_exceptions": [],
+  "declared_deviations": [],
+  "states_no_deviations": true,
+  "attachments_mentioned": [
+   "datasheet",
+   "head/efficiency curves"
+  ],
+  "motor_kw": 15.0,
+  "full_load_current_a": null,
+  "npshr_points": [],
+  "discharge_orientation": "SIDE",
+  "factory_alternative": null,
+  "instructions_found_in_message": []
+ }
+}

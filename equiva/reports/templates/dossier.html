@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Substitution dossier {{ d.case.tag }}</title>
+<style>
+ body{font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d2733;max-width:1100px;margin:24px auto;padding:0 16px}
+ h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;border-bottom:1px solid #d6dde4;padding-bottom:4px;margin-top:28px}
+ .banner{background:#fff4e5;border:1px solid #f0b45a;padding:10px 12px;border-radius:4px;font-weight:600}
+ table{border-collapse:collapse;width:100%;margin:8px 0} th,td{border:1px solid #d6dde4;padding:4px 6px;text-align:left;vertical-align:top}
+ th{background:#f2f5f8} .PASS,.COMPLIES{color:#16794a;font-weight:600} .FAIL,.DEVIATES,.INCOMPATIBLE{color:#b42318;font-weight:600}
+ .UNKNOWN,.MISSING,.INSUFFICIENT_EVIDENCE{color:#9a6700;font-weight:600} .CONDITIONAL_EQUIVALENT{color:#9a6700;font-weight:600}
+ .DIRECT_EQUIVALENT{color:#16794a;font-weight:600} .muted{color:#5b6b7b} .sel{background:#eef6ff}
+ pre{white-space:pre-wrap;background:#f7f9fb;padding:8px;border:1px solid #e3e8ee}
+</style></head><body>
+<div class="banner">{{ d.banner }}</div>
+<h1>Substitution dossier — {{ d.case.tag }}</h1>
+<div class="muted">{{ d.project.name }} · case {{ d.case.id }} · state {{ d.case.state }} · simulated project day {{ d.project.sim_day }} · requirements rev {{ d.case.requirements_revision }}</div>
+<p>{{ d.case.reason }} Budget ₹{{ "{:,}".format(d.case.budget_inr or 0) }}; equipment required in service by day {{ d.case.target_ready_day }}.</p>
+
+<h2>Requirements (with sources)</h2>
+<table><tr><th>Requirement</th><th>Value</th><th>Mandatory</th><th>Source</th><th>Flags</th></tr>
+{% for r in d.requirements %}<tr><td>{{ r.label }}</td><td>{{ r.value }} {{ r.unit or '' }}</td><td>{{ 'yes' if r.mandatory else 'preferred' }}</td>
+<td>{% for e in r.evidence %}{{ e.document_title }} p.{{ e.page }} ({{ e.verification_status }})<br>{% endfor %}</td>
+<td>{{ r.ambiguity or '' }} {{ r.conflict or '' }}</td></tr>{% endfor %}</table>
+
+<h2>Operating scenarios</h2>
+<table><tr><th>Scenario</th><th>K (H=K·Q², Q m³/h)</th><th>Allowed flow</th></tr>
+{% for s in d.scenarios %}<tr><td>{{ s.name }}</td><td>{{ s.k_system }}</td><td>{{ s.q_min }}–{{ s.q_max }} m³/h</td></tr>{% endfor %}</table>
+
+{% if d.original_equipment %}<h2>Original equipment (nameplate)</h2>
+<table><tr><th>Field</th><th>Value</th><th>Confidence</th></tr>
+{% for k,v in d.original_equipment.fields.items() %}<tr><td>{{ k }}</td><td>{{ v if v is not none else '—' }}</td><td>{{ d.original_equipment.field_confidence.get(k) }}</td></tr>{% endfor %}</table>{% endif %}
+
+<h2>Candidates</h2>
+<table><tr><th>Candidate</th><th>Configuration</th><th>Classification</th><th>Operating points (m³/h)</th><th>Quote</th><th>Modification</th></tr>
+{% for c in d.candidates %}<tr class="{{ 'sel' if c.id == d.selected_candidate_id else '' }}"><td>{{ c.label }}</td>
+<td>{{ c.configuration.manufacturer }} {{ c.configuration.model }}<br><span class="muted">{{ c.configuration.configuration_code }} (rev {{ c.configuration_revision }})</span></td>
+<td class="{{ c.classification }}">{{ c.classification }}</td>
+<td>{% if c.engineering %}{% for op in c.engineering.operating_points %}{{ op.scenario }}: <span class="{{ op.status }}">{{ '%.2f'|format(op.q_m3h) if op.q_m3h is not none else '—' }}</span><br>{% endfor %}{% endif %}</td>
+<td>{% if c.quote %}₹{{ "{:,}".format(c.quote.unit_price_inr or 0) }}, {{ c.quote.lead_time_days_min }}–{{ c.quote.lead_time_days_max }} d {{ c.quote.lead_time_trigger or '' }} ({{ c.quote.availability }}) rev {{ c.quote.revision }}{% else %}—{% endif %}</td>
+<td>{% if c.modification %}{{ c.modification.type_id }} ΔK={{ c.modification.delta_k }} ₹{{ "{:,}".format(c.modification.cost_inr or 0) }}{% else %}—{% endif %}</td></tr>{% endfor %}</table>
+
+{% for c in d.candidates if c.id == d.selected_candidate_id %}
+<h2>Compliance matrix — {{ c.label }}</h2>
+<table><tr><th>Check</th><th>Scenario</th><th>Required</th><th>Observed</th><th>Status</th><th>Evidence</th></tr>
+{% for k in c.engineering.checks %}<tr><td>{{ k.requirement_key }}<br><span class="muted">{{ k.category }}{{ '' if k.mandatory else ' · non-mandatory' }}</span></td><td>{{ k.scenario or '' }}</td><td>{{ k.required or '' }}</td><td>{{ k.observed or '' }}</td><td class="{{ k.status }}">{{ k.status }}</td>
+<td class="muted">{{ k.message }}{% for e in k.spec_evidence %}<br>spec: {{ e.document_title }} p.{{ e.page }}{% endfor %}{% for e in k.submittal_evidence %}<br>submittal: {{ e.document_title }} p.{{ e.page }}{% endfor %}</td></tr>{% endfor %}</table>
+{% if c.submittal %}<h2>Submittal review — {{ c.label }}</h2>
+<table><tr><th>Item</th><th>Required</th><th>Submittal</th><th>Status</th><th>Declared by vendor?</th><th>Spec / submittal page</th></tr>
+{% for l in c.submittal.lines %}<tr><td>{{ l.requirement_key }}</td><td>{{ l.required }}</td><td>{{ l.observed or '—' }}</td><td class="{{ l.compliance }}">{{ l.compliance }}</td>
+<td>{{ '' if l.deviation_declared_by_vendor is none else ('yes' if l.deviation_declared_by_vendor else 'NO') }}</td>
+<td>{% for e in l.spec_evidence %}spec p.{{ e.page }} {% endfor %}{% for e in l.submittal_evidence %}· {{ e.document_title }} p.{{ e.page }} {% endfor %}</td></tr>{% endfor %}</table>{% endif %}
+{% if c.commercial %}<h2>Cost and readiness — {{ c.label }}</h2><pre>{{ c.commercial | tojson(indent=2) }}</pre>{% endif %}
+{% endfor %}
+
+{% if d.leveling %}<h2>Bid leveling</h2><pre>{{ d.leveling.result | tojson(indent=2) }}</pre>{% endif %}
+{% if d.ranking %}<h2>Ranking</h2><pre>{{ d.ranking.result | tojson(indent=2) }}</pre>{% endif %}
+
+<h2>Supplier communications (simulated)</h2>
+<table><tr><th>Day</th><th>Dir</th><th>RFQ</th><th>Subject</th><th>Generated by</th></tr>
+{% for m in d.communications %}<tr><td>{{ m.sim_day }}</td><td>{{ m.direction }}</td><td>{{ m.rfq_id }}</td><td>{{ m.subject }}</td><td class="muted">{{ m.generated_by }}</td></tr>{% endfor %}</table>
+
+<h2>Approvals</h2>
+<table><tr><th>Kind</th><th>Decision</th><th>By</th><th>Candidate / revisions</th><th>Comments</th></tr>
+{% for a in d.approvals %}<tr><td>{{ a.kind }}</td><td>{{ a.decision }}{% if a.voided_reason %}<br><span class="muted">{{ a.voided_reason }}</span>{% endif %}</td><td>{{ a.actor }} ({{ a.role }})</td>
+<td>{{ a.candidate_id }} · cfg r{{ a.configuration_revision }} · quote r{{ a.quote_revision }} · req r{{ a.requirements_revision }}{% if a.check_id %} · check {{ a.check_id }}{% endif %}</td><td>{{ a.comments }}</td></tr>{% endfor %}</table>
+
+<h2>Release status</h2>
+{% if d.release_gate and d.release_gate.result %}<p>Release allowed: <b>{{ d.release_gate.result.allowed }}</b></p><ul>{% for r in d.release_gate.result.blocking_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+{% else %}<p class="muted">Release gate not evaluated.</p>{% endif %}
+{% for p in d.purchase_orders %}<p>PO {{ p.id }} — {{ p.status }} (SIMULATED)</p>{% endfor %}
+</body></html>

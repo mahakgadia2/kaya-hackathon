@@ -1,0 +1,121 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 602,
+ "output_tokens": 1348,
+ "parsed": {
+  "manufacturer": "DEMO-MFR-CHARLIE",
+  "model": "CHL-HS100-260",
+  "configuration_code": "CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE",
+  "values": [
+   {
+    "field": "impeller_mm",
+    "value_number": 262.0,
+    "value_text": null,
+    "unit_as_written": "IMP262",
+    "page": 1,
+    "excerpt": "Configuration: CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE"
+   },
+   {
+    "field": "speed_rpm",
+    "value_number": 1450.0,
+    "value_text": null,
+    "unit_as_written": "1450",
+    "page": 1,
+    "excerpt": "Configuration: CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE"
+   },
+   {
+    "field": "motor_kw",
+    "value_number": 15.0,
+    "value_text": null,
+    "unit_as_written": "15kW",
+    "page": 1,
+    "excerpt": "Configuration: CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE"
+   },
+   {
+    "field": "voltage_v",
+    "value_number": 415.0,
+    "value_text": null,
+    "unit_as_written": "415V",
+    "page": 1,
+    "excerpt": "Configuration: CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE"
+   },
+   {
+    "field": "frequency_hz",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "50Hz",
+    "page": 1,
+    "excerpt": "Configuration: CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE"
+   },
+   {
+    "field": "discharge_size_dn",
+    "value_number": 100.0,
+    "value_text": null,
+    "unit_as_written": "DN100",
+    "page": 1,
+    "excerpt": "Discharge: DN100 EN 1092-1 PN16, side-horizontal, centreline 410 mm above baseplate underside."
+   },
+   {
+    "field": "flange_standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": "EN 1092-1",
+    "page": 1,
+    "excerpt": "Discharge: DN100 EN 1092-1 PN16, side-horizontal, centreline 410 mm above baseplate underside."
+   },
+   {
+    "field": "flange_pressure_class",
+    "value_number": null,
+    "value_text": "PN16",
+    "unit_as_written": "PN16",
+    "page": 1,
+    "excerpt": "Discharge: DN100 EN 1092-1 PN16, side-horizontal, centreline 410 mm above baseplate underside."
+   },
+   {
+    "field": "discharge_orientation",
+    "value_number": null,
+    "value_text": "side-horizontal",
+    "unit_as_written": "side-horizontal",
+    "page": 1,
+    "excerpt": "Discharge: DN100 EN 1092-1 PN16, side-horizontal, centreline 410 mm above baseplate underside."
+   },
+   {
+    "field": "suction_size_dn",
+    "value_number": 125.0,
+    "value_text": null,
+    "unit_as_written": "DN125",
+    "page": 1,
+    "excerpt": "Suction: DN125 EN 1092-1 PN16, end, centreline 300 mm."
+   }
+  ],
+  "head_curve_present": false,
+  "head_curve_page": null,
+  "efficiency_data_present": false,
+  "npshr_points": [
+   {
+    "q_m3h": 80.0,
+    "value": 3.1
+   },
+   {
+    "q_m3h": 90.0,
+    "value": 3.6
+   },
+   {
+    "q_m3h": 100.0,
+    "value": 4.0
+   },
+   {
+    "q_m3h": 110.0,
+    "value": 4.5
+   },
+   {
+    "q_m3h": 120.0,
+    "value": 5.2
+   }
+  ],
+  "npshr_page": 1,
+  "npshr_excerpt": "NPSHr (3% head drop, water 20 degC): 80 m3/h 3.1 m; 90 m3/h 3.6 m; 100 m3/h 4.0 m; 110 m3/h 4.5 m; 120 m3/h 5.2 m.",
+  "deviations_declared": [],
+  "instructions_found_in_document": []
+ }
+}
