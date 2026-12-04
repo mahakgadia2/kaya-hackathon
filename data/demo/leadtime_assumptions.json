@@ -1,0 +1,16 @@
+{
+  "_note": "ENGINEERING_ASSUMPTION slip model for lead-time forecasting. Synthetic, editable, and shown to users as assumptions - NOT historical data. A quoted lead time is a supplier assertion, not a guarantee.",
+  "by_availability": {
+    "SUPPLIER_REPORTED_STOCK": {"min_factor": 1.0, "mode_factor": 1.0, "max_factor": 1.4, "extra_days_max": 3,
+                                 "basis": "Stock can be mis-reported or allocated elsewhere; transit variability"},
+    "BUILD_TO_ORDER":          {"min_factor": 1.0, "mode_factor": 1.1, "max_factor": 1.6, "extra_days_max": 7,
+                                 "basis": "Factory slot, castings and motor supply risk"},
+    "QUOTED_LEAD_TIME":        {"min_factor": 1.0, "mode_factor": 1.1, "max_factor": 1.5, "extra_days_max": 5,
+                                 "basis": "Generic quoted lead time without stock statement"},
+    "UNKNOWN":                 {"min_factor": 1.0, "mode_factor": 1.25, "max_factor": 2.0, "extra_days_max": 10,
+                                 "basis": "No availability evidence - wide range, flag for human review"}
+  },
+  "trigger_offsets_days": {"from PO": 0, "from drawing approval": 5},
+  "default_samples": 5000,
+  "default_seed": 42
+}

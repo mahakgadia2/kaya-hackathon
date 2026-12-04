@@ -1,0 +1,20 @@
+{
+  "_note": "SYNTHETIC_DEMO supplier e-mails replayed by SimulatedEmailTransport.",
+  "vendor_id": "ven_1",
+  "configuration_id": "cfg_A",
+  "responses": [
+    {
+      "trigger": "rfq", "delay_days": 2,
+      "subject": "RE: {rfq_id} | Chilled-water pump CHWP-001 | Quotation",
+      "body": "Dear Sir/Madam,\n\nThank you for your enquiry {rfq_id}. We are pleased to quote as follows (SIMULATED DEMO QUOTATION):\n\nItem: DEMO-MFR-ALPHA DMA-ES 100-250, configuration DMA-ES100-250/IMP248/1450/15kW/415V50Hz/TOP\nQuantity: 1 no.\nUnit price: INR 2,60,000 (exclusive of GST @18%)\nFreight to site: included\nUnloading at site: included\nBaseplate and coupling guard: included\nCommissioning supervision: included (one visit)\nPerformance test certificate: included\n\nAvailability: build to order. Lead time 33-37 days from receipt of PO; delivery to site.\nQuote validity: 45 days.\nPayment: 30% advance, balance against delivery.\nWarranty: 18 months from supply or 12 months from commissioning, whichever is earlier.\n\nAttached: datasheet, performance curves (head, efficiency, NPSHr), GA drawing.\n\nRegards,\nSales Desk, DEMO Supplier One [SYNTHETIC]",
+      "attachments": ["datasheets/DMA-ES100-250.pdf"]
+    }
+  ],
+  "expected_extraction": {
+    "unit_price_inr": 260000, "quantity": 1, "tax_basis": "exclusive of GST 18%", "freight_inr": 0,
+    "availability": "BUILD_TO_ORDER", "lead_time_days_min": 33, "lead_time_days_max": 37, "lead_time_trigger": "from PO",
+    "validity_days": 45,
+    "scope": {"freight": "INCLUDED", "unloading": "INCLUDED", "baseplate": "INCLUDED", "coupling_guard": "INCLUDED",
+              "commissioning": "INCLUDED", "test_certificate": "INCLUDED"}
+  }
+}

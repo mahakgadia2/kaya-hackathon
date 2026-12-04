@@ -1,0 +1,71 @@
+{
+  "_note": "SYNTHETIC_DEMO project (master spec section 15). Day numbers are relative to day 0 = case creation / common project start; they assume approvals and PO release on day 0.",
+  "project": {"id": "prj_alpha", "name": "Data Centre Alpha [SYNTHETIC DEMO]",
+              "description": "Closed-loop chilled-water plant; CHWP-001 delayed by original supplier."},
+  "case": {
+    "id": "case_chwp001",
+    "equipment_tag": "CHWP-001",
+    "title": "Primary chilled-water pump CHWP-001 - substitution",
+    "reason": "Specified pump (Option A) quoted delivery day 35; commissioning window needs equipment ready by day 21.",
+    "budget_inr": 300000,
+    "target_ready_day": 21
+  },
+  "system_model": {
+    "scenarios": [
+      {"name": "Low resistance", "k_system": 0.0025, "k_flow_unit": "m3/h", "h_static_m": 0.0, "q_min": 100, "q_max": 115, "annual_hours": 1500, "mandatory": true},
+      {"name": "Nominal",        "k_system": 0.0035, "k_flow_unit": "m3/h", "h_static_m": 0.0, "q_min": 99,  "q_max": 101, "annual_hours": 5000, "mandatory": true},
+      {"name": "High resistance","k_system": 0.0045, "k_flow_unit": "m3/h", "h_static_m": 0.0, "q_min": 91,  "q_max": 105, "annual_hours": 1500, "mandatory": true}
+    ],
+    "suction": {
+      "p_suction_abs_kpa": 401.3, "fluid_temp_c": 7.0, "p_vapor_kpa": 1.0, "density_kg_m3": 999.9,
+      "suction_pipe_id_mm": 125.0, "required_npsh_margin_m": 1.5
+    },
+    "static_pressure_kpa": 350, "_static_pressure_note": "gauge pressure, Rev B addendum",
+    "discharge_pipe_id_mm": 102.3
+  },
+  "ground_truth_requirements": [
+    {"key": "duty_flow", "label": "Design flow", "value": 100, "unit": "m3/h", "mandatory": true, "page": 1},
+    {"key": "duty_head", "label": "Design head", "value": 35, "unit": "m", "mandatory": true, "page": 1},
+    {"key": "voltage", "label": "Supply voltage", "value": 415, "unit": "V", "mandatory": true, "page": 2},
+    {"key": "frequency", "label": "Supply frequency", "value": 50, "unit": "Hz", "mandatory": true, "page": 2},
+    {"key": "phases", "label": "Phases", "value": 3, "unit": null, "mandatory": true, "page": 2},
+    {"key": "motor_max_kw", "label": "Maximum motor rating", "value": 18.5, "unit": "kW", "mandatory": true, "page": 2},
+    {"key": "discharge_size_dn", "label": "Discharge connection", "value": 100, "unit": "DN", "mandatory": true, "page": 2},
+    {"key": "discharge_orientation", "label": "Discharge orientation", "value": "top-vertical", "unit": null, "mandatory": true, "page": 2},
+    {"key": "flange_standard", "label": "Flange standard", "value": "EN 1092-1", "unit": null, "mandatory": true, "page": 2},
+    {"key": "flange_pressure_class", "label": "Flange pressure class", "value": "PN16", "unit": null, "mandatory": true, "page": 2},
+    {"key": "fluid_temp", "label": "Fluid temperature", "value": 7, "unit": "degC", "mandatory": true, "page": 1},
+    {"key": "static_pressure", "label": "System static pressure", "value": 350, "unit": "kPa", "mandatory": true, "page": 3,
+     "conflict": "Rev A clause 3.2 states 300 kPa; Rev B addendum states 350 kPa. Latest revision (B) must be confirmed by engineer."},
+    {"key": "npsh_margin", "label": "Minimum NPSH margin", "value": 1.5, "unit": "m", "mandatory": true, "page": 3},
+    {"key": "max_footprint", "label": "Maximum plinth footprint", "value": "1300 x 600", "unit": "mm", "mandatory": false, "page": 3},
+    {"key": "casing_material", "label": "Casing material", "value": "cast iron or better", "unit": null, "mandatory": true, "page": 2},
+    {"key": "existing_pump_flow", "label": "Existing pump rated flow (informative)", "value": 440, "unit": "GPM", "mandatory": false, "page": 3,
+     "ambiguity": "GPM not stated as US or Imperial: 440 US gpm = 99.9 m3/h, 440 Imp gpm = 119.9 m3/h. Needs clarification."}
+  ],
+  "schedule": {
+    "_note": "Per-candidate activities; delivery comes from the quote. Install 2 d, test 1 d (spec section 15).",
+    "common": [
+      {"id": "install", "name": "Installation", "duration_days": 2, "duration_min": 2, "duration_max": 3},
+      {"id": "test", "name": "Testing & commissioning", "duration_days": 1, "duration_min": 1, "duration_max": 2}
+    ],
+    "infrastructure_ready_day": {"cfg_A": 5, "cfg_B": 5, "cfg_C": 15},
+    "infrastructure_note": "cfg_C needs the discharge spool fabricated and the piping change approved (day 15)."
+  },
+  "commercial_inputs": {
+    "installation_and_commissioning_inr": 20000,
+    "gst_treatment": "Prices quoted exclusive of GST; GST treated as recoverable input tax credit and excluded from installed cost (ENGINEERING_ASSUMPTION).",
+    "electricity_inr_per_kwh": 9.0,
+    "discount_rate": 0.10,
+    "evaluation_years": 10,
+    "drive_efficiency": 1.0
+  },
+  "modification_inputs": {
+    "discharge_spool": {
+      "delta_k": 0.0001, "k_flow_unit": "m3/h",
+      "geometry_note": "Illustrative coefficient from master spec section 15 (ENGINEERING_ASSUMPTION), not a design.",
+      "cost_inr": 40000, "extra_days": 0,
+      "required_approvals": ["Piping engineer approval of spool routing", "Pipe support / nozzle load review"]
+    }
+  }
+}

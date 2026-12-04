@@ -1,0 +1,77 @@
+"""Equiva MCP server — exposes every specialist service as an MCP tool.
+
+OWNER: engineering teammate (Udityt0989). Uses the official MCP Python SDK v2 (`MCPServer`, formerly FastMCP).
+Every tool returns the shared ToolResponse envelope (equiva/schemas.py) as structured JSON.
+
+Run:
+  python -m equiva.mcp_server                      # stdio (Claude Code / Claude Desktop / any MCP client)
+  python -m equiva.mcp_server --http --port 8765   # streamable-http
+
+This is an MCP-compatible specialist suite. It is NOT connected to Kaya's Amber; Amber could connect to it
+the same way any MCP client does.
+"""
+from __future__ import annotations
+
+import argparse
+from typing import Callable
+
+from mcp.server.mcpserver import MCPServer
+
+from equiva.services import commercial_svc, engineering_svc, product_svc
+
+server = MCPServer(
+    name="equiva",
+    title="Equiva - Proof Before Procurement",
+    instructions=(
+        "Specialist agents for engineering-aware equipment substitution (centrifugal chilled-water pumps). "
+        "All tools return a ToolResponse envelope with evidence, confidence_score (evidence quality, not a "
+        "probability) and requires_human_review. Engineering numbers are deterministic. Demo data is synthetic."
+    ),
+)
+
+TOOLS: list[Callable] = [
+    # Agent 1 — specification intelligence (+ submittal compliance, nameplate)
+    product_svc.extract_requirements,
+    product_svc.review_submittal,
+    product_svc.read_nameplate,
+    # Agent 2 — discovery
+    product_svc.discover_candidates,
+    # Agent 3 — engineering verification & modification
+    engineering_svc.verify_operating_envelope,
+    engineering_svc.check_equipment_interfaces,
+    engineering_svc.verify_candidate,
+    engineering_svc.evaluate_modification,
+    engineering_svc.list_modification_types,
+    # Agent 4 — sourcing
+    product_svc.discover_vendors,
+    product_svc.generate_rfq,
+    product_svc.process_supplier_reply,
+    product_svc.generate_technical_clarification,
+    # Agent 5 — commercial & schedule
+    commercial_svc.level_bids,
+    commercial_svc.compare_quotations,
+    commercial_svc.calculate_installed_cost,
+    commercial_svc.calculate_commissioning_readiness,
+    commercial_svc.forecast_readiness,
+    commercial_svc.rank_substitutions,
+    # Reports
+    product_svc.generate_substitution_dossier,
+]
+
+for fn in TOOLS:
+    server.tool()(fn)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--http", action="store_true")
+    ap.add_argument("--port", type=int, default=8765)
+    a = ap.parse_args()
+    if a.http:
+        server.run(transport="streamable-http", port=a.port)
+    else:
+        server.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

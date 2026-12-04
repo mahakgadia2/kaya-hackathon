@@ -1,0 +1,21 @@
+{
+  "_note": "SYNTHETIC_DEMO suppliers. Not real companies. .demo.invalid is a reserved non-routable domain.",
+  "vendors": [
+    {"id": "ven_1", "name": "DEMO Supplier One [SYNTHETIC]", "role": "distributor",
+     "website": "https://supplier1.demo.invalid", "contact_email": "rfq@supplier1.demo.invalid",
+     "categories": ["centrifugal_pump", "chilled_water"], "service_area": ["Maharashtra", "Telangana"],
+     "authorised_for": ["DEMO-MFR-ALPHA [SYNTHETIC]"], "verification_status": "UNVERIFIED", "provenance": "SYNTHETIC_DEMO"},
+    {"id": "ven_2", "name": "DEMO Supplier Two [SYNTHETIC]", "role": "distributor",
+     "website": "https://supplier2.demo.invalid", "contact_email": "sales@supplier2.demo.invalid",
+     "categories": ["centrifugal_pump"], "service_area": ["Maharashtra"],
+     "authorised_for": ["DEMO-MFR-BRAVO [SYNTHETIC]"], "verification_status": "UNVERIFIED", "provenance": "SYNTHETIC_DEMO"},
+    {"id": "ven_3", "name": "DEMO Supplier Three [SYNTHETIC]", "role": "manufacturer",
+     "website": "https://supplier3.demo.invalid", "contact_email": "quotes@supplier3.demo.invalid",
+     "categories": ["centrifugal_pump", "chilled_water"], "service_area": ["India"],
+     "authorised_for": ["DEMO-MFR-CHARLIE [SYNTHETIC]"], "verification_status": "UNVERIFIED", "provenance": "SYNTHETIC_DEMO"},
+    {"id": "ven_4", "name": "DEMO Supplier Four [SYNTHETIC]", "role": "distributor",
+     "website": "https://supplier4.demo.invalid", "contact_email": "info@supplier4.demo.invalid",
+     "categories": ["centrifugal_pump"], "service_area": ["USA"],
+     "authorised_for": ["DEMO-MFR-DELTA [SYNTHETIC]"], "verification_status": "UNVERIFIED", "provenance": "SYNTHETIC_DEMO"}
+  ]
+}

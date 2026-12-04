@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "equiva": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "equiva.mcp_server"],
+      "_comment": "On macOS/Linux use .venv/bin/python"
+    }
+  }
+}

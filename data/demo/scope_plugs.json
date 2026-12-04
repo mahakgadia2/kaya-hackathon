@@ -1,0 +1,14 @@
+{
+  "_note": "ENGINEERING_ASSUMPTION plug costs used by bid leveling when a bid EXCLUDES or does not mention a scope item. Synthetic demo values; replace with project estimates. Every use must be shown as an assumption.",
+  "currency": "INR",
+  "plugs": {
+    "freight":            {"amount_inr": 12000, "basis": "Assumed road freight, supplier warehouse to site, one pump set"},
+    "unloading":          {"amount_inr": 3000,  "basis": "Assumed crane/hydra hire, half day"},
+    "baseplate":          {"amount_inr": 18000, "basis": "Assumed fabricated baseplate if pump supplied bare-shaft"},
+    "coupling_guard":     {"amount_inr": 4000,  "basis": "Assumed OEM guard"},
+    "commissioning":      {"amount_inr": 8000,  "basis": "Assumed OEM engineer visit, one day"},
+    "test_certificate":   {"amount_inr": 5000,  "basis": "Assumed witnessed/performance test certificate fee"},
+    "packing":            {"amount_inr": 2000,  "basis": "Assumed export-grade packing not needed; domestic packing"}
+  },
+  "required_scope": ["freight", "unloading", "baseplate", "coupling_guard", "commissioning", "test_certificate"]
+}

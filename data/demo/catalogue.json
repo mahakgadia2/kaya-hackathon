@@ -1,0 +1,96 @@
+{
+  "_note": "SYNTHETIC_DEMO catalogue. Not real manufacturers or products. Head curves from master spec section 15; other values are synthetic test inputs.",
+  "configurations": [
+    {
+      "id": "cfg_A",
+      "manufacturer": "DEMO-MFR-ALPHA [SYNTHETIC]",
+      "model": "DMA-ES 100-250",
+      "configuration_code": "DMA-ES100-250/IMP248/1450/15kW/415V50Hz/TOP",
+      "revision": 1,
+      "speed_rpm": 1450, "impeller_mm": 248,
+      "motor_kw": 15.0, "motor_service_factor": 1.0, "motor_efficiency": 0.91,
+      "voltage_v": 415, "frequency_hz": 50, "phases": 3, "full_load_current_a": 27.5,
+      "suction_size_dn": 125, "discharge_size_dn": 100, "discharge_orientation": "top-vertical",
+      "flange_standard": "EN 1092-1", "flange_pressure_class": "PN16",
+      "max_casing_pressure_kpa": 1600, "shutoff_head_m": 55.0,
+      "max_fluid_temp_c": 90, "min_fluid_temp_c": -10,
+      "casing_material": "cast iron EN-GJL-250", "impeller_material": "bronze",
+      "footprint_mm": [1250, 520], "weight_kg": 310, "mounting": "baseplate, grouted",
+      "provenance": "SYNTHETIC_DEMO",
+      "curves": [
+        {"kind": "head", "poly_coeffs": [55.0, 0.0, -0.002], "q_min_valid": 80, "q_max_valid": 120},
+        {"kind": "efficiency", "poly_coeffs": [-0.02, 0.016, -0.00008], "q_min_valid": 80, "q_max_valid": 120},
+        {"kind": "npshr", "poly_coeffs": [1.8, 0.0, 0.0002], "q_min_valid": 80, "q_max_valid": 120}
+      ],
+      "datasheet": "datasheets/DMA-ES100-250.pdf",
+      "distributors": ["ven_1"]
+    },
+    {
+      "id": "cfg_B",
+      "manufacturer": "DEMO-MFR-BRAVO [SYNTHETIC]",
+      "model": "BRV-CW 100",
+      "configuration_code": "BRV-CW100/IMP230/1450/15kW/415V50Hz/TOP",
+      "revision": 1,
+      "speed_rpm": 1450, "impeller_mm": 230,
+      "motor_kw": 15.0, "motor_service_factor": 1.0, "motor_efficiency": 0.905,
+      "voltage_v": 415, "frequency_hz": 50, "phases": 3, "full_load_current_a": 28.0,
+      "suction_size_dn": 125, "discharge_size_dn": 100, "discharge_orientation": "top-vertical",
+      "flange_standard": "EN 1092-1", "flange_pressure_class": "PN16",
+      "max_casing_pressure_kpa": 1600, "shutoff_head_m": 45.0,
+      "max_fluid_temp_c": 90, "min_fluid_temp_c": -10,
+      "casing_material": "cast iron EN-GJL-250", "impeller_material": "cast iron",
+      "footprint_mm": [1200, 500], "weight_kg": 285, "mounting": "baseplate, grouted",
+      "provenance": "SYNTHETIC_DEMO",
+      "curves": [
+        {"kind": "head", "poly_coeffs": [45.0, 0.0, -0.001], "q_min_valid": 80, "q_max_valid": 120},
+        {"kind": "efficiency", "poly_coeffs": [-0.04, 0.0164, -0.000082], "q_min_valid": 80, "q_max_valid": 120},
+        {"kind": "npshr", "poly_coeffs": [2.0, 0.0, 0.0002], "q_min_valid": 80, "q_max_valid": 120}
+      ],
+      "datasheet": "datasheets/BRV-CW100.pdf",
+      "distributors": ["ven_2"]
+    },
+    {
+      "id": "cfg_C",
+      "manufacturer": "DEMO-MFR-CHARLIE [SYNTHETIC]",
+      "model": "CHL-HS 100-260",
+      "configuration_code": "CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE",
+      "revision": 1,
+      "speed_rpm": 1450, "impeller_mm": 262,
+      "motor_kw": 15.0, "motor_service_factor": 1.0, "motor_efficiency": 0.912,
+      "voltage_v": 415, "frequency_hz": 50, "phases": 3, "full_load_current_a": 27.2,
+      "suction_size_dn": 125, "discharge_size_dn": 100, "discharge_orientation": "side-horizontal",
+      "flange_standard": "EN 1092-1", "flange_pressure_class": "PN16",
+      "max_casing_pressure_kpa": 1600, "shutoff_head_m": 65.0,
+      "max_fluid_temp_c": 90, "min_fluid_temp_c": -10,
+      "casing_material": "cast iron EN-GJL-250", "impeller_material": "bronze",
+      "footprint_mm": [1280, 540], "weight_kg": 325, "mounting": "baseplate, grouted",
+      "provenance": "SYNTHETIC_DEMO",
+      "curves": [
+        {"kind": "head", "poly_coeffs": [65.0, 0.0, -0.003], "q_min_valid": 80, "q_max_valid": 120},
+        {"kind": "efficiency", "poly_coeffs": [-0.01, 0.0158, -0.000079], "q_min_valid": 80, "q_max_valid": 120}
+      ],
+      "_note_C": "NPSHr curve deliberately ABSENT from the catalogue/datasheet; the simulated vendor supplies it after a clarification request.",
+      "datasheet": "datasheets/CHL-HS100-260.pdf",
+      "distributors": ["ven_3"]
+    },
+    {
+      "id": "cfg_D",
+      "manufacturer": "DEMO-MFR-DELTA [SYNTHETIC]",
+      "model": "DLT-60 4x3",
+      "configuration_code": "DLT-60-4x3/IMP240/1750/20HP/460V60Hz/TOP",
+      "revision": 1,
+      "speed_rpm": 1750, "impeller_mm": 240,
+      "motor_kw": 14.9, "motor_efficiency": 0.91,
+      "voltage_v": 460, "frequency_hz": 60, "phases": 3,
+      "suction_size_dn": 100, "discharge_size_dn": 80, "discharge_orientation": "top-vertical",
+      "flange_standard": "ASME B16.1", "flange_pressure_class": "Class 125",
+      "provenance": "SYNTHETIC_DEMO",
+      "curves": [
+        {"kind": "head", "poly_coeffs": [58.0, 0.0, -0.0023], "q_min_valid": 70, "q_max_valid": 125}
+      ],
+      "_note_D": "60 Hz / 460 V configuration: discovery should list it as falling short on electrical supply, not silently drop it.",
+      "datasheet": null,
+      "distributors": ["ven_4"]
+    }
+  ]
+}
