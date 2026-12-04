@@ -50,6 +50,7 @@ class ProcurementCase(SQLModel, table=True):
     selected_candidate_id: Optional[str] = None
     original_equipment: dict = _json_col()  # schemas.OriginalEquipment
     system_model: dict = _json_col()        # schemas.ProjectSystemModel
+    extras: dict = _json_col()              # project inputs: commercial_inputs, schedule, modification_inputs
     created_at: datetime = Field(default_factory=utcnow)
     updated_at: datetime = Field(default_factory=utcnow)
 
@@ -87,6 +88,7 @@ class Candidate(SQLModel, table=True):
     classification: Optional[str] = None   # latest schemas.Classification
     payload: dict = _json_col()            # schemas.PumpConfiguration (current revision)
     history: list = Field(default_factory=list, sa_column=Column(JSON))  # previous config revisions
+    extras: dict = _json_col()             # submittal review, distributors, datasheet paths, commercial results
 
 
 class EngineeringResultRow(SQLModel, table=True):
