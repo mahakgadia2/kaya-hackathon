@@ -21,7 +21,8 @@ from mcp.client.stdio import stdio_client
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from equiva.engineering.fixtures import demo_spool_plan, load_catalogue, load_system  # noqa: E402
+from equiva.engineering.fixtures import (demo_activities, demo_quotes, demo_spool_plan, load_catalogue,  # noqa: E402
+                                         load_system)
 
 
 def demo_args(tool: str, cfg_id: str = "cfg_C") -> dict:
@@ -32,6 +33,21 @@ def demo_args(tool: str, cfg_id: str = "cfg_C") -> dict:
     if tool == "evaluate_modification":
         return {"configuration": cfg, "system": system,
                 "modification": demo_spool_plan(cfg_id).model_dump(mode="json")}
+    quotes = demo_quotes()
+    tech = {"cfg_A": "DIRECT_EQUIVALENT", "cfg_B": "INCOMPATIBLE", "cfg_C": "CONDITIONAL_EQUIVALENT"}
+    q = quotes.get(cfg_id, quotes["cfg_C"])
+    acts = [a.model_dump(mode="json") for a in demo_activities(q.candidate_id, q)]
+    if tool in ("level_bids", "compare_quotations"):
+        return {"quotes": [x.model_dump(mode="json") for x in quotes.values()], "technical_status": tech,
+                "current_day": 3}
+    if tool == "calculate_installed_cost":
+        return {"quote": q.model_dump(mode="json"), "installation_and_commissioning_inr": 20000,
+                "modification": demo_spool_plan().model_dump(mode="json") if q.candidate_id == "cfg_C" else None}
+    if tool == "calculate_commissioning_readiness":
+        return {"candidate_id": q.candidate_id, "activities": acts, "target_day": 21}
+    if tool == "forecast_readiness":
+        return {"candidate_id": q.candidate_id, "activities": acts, "quote": q.model_dump(mode="json"),
+                "target_day": 21}
     return {}
 
 
