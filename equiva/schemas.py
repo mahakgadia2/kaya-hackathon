@@ -520,6 +520,32 @@ class ReleaseGateResult(BaseModel):
     blocking_reasons: list[str] = Field(default_factory=list)
 
 
+class CaseSnapshot(BaseModel):
+    """Everything governance needs to judge one candidate in one case (built by the orchestrator from the DB).
+    Governance functions are pure over this snapshot."""
+    case_id: str
+    state: WorkflowState
+    current_day: int = 0
+    candidate_id: Optional[str] = None
+    configuration: Optional[PumpConfiguration] = None
+    requirements_revision: int = 1
+    engineering_result: Optional[EngineeringResult] = None   # latest VALID result for this config revision
+    modification: Optional[ModificationPlan] = None          # applied modification, if any
+    quote: Optional[QuoteRevision] = None                    # current quote revision for this candidate
+    approvals: list[ApprovalRecord] = Field(default_factory=list)   # all non-voided approvals for the case
+    purchase_order_drafted: bool = False
+
+
+class ChangeImpact(BaseModel):
+    """Result of diffing two revisions of a configuration or quote."""
+    changed_fields: dict[str, list[Any]] = Field(default_factory=dict)   # field -> [old, new]
+    material: bool = False
+    void_approval_kinds: list[ApprovalKind] = Field(default_factory=list)
+    reopen_state: Optional[WorkflowState] = None
+    requires_reverification: bool = False
+    reasons: list[str] = Field(default_factory=list)
+
+
 # --------------------------------------------------------------------------- tool envelope (spec §16)
 
 class Finding(BaseModel):

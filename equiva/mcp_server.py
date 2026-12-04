@@ -17,7 +17,7 @@ from typing import Callable
 
 from mcp.server.mcpserver import MCPServer
 
-from equiva.services import commercial_svc, engineering_svc, product_svc
+from equiva.services import commercial_svc, engineering_svc, governance_svc, product_svc
 
 server = MCPServer(
     name="equiva",
@@ -54,6 +54,11 @@ TOOLS: list[Callable] = [
     commercial_svc.calculate_commissioning_readiness,
     commercial_svc.forecast_readiness,
     commercial_svc.rank_substitutions,
+    # Governance (read-only checks; nothing here can release a PO)
+    governance_svc.check_release,
+    governance_svc.validate_approval,
+    governance_svc.diff_configuration,
+    governance_svc.diff_quote,
     # Reports
     product_svc.generate_substitution_dossier,
 ]
