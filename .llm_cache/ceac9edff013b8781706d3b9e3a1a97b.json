@@ -1,0 +1,9 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 119,
+ "output_tokens": 26,
+ "parsed": {
+  "flow": 100.0,
+  "unit": "m3/h"
+ }
+}

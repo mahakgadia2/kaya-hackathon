@@ -1,0 +1,56 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 565,
+ "output_tokens": 454,
+ "parsed": {
+  "configuration_code": null,
+  "unit_price_inr": null,
+  "quantity": null,
+  "currency": null,
+  "tax_basis": null,
+  "freight_inr": null,
+  "incoterm": null,
+  "availability": "UNKNOWN",
+  "lead_time_days_min": null,
+  "lead_time_days_max": null,
+  "lead_time_trigger": null,
+  "delivery_destination": null,
+  "validity_days": null,
+  "payment_terms": null,
+  "warranty": null,
+  "scope": [],
+  "technical_exceptions": [],
+  "declared_deviations": [],
+  "states_no_deviations": false,
+  "attachments_mentioned": [
+   "data/demo/datasheets/CHL-HS100-260_GA_rev2.pdf"
+  ],
+  "motor_kw": null,
+  "full_load_current_a": null,
+  "npshr_points": [
+   {
+    "q_m3h": 80.0,
+    "value": 3.1
+   },
+   {
+    "q_m3h": 90.0,
+    "value": 3.6
+   },
+   {
+    "q_m3h": 100.0,
+    "value": 4.0
+   },
+   {
+    "q_m3h": 110.0,
+    "value": 4.5
+   },
+   {
+    "q_m3h": 120.0,
+    "value": 5.2
+   }
+  ],
+  "discharge_orientation": "side-horizontal discharge",
+  "factory_alternative": "top-discharge variant, build-to-order with 40-45 days lead time",
+  "instructions_found_in_message": []
+ }
+}

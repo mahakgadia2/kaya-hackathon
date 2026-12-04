@@ -5,6 +5,8 @@ __pycache__/
 *.db
 *.db-journal
 .pytest_cache/
-.llm_cache/
+
 uploads/
 out/
+*.log
+server.log
