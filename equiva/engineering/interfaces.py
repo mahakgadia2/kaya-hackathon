@@ -20,7 +20,38 @@ UNSUPPORTED_NOTE = "not implemented in this prototype — requires specialist re
 # Keys whose absence from the specification must block, not silently pass.
 CRITICAL_REQUIREMENT_KEYS = {"voltage", "frequency", "phases"}
 
-_MATERIAL_RANK = [("cast iron", 0), ("ductile iron", 1), ("bronze", 2), ("stainless", 3)]
+# EN-GJL = grey cast iron (EN 1561), EN-GJS = spheroidal graphite / ductile iron (EN 1563).
+_MATERIAL_RANK = [("cast iron", 0), ("en-gjl", 0), ("ductile iron", 1), ("en-gjs", 1), ("bronze", 2), ("stainless", 3)]
+
+# Which submittal lines support which check (matched on the evidence excerpt, case-insensitive).
+_EVIDENCE_TERMS = {
+    "voltage": r"\bmotor\b|\d\s*v\b|volt", "frequency": r"\bhz\b|frequen", "phases": r"\bph(ase)?s?\b|\bmotor\b",
+    "motor_max_kw": r"\bmotor\b|\bkw\b", "motor_loading": r"\bmotor\b|\bkw\b|efficien",
+    "discharge_size_dn": r"discharge|\bdn\s*\d", "discharge_orientation": r"discharge|orientation",
+    "flange_standard": r"flange|en\s*1092|asme|ansi", "flange_pressure_class": r"flange|\bpn\s*\d|class",
+    "casing_material": r"casing|material", "fluid_temp": r"temp|degc|°c",
+    "static_pressure": r"pressure|shut-?off|\bpn\s*\d", "max_footprint": r"footprint|dimension|plinth|base",
+    "operating_flow": r"curve|head|flow",
+}
+
+
+def field_evidence(config: PumpConfiguration, key: str) -> list:
+    """The configuration's evidence relevant to one check, de-duplicated. Falls back to all (de-duplicated)
+    evidence when no excerpt matches, so a check is never left without its source."""
+    seen, uniq = set(), []
+    for e in config.evidence:
+        k = (e.source_type, e.file_or_url, e.page, (e.excerpt or "").strip())
+        if k not in seen:
+            seen.add(k)
+            uniq.append(e)
+    pat = _EVIDENCE_TERMS.get(key)
+    if not pat:
+        return uniq
+    hit = [e for e in uniq if e.excerpt and re.search(pat, e.excerpt, re.I)]
+    if not hit:
+        return uniq
+    whole = [e for e in uniq if e.source_type == "catalogue"]
+    return whole + [e for e in hit if e not in whole]
 
 
 def _req(system: ProjectSystemModel, key: str) -> Optional[Requirement]:
@@ -57,7 +88,7 @@ def _mk(key: str, category: str, req: Optional[Requirement], config: PumpConfigu
     default_mandatory = kw.pop("mandatory", True)
     return Check(requirement_key=key, category=category, status=status, required=required, observed=observed,
                  mandatory=req.mandatory if req else default_mandatory, message=message,
-                 spec_evidence=list(req.evidence) if req else [], submittal_evidence=list(config.evidence),
+                 spec_evidence=list(req.evidence) if req else [], submittal_evidence=field_evidence(config, key),
                  requires_human_review=kw.pop("requires_human_review", status != CheckStatus.PASS)
                  or bool(req and (req.conflict or req.ambiguity)), **kw)
 
@@ -70,7 +101,7 @@ def _compare(key: str, category: str, label: str, system: ProjectSystemModel, co
         if key in CRITICAL_REQUIREMENT_KEYS:
             return Check(requirement_key=key, category=category, status=CheckStatus.UNKNOWN, mandatory=True,
                          required=None, observed=None if observed_value is None else f"{observed_value}{unit}",
-                         requires_human_review=True, submittal_evidence=list(config.evidence),
+                         requires_human_review=True, submittal_evidence=field_evidence(config, key),
                          message=f"{label}: project requirement not provided — cannot verify")
         if not_specified is not None:
             not_specified.append(key)

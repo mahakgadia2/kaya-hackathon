@@ -6,6 +6,7 @@ from typing import Optional
 import numpy as np
 
 from equiva.engineering.curves import CurveModel, get_curve
+from equiva.engineering.interfaces import field_evidence
 from equiva.engineering.scenarios import calc_evidence
 from equiva.engineering.units import G, m3h_to_m3s
 from equiva.schemas import Check, CheckStatus, OperatingPoint, ProjectSystemModel, PumpConfiguration
@@ -44,7 +45,7 @@ def check_motor(config: PumpConfiguration, system: ProjectSystemModel,
         sf = 1.0
         assumptions.append("Motor service factor not stated; 1.0 used (rated continuous output only)")
     base = dict(requirement_key="motor_loading", category="motor", mandatory=True,
-                submittal_evidence=list(config.evidence))
+                submittal_evidence=field_evidence(config, "motor_loading"))
     missing = [m for m, bad in ((h_issue, head is None), (e_issue, eff is None),
                                 ("motor rated output (kW)", config.motor_kw is None)) if bad]
     if missing:

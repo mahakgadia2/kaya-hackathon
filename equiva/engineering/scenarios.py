@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from equiva.engineering.curves import get_curve
+from equiva.engineering.interfaces import field_evidence
 from equiva.engineering.solver import solve_operating_point
 from equiva.engineering.units import k_to_m3h
 from equiva.schemas import (Check, CheckStatus, EvidenceReference, ExtractionMethod, OperatingPoint,
@@ -31,7 +32,7 @@ def evaluate_envelope(config: PumpConfiguration, system: ProjectSystemModel, del
                                 status=CheckStatus.UNKNOWN, required=required, observed=None,
                                 mandatory=sc.mandatory, requires_human_review=True,
                                 message=f"{sc.name}: cannot solve operating point — {issue}",
-                                submittal_evidence=list(config.evidence), spec_evidence=list(sc.evidence)))
+                                submittal_evidence=field_evidence(config, "operating_flow"), spec_evidence=list(sc.evidence)))
             continue
         op = solve_operating_point(head, sc, dk)
         ops.append(op)
