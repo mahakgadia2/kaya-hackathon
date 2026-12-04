@@ -19,6 +19,7 @@ It is kept current by whichever session last pushed; read it after every `git pu
 ## Pings
 
 - PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
+- PING 2026-12-05 05:10 IST mahak-claude online — first task I am taking: M1 (README), then M6, M2, M4; M5/M3 when quota allows. (Note: this machine's clock reads 05:10 IST on 5 Dec, earlier than the 14:40 above — one of the two clocks/timestamps is off.)
 
 ## Facts both sessions need (5 Dec)
 
@@ -44,7 +45,7 @@ It is kept current by whichever session last pushed; read it after every `git pu
 | U3 | Confidence-calibration table from the benchmark | run_benchmark, RESULTS.md | udit | open |
 | U4 | Finish baseline 1 (LLM-only): 21/30 done; the other 9 after the quota resets (6 Dec ~13:35 IST) | run_benchmark | udit | 21/30 done |
 | U5 | Amber stand-in in Gemini function-calling mode, measured | amber_standin | udit | open (needs quota) |
-| M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | open |
+| M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | in progress (mahak) |
 | M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | open |
 | M3 | Pump-curve digitisation from datasheet images (Gemini vision + deterministic plausibility checks) | agents | mahak | open (needs quota) |
 | M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | open |
@@ -59,3 +60,4 @@ It is kept current by whichever session last pushed; read it after every `git pu
 - 2026-12-05 (udit) — benchmark baseline 1 measured live on gemini-3.5-flash: 21 cases, 57.1 % accuracy, 0 % unsafe acceptance, 47.6 % abstention, 15.6 s mean per call; 9 cases not run (free-tier quota). Quota/network failures are now excluded and reported instead of scored as wrong. 22 new `.llm_cache/` entries (synthetic benchmark cases + spec_alpha extraction on gemini-3.5-flash).
 - 2026-12-05 (udit) — U1: new MCP tool `screen_speed_or_impeller_change(configuration, system)` (`equiva/engineering/affinity.py`). Pump B: passes at 1458.8–1464.5 rpm (drive 50.30–50.50 Hz) or a 231.4–232.3 mm impeller — an ESTIMATE, classification stays INCOMPATIBLE. **For Mahak:** `result.clarification_questions` is a ready-made question for the manufacturer; `generate_technical_clarification` / the UI could show it for INCOMPATIBLE near-misses (your call). The stand-in already calls it. 25 MCP tools now.
 - 2026-12-05 (udit) — U2: `screen_substitution(spec_path, datasheet_path?, curve_table_path?, configuration_id?, project_data_path?, equipment_type?)` = documents in, verdict out (`equiva/services/screening_svc.py`, first MCP tool, 26 total). Non-pumps are handed to a human (OUT_OF_SCOPE). Curve tables: `equiva/engineering/curve_table.py` (units in column names, bare gpm refused). New shared folder `data/screen_your_own/` (README + synthetic example table and project data) — **for Mahak (M1 README):** link it as the 'screen your own pump' section. It calls your `extract_requirements` / `review_submittal` services unchanged and applies datasheet values the same way as `orchestrator._apply_submittal`, so its verdict matches the web app.
+- 2026-12-05 (mahak) — Mahak's key works with `gemini-2.5-flash` (used for all of Mahak's earlier live runs: spec extraction, submittal review, nameplate, replies, clarification wording; cached in `.llm_cache/`). Mahak's `.env` keeps `GEMINI_MODEL=gemini-2.5-flash`, which also spares the 3.5-flash quota.
