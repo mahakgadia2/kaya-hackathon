@@ -1,40 +1,283 @@
 # Equiva — Proof Before Procurement
 
-**Kaya AI Grand Challenge 2026 · Track 03 (Vertical Agents) · Student division**
+**Kaya AI Grand Challenge 2026 · Track 03: Vertical Agents (Amber sub-agents) · Student division**
 
-> Status: **work in progress** (hackathon build, deadline 6 Dec 2026). This README will be completed before
-> submission with measured results, the model disclosure, and full limitations.
+When specified equipment is late, procurement teams pick a substitute that matches the datasheet. Equiva is a suite
+of specialist agents, served over the **Model Context Protocol**, that proves whether the substitute will actually
+work in the real system, and keeps that proof current until the order is placed.
 
-Equiva is a suite of specialist agents, exposed over **MCP**, for engineering-aware equipment substitution. When a
-specified chilled-water pump is late, Equiva extracts the specification with page citations. It discovers candidate
-pumps, then proves with deterministic physics whether each one works in the actual system across several operating
-scenarios. It tests whether a permitted modification makes a near-miss viable, and asks suppliers targeted
-clarification questions, reverifying when they reply. Finally it levels the bids, forecasts when the equipment can
-really be in service, and gates the purchase order behind engineer, manager and procurement approvals.
+> *Matching the spec is not the same as working in the real system. Earlier delivery is not the same as earlier commissioning.*
 
-*Matching equipment specifications does not imply engineering compatibility.
-An earlier delivery does not imply earlier commissioning.*
+Equiva is MCP-compatible: any MCP client, including an agent like Kaya's Amber, can call it. It is **not** connected
+to Amber, and the `scripts/amber_standin.py` agent is a labelled stand-in, not Amber.
 
-## Quick start
+---
+
+## Contents
+1. [What it does: the demo case in one minute](#1-what-it-does-the-demo-case-in-one-minute)
+2. [Setup: three commands](#2-setup-three-commands)
+3. [Run it](#3-run-it)
+4. [Screen your own pump](#4-screen-your-own-pump)
+5. [Using Equiva from another agent (MCP)](#5-using-equiva-from-another-agent-mcp)
+6. [The specialists](#6-the-specialists)
+7. [How it works](#7-how-it-works)
+8. [Measured results](#8-measured-results)
+9. [Models, cost and latency](#9-models-cost-and-latency)
+10. [Data and honesty](#10-data-and-honesty)
+11. [Limitations](#11-limitations)
+12. [Tests](#12-tests)
+13. [Team](#13-team)
+
+---
+
+## 1. What it does: the demo case in one minute
+
+A chilled-water pump for a data centre (tag CHWP-001) is quoted for day 35. It must be running by day 21. Three
+alternatives all deliver 100 m³/h at 35 m on paper. All data in this case is synthetic (see [§10](#10-data-and-honesty)).
+
+| | Pump A (specified) | Pump B (cheapest, fastest) | Pump C |
+|---|---|---|---|
+| Nominal flow | 100.00 m³/h ✓ | 100.00 m³/h ✓ | 100.00 m³/h ✓ |
+| Fouled strainers (needs ≥ 91 m³/h) | 91.99 ✓ | **90.45 ✗** | 93.09 ✓ |
+| Submittal review | complies | complies | **undeclared** side discharge; NPSHr **missing** |
+| Equiva's verdict | DIRECT_EQUIVALENT | **INCOMPATIBLE** | CONDITIONAL_EQUIVALENT (with a discharge spool) |
+| Installed cost | ₹2,80,000 | not viable | ₹2,90,000 |
+| Ready for service | day 38 (P50 ≈ 48) | never | day 18 (P50 ≈ 20, 58 % by day 21) |
+
+To get there, Equiva:
+
+1. **Reads the spec PDF.** Every value comes with its page, and the quoted excerpt is checked against the PDF text.
+   It flags the ambiguous "GPM" and the Rev A/Rev B conflict instead of resolving them.
+2. **Reviews each datasheet line by line against the spec.** It cites both documents and catches pump C's discharge
+   deviation, which the supplier did not declare.
+3. **Solves the pump/system intersection in every scenario.** This uses deterministic root-finding on the verified
+   curve and never extrapolates. Pump B fails only when strainers foul.
+4. **Tries a bounded repair.** It adds a discharge spool to pump C, recomputes every scenario
+   (107.74 / 99.24 / 92.48 m³/h) and lists the new risks and approvals the change brings.
+5. **Asks the supplier exactly what is missing.** It sends a targeted clarification (NPSHr for the exact
+   configuration, and whether a factory top-discharge variant exists). The simulated reply becomes configuration
+   revision 2, old results are invalidated and the pump is re-verified automatically.
+6. **Levels the bids, forecasts readiness ranges and ranks the options.** Pump B is excluded as
+   "cheapest quoted but not viable".
+7. **Enforces approval gates in the backend.**
+   - A manager cannot approve pump B.
+   - The purchase order (simulated) stays blocked until named engineer clearances cover every analysis Equiva did
+     not perform (nozzle loads, pipe stress, …).
+   - When the supplier later swaps the motor, the approvals tied to the old configuration are voided and the case
+     reopens.
+
+## 2. Setup: three commands
+
+You need Python 3.12 (3.15 is not supported yet by some dependencies). Commands are for Windows; on macOS or Linux
+use `python3.12` and `.venv/bin/python`.
+
 ```bash
-py -3.12 -m venv .venv                # macOS/Linux: python3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env                # optional: GEMINI_API_KEY + GEMINI_MODEL; without them, labelled FIXTURE mode
-.venv\Scripts\python scripts\make_demo_docs.py
-.venv\Scripts\python -m pytest -q
-.venv\Scripts\python -m uvicorn equiva.api.main:app --port 8000      # http://127.0.0.1:8000
-.venv\Scripts\python scripts\mcp_demo_client.py                      # list MCP tools
+py -3.12 -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env          # optional: add GEMINI_API_KEY and GEMINI_MODEL
+.venv\Scripts\python -m uvicorn equiva.api.main:app --port 8000      # open http://127.0.0.1:8000
 ```
 
-## MCP
-`python -m equiva.mcp_server` (stdio) or `python -m equiva.mcp_server --http --port 8765`. `.mcp.json` registers it
-for Claude Code. Equiva is MCP-compatible; it is **not** connected to Kaya's Amber.
+**No API key is needed.** Without one, the language steps (extraction, reply parsing) run in a clearly labelled
+FIXTURE mode, and recorded Gemini outputs for the synthetic demo inputs are replayed from `.llm_cache/` (labelled as
+cached). Engineering, commercial and governance results are deterministic either way.
 
-## Data and honesty
-All demo manufacturers, products, vendors, prices, e-mails, datasheets and the nameplate image are **synthetic**
-(see `data/demo/README.md`). Supplier e-mail is simulated by default. The role switcher in the UI is for the demo
-and is **not authentication**. All outputs are engineering screening results that require responsible engineering
-review.
+## 3. Run it
 
-## Team
-Mahak (IIT Hyderabad) · Udit (affiliation TBD). Track 03 — Vertical Agents, Student division.
+| What | Command |
+|---|---|
+| Web review console (engineer / manager / procurement views) | `.venv\Scripts\python -m uvicorn equiva.api.main:app --port 8000`, then click **Reset demo data** |
+| Reset the demo database | `.venv\Scripts\python scripts\reset_demo.py` |
+| MCP server (stdio) | `.venv\Scripts\python -m equiva.mcp_server` |
+| MCP server (HTTP) | `.venv\Scripts\python -m equiva.mcp_server --http --port 8765` |
+| List and call MCP tools from a real MCP client | `.venv\Scripts\python scripts\mcp_demo_client.py verify_operating_envelope` |
+| Agent stand-in chaining the tools end to end | `.venv\Scripts\python scripts\amber_standin.py --scripted` (no LLM) or without `--scripted` (Gemini function calling) |
+| Benchmark on unseen generated cases | `.venv\Scripts\python scripts\run_benchmark.py --n 280 --seed 2026 --out docs\RESULTS.md` |
+| Regenerate the synthetic documents | `.venv\Scripts\python scripts\make_demo_docs.py` |
+| Tests | `.venv\Scripts\python -m pytest -q` |
+
+**The review console** is where Equiva's escalations land. When a tool returns `requires_human_review: true`, a
+person checks the evidence there and records the decision.
+
+- A role switcher (Engineer / Manager / Procurement) is for the demo only; it is **not authentication**.
+- The 21-step walkthrough of spec §15 runs as an automated test: `tests/integration/test_demo_21_steps.py`.
+
+## 4. Screen your own pump
+
+One MCP call takes your documents and returns a verdict:
+
+```python
+from equiva.services.screening_svc import screen_substitution
+r = screen_substitution("data/demo/spec_alpha.pdf",
+                        datasheet_path="data/demo/datasheets/BRV-CW100.pdf",
+                        curve_table_path="data/screen_your_own/curve_table.example.csv",
+                        project_data_path="data/screen_your_own/project_data.example.json")
+print(r.result["plain_summary"])
+```
+
+The tool takes a spec PDF, supplier datasheet(s), a curve table (CSV, units in the column names) and project data.
+It returns one of DIRECT / CONDITIONAL / INSUFFICIENT_EVIDENCE / INCOMPATIBLE, or **OUT_OF_SCOPE**, which hands
+anything that isn't a centrifugal pump to a human instead of guessing.
+
+**→ Full input format and rules: [`data/screen_your_own/README.md`](data/screen_your_own/README.md)**
+
+## 5. Using Equiva from another agent (MCP)
+
+- `.mcp.json` registers the server for Claude Code in this folder. Any MCP client can launch
+  `python -m equiva.mcp_server`, or connect over HTTP with `--http`.
+- Every one of the 26 tools returns the same envelope:
+
+```json
+{ "tool_name": "...", "status": "OK | PARTIAL | NEEDS_HUMAN | ERROR",
+  "result": {...}, "findings": [{"severity": "...", "message": "...", "business_message": "...", "evidence": [...]}],
+  "calculated_values": {...}, "evidence": [{"document_title": "...", "page": 2, "excerpt": "...", "verification_status": "CROSS_CHECKED"}],
+  "confidence_score": 0.78, "assumptions": [...], "missing_information": [...],
+  "requires_human_review": true, "execution_time_ms": 31.2, "model_used": null, "estimated_model_cost": null }
+```
+
+- `confidence_score` measures **evidence quality**, not the probability that the equipment works. The rubric is in
+  [`docs/EVIDENCE_RUBRIC.md`](docs/EVIDENCE_RUBRIC.md).
+- Critical missing evidence always sets `requires_human_review`, whatever the score.
+- The shared schemas are in `equiva/schemas.py`; [`docs/CONTRACTS.md`](docs/CONTRACTS.md) explains them.
+
+## 6. The specialists
+
+All 26 tools are listed in `equiva/mcp_server.py`. Grouped by job:
+
+| Specialist | MCP tools | What makes it reliable |
+|---|---|---|
+| **One-call screening** | `screen_substitution` | Documents in, verdict out. Non-pumps are refused with a hand-off. |
+| **Spec intelligence** | `extract_requirements` | Page-level citations, each checked against the PDF text. Units normalised with Pint. GPM and revision conflicts flagged, never resolved. |
+| **Spec & submittal compliance** | `review_submittal` | Line by line: COMPLIES / DEVIATES / MISSING, citing the spec page **and** the datasheet page. Undeclared deviations are flagged. |
+| **Nameplate reader (photo)** | `read_nameplate` | Vision model plus deterministic plausibility checks. Blurred or implausible fields go to a person. |
+| **Product discovery** | `discover_candidates` | Returns match reasons **and** shortfalls; never silently drops an option. |
+| **Engineering verification** | `verify_operating_envelope`, `check_equipment_interfaces`, `verify_candidate` | Operating point in every scenario, NPSH, motor loading across the envelope, electrical / mechanical / material interfaces. Analyses not implemented are reported as UNKNOWN. |
+| **Counterfactual repair** | `evaluate_modification`, `screen_speed_or_impeller_change`, `list_modification_types` | Bounded library. The spool is implemented in full, including new failures it causes. The affinity-law window gives the speed or impeller size to ask the manufacturer about. |
+| **Supplier sourcing** | `discover_vendors`, `generate_rfq`, `process_supplier_reply`, `generate_technical_clarification` | Human approval before anything is sent, with idempotency keys. Replies are treated as untrusted: injection attempts are flagged, duplicates ignored. Questions come from engineering findings. |
+| **Bid leveling** | `level_bids`, `compare_quotations` | Common scope matrix. Excluded scope gets plug costs, labelled as assumptions. Condition flags. Award goes only to technically viable bids. |
+| **Cost & readiness** | `calculate_installed_cost`, `calculate_commissioning_readiness`, `forecast_readiness`, `rank_substitutions` | Unknown costs stay unknown. Ready day = max(delivery, site readiness) + install + test, plus P10/P50/P90 ranges from a seeded Monte Carlo. Hard constraints are applied before Pareto ranking. |
+| **Governance** | `check_release`, `validate_approval`, `diff_configuration`, `diff_quote` | Approvals are pinned to configuration, quote, requirements and modification revisions. A manager can never clear a technical failure. A material change voids the affected approvals. |
+| **Dossier** | `generate_substitution_dossier` | JSON plus an HTML screening report built only from saved records. |
+
+## 7. How it works
+
+```
+ documents / photos / supplier e-mail
+            │  (untrusted)
+            ▼
+   language agents ── Gemini, JSON-schema output, cached, labelled LIVE / CACHED / FIXTURE
+   (extract, read, parse, word)          LLMs never produce engineering or commercial numbers
+            │ validated Pydantic records (equiva/schemas.py)
+            ▼
+   deterministic specialists ── NumPy / SciPy / Pint / NetworkX
+   engineering · commercial · governance       (root-finding, PCHIP curves, Darcy–Weisbach, CPM, seeded Monte Carlo)
+            │ ToolResponse envelope
+            ▼
+   services  ──►  MCP server (26 tools)   ──►  any agent (e.g. the Amber stand-in)
+             └─►  REST API + review console ──►  people (engineer · manager · procurement)
+   workflow orchestrator: persistent state machine (SQLite), audit log, notifications
+```
+
+Rules the code enforces:
+- **Engineering, cost, schedule and release decisions are deterministic.** The same inputs always give the same
+  answer.
+- **UNKNOWN is never PASS.**
+- **Curves are never extrapolated.**
+- **Supplier text cannot change a decision.**
+- **Release gates live in the backend, not the UI.**
+
+## 8. Measured results
+
+Full report: [`docs/RESULTS.md`](docs/RESULTS.md), generated by
+`python scripts/run_benchmark.py --n 280 --seed 2026 --llm-cases 30 --out docs/RESULTS.md`. Nothing in it was typed
+by hand. The benchmark uses 280 **unseen, generated** cases, with ground truth computed in closed form independently
+of Equiva's code.
+
+| Method | Accuracy | Unsafe acceptance¹ | Unverified acceptance² | Abstention |
+|---|---|---|---|---|
+| **Equiva** (`verify_candidate`) | 100.0 % | **0.0 %** | **0.0 %** | 21.4 % |
+| Nominal-duty datasheet matching | 62.1 % | **19.9 %** | **73.3 %** | 0.0 % |
+| LLM-only spec comparison (21 cases, gemini-3.5-flash) | 57.1 % | 0.0 % | 0.0 % | 47.6 % |
+
+¹ Incompatible pumps accepted, as a share of truly incompatible pumps.
+² Pumps with missing or out-of-range evidence accepted, as a share of all such pumps.
+
+**How to read it:**
+- **Equiva's 100 % has a limit.** The generator and Equiva share the screening rules of spec §8.6. So this shows the
+  maths and rules are applied correctly on numbers neither has seen. It does not show that the rules are right.
+- **Nominal-duty matching is the risk Equiva removes.** It is how substitutes are commonly screened, and it accepts
+  about 1 in 5 incompatible pumps.
+- **The LLM-only baseline is cautious but slow.** It abstains on nearly half the cases, at about 15.6 s per case
+  against about 31 ms for Equiva.
+- **Integration test:** all 21 steps of the demo pass end to end through the REST API (`tests/integration/`).
+
+## 9. Models, cost and latency
+
+| Where | Model | Measured | Cost |
+|---|---|---|---|
+| Spec extraction (4-page spec) | gemini-2.5-flash | 7.1 s, 1,226 input / 2,728 output tokens | free tier, $0 measured |
+| Nameplate reading (photo) | gemini-2.5-flash (vision) | 5.6 s, 1,329 / 702 tokens | free tier, $0 measured |
+| LLM-only baseline (benchmark) | gemini-3.5-flash | 15.6 s mean per case | free tier, $0 measured |
+| Engineering, commercial, governance, ranking | none (deterministic) | ~31 ms per candidate verification | $0 |
+| Amber stand-in, scripted (21 MCP calls over stdio) | none | 4.6 s total | $0 |
+
+- Every model call is logged with model, tokens, latency and a cost note (agent activity tab; `AgentExecutionLog`).
+- Paid-tier cost is **not estimated**. Google's pricing page no longer lists these exact models, so we report the
+  measured free-tier cost of $0. Paid prices can be added in `.env` (`GEMINI_PRICE_IN_PER_M`,
+  `GEMINI_PRICE_OUT_PER_M`) to get an estimate.
+- Any Gemini model with JSON output works through `equiva/llm.py`, which is provider-agnostic.
+
+## 10. Data and honesty
+
+- **All demo data is synthetic**, provenance `SYNTHETIC_DEMO`: manufacturers, models, vendors, prices, lead times,
+  e-mails, datasheets and the nameplate photo. Names carry `DEMO` / `[SYNTHETIC]`, and e-mail addresses use the
+  reserved `.demo.invalid` domain. Synthetic prices or availability are never attached to a real company. Details
+  are in [`data/demo/README.md`](data/demo/README.md).
+- **Where the demo numbers come from.** The pump curves are the analytic fixtures from our spec (§15). Efficiency,
+  NPSHr and motor data, plus the plug costs and lead-time slip assumptions, are our own labelled inputs, not
+  manufacturer data.
+- **Supplier e-mail is simulated by default.** Live sending is disabled and refuses any recipient that is not on an
+  explicit allow-list. No real vendor was contacted, and no purchase order is ever sent.
+- **What "MCP" means here.** It is Anthropic's open Model Context Protocol, not Kaya's "Mission-Critical
+  Procurement Planner".
+- Every output is a **screening result that requires review by a responsible engineer**, not an approval to buy,
+  fabricate or install.
+
+## 11. Limitations
+
+- **Physics verification covers fixed-speed centrifugal pumps** in closed chilled-water loops. Parallel pumps,
+  variable-speed control and other equipment are refused or flagged, not modelled. The procurement specialists
+  (extraction, compliance, leveling, readiness, governance) are not pump-specific.
+- **Analyses not implemented:** nozzle loads, pipe stress, foundations, hydraulic transients and electrical
+  protection coordination. They are reported as UNKNOWN and need a named engineer's clearance before release.
+- **Modifications:** only the discharge spool is fully modelled. The speed/impeller window is an estimate to put to
+  the manufacturer, not a pass.
+- **The forecast uses stated assumptions** (`data/demo/leadtime_assumptions.json`), not historical delivery data.
+  Readiness means equipment readiness, not whole-project delay.
+- **Benchmark scope:** it tests the engineering on generated numbers. It does not test document extraction on real
+  tenders or real supplier behaviour.
+- **Free-tier Gemini quota** (about 20 requests per model per day) limited the number of live LLM measurements.
+
+## 12. Tests
+
+```bash
+.venv\Scripts\python -m pytest -q
+```
+
+The suite has 237 tests at the time of writing, and none calls a live model. Expected values are derived in closed
+form, never from the function under test. Each case in spec §20 has a named test, including:
+- ambiguous units and contradictory revisions
+- duplicate and prompt-injection supplier e-mails
+- release before approval, and a manager trying to override a technical failure
+- a vendor changing an approved configuration
+- state surviving a restart
+- unseen pumps
+- a missing API key
+
+## 13. Team
+
+| Name | Affiliation | Role |
+|---|---|---|
+| Mahak Gadia | IIT Hyderabad | AI + product: language agents, sourcing loop, orchestrator, API, review console, dossier |
+| Udit (full name TBD) | TBD | Engineering core: solver, checks, modifications, commercial, governance, MCP server, stand-in, benchmark |
+
+Track 03 (Vertical Agents), Student division. Built during the hackathon period with Claude Code.
