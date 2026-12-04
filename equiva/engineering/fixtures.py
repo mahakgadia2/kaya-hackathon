@@ -61,3 +61,41 @@ def demo_spool_plan(candidate_id: str = "cfg_C") -> ModificationPlan:
                             k_flow_unit=m["k_flow_unit"], cost_inr=m["cost_inr"], extra_days=m["extra_days"],
                             required_approvals=m["required_approvals"],
                             provenance=DataProvenance.ENGINEERING_ASSUMPTION)
+
+
+def demo_quotes() -> dict[str, "QuoteRevision"]:
+    """Initial quote revisions built from the supplier scenarios' `expected_extraction` (what a correct parse
+    yields). Received on day delay_days; validity counted from receipt. SYNTHETIC_DEMO."""
+    from equiva.schemas import AvailabilityKind, QuoteRevision, ScopeInclusion, ScopeLine
+    out: dict[str, QuoteRevision] = {}
+    for f in sorted((DEMO_DIR / "supplier_scenarios").glob("*.json")):
+        sc = json.loads(f.read_text(encoding="utf-8"))
+        x = sc.get("expected_extraction")
+        if not x or not sc.get("responses"):
+            continue
+        day = sc["responses"][0].get("delay_days", 0)
+        ev = EvidenceReference(source_type="email", document_title=sc["responses"][0]["subject"],
+                               file_or_url=f"data/demo/supplier_scenarios/{f.name}",
+                               excerpt="responses[0].body", extraction_method=ExtractionMethod.FIXTURE)
+        out[sc["configuration_id"]] = QuoteRevision(
+            quote_id=f"quo_{sc['vendor_id']}", rfq_id=f"rfq_{sc['vendor_id']}", vendor_id=sc["vendor_id"],
+            candidate_id=sc["configuration_id"], unit_price_inr=x.get("unit_price_inr"), quantity=x.get("quantity"),
+            tax_basis=x.get("tax_basis"), freight_inr=x.get("freight_inr"), incoterm=x.get("incoterm"),
+            availability=AvailabilityKind(x.get("availability", "UNKNOWN")),
+            lead_time_days_min=x.get("lead_time_days_min"), lead_time_days_max=x.get("lead_time_days_max"),
+            lead_time_trigger=x.get("lead_time_trigger"),
+            validity_until_day=None if x.get("validity_days") is None else day + x["validity_days"],
+            payment_terms={"ven_1": "30% advance, balance against delivery", "ven_2": "100% advance",
+                           "ven_3": "100% against delivery"}.get(sc["vendor_id"]),
+            scope=[ScopeLine(item=k, inclusion=ScopeInclusion(v), evidence=[ev]) for k, v in x.get("scope", {}).items()],
+            missing_fields=x.get("missing_fields", []), evidence=[ev])
+    return out
+
+
+def demo_activities(candidate_id: str, quote) -> list:
+    from equiva.commercial.schedule import candidate_activities
+    sched = load_project()["schedule"]
+    lo, hi = quote.lead_time_days_min, quote.lead_time_days_max
+    mid = None if lo is None and hi is None else ((lo if lo is not None else hi) + (hi if hi is not None else lo)) / 2
+    return candidate_activities(mid, sched["infrastructure_ready_day"].get(candidate_id), sched["common"],
+                                delivery_min=lo, delivery_max=hi)
