@@ -1,0 +1,193 @@
+"""Electrical, mechanical and material interface checks (spec requirement vs submittal value, both cited),
+plus explicit UNKNOWN rows for analyses this prototype does not implement."""
+from __future__ import annotations
+
+import re
+from typing import Any, Callable, Optional
+
+from equiva.engineering.units import G
+from equiva.schemas import Check, CheckStatus, ProjectSystemModel, PumpConfiguration, Requirement
+
+UNSUPPORTED_ANALYSES = [
+    ("nozzle_loads", "Pump nozzle loads"),
+    ("pipe_stress", "Pipe stress"),
+    ("foundation_structural", "Foundation / structural"),
+    ("hydraulic_transients", "Hydraulic transients (water hammer)"),
+    ("protection_coordination", "Electrical protection coordination"),
+]
+UNSUPPORTED_NOTE = "not implemented in this prototype — requires specialist review"
+
+# Keys whose absence from the specification must block, not silently pass.
+CRITICAL_REQUIREMENT_KEYS = {"voltage", "frequency", "phases"}
+
+_MATERIAL_RANK = [("cast iron", 0), ("ductile iron", 1), ("bronze", 2), ("stainless", 3)]
+
+
+def _req(system: ProjectSystemModel, key: str) -> Optional[Requirement]:
+    reqs = [r for r in system.requirements if r.key == key]
+    return reqs[-1] if reqs else None
+
+
+def _num(v: Any) -> Optional[float]:
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, str):
+        m = re.search(r"-?\d+(?:\.\d+)?", v)
+        return float(m.group()) if m else None
+    return None
+
+
+def _norm(s: Any) -> str:
+    return re.sub(r"[\s_\-]+", "", str(s).lower())
+
+
+def _pn(s: Any) -> Optional[float]:
+    m = re.match(r"\s*pn\s*(\d+(?:\.\d+)?)", str(s), re.I)
+    return float(m.group(1)) if m else None
+
+
+def _material_rank(s: str) -> Optional[int]:
+    s = s.lower()
+    found = [rank for name, rank in _MATERIAL_RANK if name in s]
+    return max(found) if found else None
+
+
+def _mk(key: str, category: str, req: Optional[Requirement], config: PumpConfiguration, status: CheckStatus,
+        required: str, observed: Optional[str], message: str, **kw) -> Check:
+    default_mandatory = kw.pop("mandatory", True)
+    return Check(requirement_key=key, category=category, status=status, required=required, observed=observed,
+                 mandatory=req.mandatory if req else default_mandatory, message=message,
+                 spec_evidence=list(req.evidence) if req else [], submittal_evidence=list(config.evidence),
+                 requires_human_review=kw.pop("requires_human_review", status != CheckStatus.PASS)
+                 or bool(req and (req.conflict or req.ambiguity)), **kw)
+
+
+def _compare(key: str, category: str, label: str, system: ProjectSystemModel, config: PumpConfiguration,
+             observed_value: Any, rule: Callable[[Any, Any], Optional[bool]], unit: str = "",
+             resolvable: Optional[str] = None, not_specified: Optional[list[str]] = None) -> Optional[Check]:
+    req = _req(system, key)
+    if req is None or req.value is None:
+        if key in CRITICAL_REQUIREMENT_KEYS:
+            return Check(requirement_key=key, category=category, status=CheckStatus.UNKNOWN, mandatory=True,
+                         required=None, observed=None if observed_value is None else f"{observed_value}{unit}",
+                         requires_human_review=True, submittal_evidence=list(config.evidence),
+                         message=f"{label}: project requirement not provided — cannot verify")
+        if not_specified is not None:
+            not_specified.append(key)
+        return None
+    required = f"{req.value}{unit}"
+    if observed_value is None:
+        return _mk(key, category, req, config, CheckStatus.UNKNOWN, required, None,
+                   f"{label}: value not stated in the submittal for {config.configuration_code}")
+    verdict = rule(req.value, observed_value)
+    obs = f"{observed_value}{unit}"
+    if verdict is None:
+        return _mk(key, category, req, config, CheckStatus.UNKNOWN, required, obs,
+                   f"{label}: '{obs}' cannot be compared automatically with '{required}' — engineer review")
+    if verdict:
+        return _mk(key, category, req, config, CheckStatus.PASS, required, obs,
+                   f"{label}: {obs} meets {required}")
+    return _mk(key, category, req, config, CheckStatus.FAIL, required, obs,
+               f"{label}: {obs} does not meet {required}", resolvable_by_modification=resolvable)
+
+
+def _eq_num(r, o):
+    a, b = _num(r), _num(o)
+    return None if a is None or b is None else abs(a - b) < 1e-6
+
+
+def check_interfaces(config: PumpConfiguration, system: ProjectSystemModel) -> tuple[list[Check], list[str]]:
+    """Returns (checks, not_specified_keys)."""
+    ns: list[str] = []
+    c = config
+    out: list[Optional[Check]] = [
+        _compare("voltage", "electrical", "Supply voltage", system, c, c.voltage_v, _eq_num, " V", not_specified=ns),
+        _compare("frequency", "electrical", "Supply frequency", system, c, c.frequency_hz, _eq_num, " Hz",
+                 not_specified=ns),
+        _compare("phases", "electrical", "Phases", system, c, c.phases, _eq_num, not_specified=ns),
+        _compare("motor_max_kw", "electrical", "Motor rating", system, c, c.motor_kw,
+                 lambda r, o: None if _num(r) is None else float(o) <= _num(r), " kW", not_specified=ns),
+        _compare("discharge_size_dn", "mechanical", "Discharge connection size", system, c, c.discharge_size_dn,
+                 _eq_num, resolvable="discharge_spool", not_specified=ns),
+        _compare("discharge_orientation", "mechanical", "Discharge orientation", system, c,
+                 c.discharge_orientation, lambda r, o: _norm(r) == _norm(o), resolvable="discharge_spool",
+                 not_specified=ns),
+        _compare("flange_standard", "mechanical", "Flange standard", system, c, c.flange_standard,
+                 lambda r, o: _norm(r) == _norm(o), resolvable="adapter_reducer", not_specified=ns),
+        _compare("flange_pressure_class", "mechanical", "Flange pressure class", system, c, c.flange_pressure_class,
+                 lambda r, o: (_pn(o) >= _pn(r)) if (_pn(r) and _pn(o)) else (False if _pn(r) else None),
+                 resolvable="adapter_reducer", not_specified=ns),
+        _compare("casing_material", "material", "Casing material", system, c, c.casing_material,
+                 _material_rule, not_specified=ns),
+        _temp_check(c, system, ns),
+        _casing_pressure_check(c, system, ns),
+        _footprint_check(c, system, ns),
+    ]
+    checks = [x for x in out if x is not None]
+    checks += unsupported_checks()
+    return checks, ns
+
+
+def _material_rule(r, o):
+    rs = str(r).lower()
+    rr, ro = _material_rank(rs), _material_rank(str(o))
+    if rr is None or ro is None:
+        return None
+    return ro >= rr if "or better" in rs else ro == rr
+
+
+def _temp_check(c: PumpConfiguration, system: ProjectSystemModel, ns: list[str]) -> Optional[Check]:
+    req = _req(system, "fluid_temp")
+    t = _num(req.value) if req else system.suction.fluid_temp_c
+    if t is None:
+        ns.append("fluid_temp")
+        return None
+    rng = f"{c.min_fluid_temp_c}..{c.max_fluid_temp_c} degC"
+    if c.min_fluid_temp_c is None or c.max_fluid_temp_c is None:
+        return _mk("fluid_temp", "material", req, c, CheckStatus.UNKNOWN, f"{t:g} degC within rating", None,
+                   "Fluid temperature: pump temperature rating not stated")
+    ok = c.min_fluid_temp_c <= t <= c.max_fluid_temp_c
+    return _mk("fluid_temp", "material", req, c, CheckStatus.PASS if ok else CheckStatus.FAIL,
+               f"{t:g} degC within rating", rng,
+               f"Fluid temperature {t:g} degC " + ("within" if ok else "outside") + f" pump rating {rng}")
+
+
+def _casing_pressure_check(c: PumpConfiguration, system: ProjectSystemModel, ns: list[str]) -> Optional[Check]:
+    req = _req(system, "static_pressure")
+    static = _num(req.value) if req and req.value is not None else system.static_pressure_kpa
+    rho = system.suction.density_kg_m3 or 1000.0
+    required = f"static + shutoff <= {c.max_casing_pressure_kpa} kPa"
+    missing = [m for m, v in (("system static pressure", static), ("shutoff head", c.shutoff_head_m),
+                              ("maximum casing pressure", c.max_casing_pressure_kpa)) if v is None]
+    if missing:
+        return _mk("static_pressure", "mechanical", req, c, CheckStatus.UNKNOWN, required, None,
+                   "Casing pressure: cannot verify — missing " + ", ".join(missing), mandatory=True)
+    p = static + c.shutoff_head_m * rho * G / 1000.0
+    ok = p <= c.max_casing_pressure_kpa
+    note = f" (requirement conflict: {req.conflict})" if req and req.conflict else ""
+    return _mk("static_pressure", "mechanical", req, c, CheckStatus.PASS if ok else CheckStatus.FAIL, required,
+               f"{p:.0f} kPa", f"Max casing pressure {static:g} kPa static (gauge) + shutoff {c.shutoff_head_m:g} m "
+               f"= {p:.0f} kPa " + ("<=" if ok else ">") + f" {c.max_casing_pressure_kpa:g} kPa{note}",
+               margin=round(c.max_casing_pressure_kpa - p, 1), mandatory=True)
+
+
+def _footprint_check(c: PumpConfiguration, system: ProjectSystemModel, ns: list[str]) -> Optional[Check]:
+    req = _req(system, "max_footprint")
+    if req is None or req.value is None:
+        ns.append("max_footprint")
+        return None
+    dims = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(req.value))]
+    if len(dims) != 2 or c.footprint_mm is None:
+        return _mk("max_footprint", "mechanical", req, c, CheckStatus.UNKNOWN, f"{req.value} mm",
+                   None if c.footprint_mm is None else f"{c.footprint_mm[0]:g} x {c.footprint_mm[1]:g} mm",
+                   "Footprint: cannot compare automatically")
+    ok = all(a <= b for a, b in zip(sorted(c.footprint_mm), sorted(dims)))
+    return _mk("max_footprint", "mechanical", req, c, CheckStatus.PASS if ok else CheckStatus.FAIL,
+               f"<= {req.value} mm", f"{c.footprint_mm[0]:g} x {c.footprint_mm[1]:g} mm",
+               "Footprint " + ("fits" if ok else "exceeds") + f" the {req.value} mm plinth")
+
+
+def unsupported_checks() -> list[Check]:
+    return [Check(requirement_key=key, category="unsupported", status=CheckStatus.UNKNOWN, mandatory=True,
+                  requires_human_review=True, required="specialist analysis",
+                  message=f"{label}: {UNSUPPORTED_NOTE}") for key, label in UNSUPPORTED_ANALYSES]
