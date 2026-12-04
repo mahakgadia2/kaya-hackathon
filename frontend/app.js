@@ -106,7 +106,9 @@ async function refresh() {
   $('caseSub').textContent = `${c.project.name} · budget ${inr(c.budget_inr)} · equipment needed in service by day ${c.target_ready_day ?? '—'} · requirements rev ${c.requirements_revision}`;
   $('caseState').innerHTML = pill('state', c.state.replaceAll('_',' '));
   $('simday').textContent = c.project.sim_day;
-  $('dossierLink').href = `/api/cases/${c.id}/dossier.html`;
+  $('dossierLink').href = `/api/cases/${encodeURIComponent(c.id)}/dossier.html`;
+  $('memoLink').href = `/api/cases/${encodeURIComponent(c.id)}/memo.html`;
+  $('xlsxLink').href = `/api/cases/${encodeURIComponent(c.id)}/export.xlsx`;
   document.querySelectorAll('#roles button').forEach(b => b.classList.toggle('on', b.dataset.role === S.role));
   loadBell();
   renderTabs();

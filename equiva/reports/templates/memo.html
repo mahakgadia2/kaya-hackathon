@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Substitution memo {{ d.case.tag }}</title>
+<style>
+ @page { size: A4; margin: 14mm; }
+ body{font:12px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18232f;max-width:820px;margin:18px auto;padding:0 14px}
+ h1{font-size:19px;margin:0} h2{font-size:13px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#4a5a6a}
+ .sub{color:#5b6b7b;font-size:11.5px;margin:2px 0 10px}
+ .banner{border:1px solid #e7c27a;background:#fffaf0;padding:6px 9px;border-radius:4px;font-size:10.5px;color:#6a4b00}
+ .rec{border-left:4px solid #0f5f6e;background:#eef6f8;padding:9px 12px;margin:10px 0;border-radius:0 4px 4px 0}
+ .rec b.big{font-size:15px}
+ table{border-collapse:collapse;width:100%;font-size:11.5px} th,td{border-bottom:1px solid #e3e8ee;padding:4px 6px;text-align:left;vertical-align:top}
+ th{color:#5b6b7b;font-weight:600;font-size:10.5px;text-transform:uppercase}
+ .ok{color:#17794a;font-weight:600} .bad{color:#b42318;font-weight:600} .unk{color:#946200;font-weight:600}
+ tr.sel td{background:#f2f9fa} ul{margin:4px 0 0 18px;padding:0} li{margin:2px 0}
+ .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .muted{color:#5b6b7b} .foot{margin-top:12px;font-size:10.5px;color:#5b6b7b}
+</style></head><body>
+<div class="banner">{{ banner }}</div>
+<h1>Substitution memo — {{ d.case.tag }}</h1>
+<div class="sub">{{ d.project.name }} · {{ d.case.title }} · simulated project day {{ d.project.sim_day }} · case state {{ d.case.state|replace('_',' ') }}</div>
+<p style="margin:0">{{ d.case.reason }} Budget ₹{{ "{:,}".format(d.case.budget_inr or 0) }}; equipment needed in service by day {{ target }}.</p>
+
+{% if sel %}
+<div class="rec">
+  <div>{{ 'Engineering recommendation' if recommended else 'Top-ranked viable option (no engineering recommendation recorded yet)' }}:</div>
+  <b class="big">{{ sel.label }} — {{ sel.manufacturer }} {{ sel.model }}</b> <span class="muted">({{ sel.configuration_code }}, rev {{ sel.revision }})</span><br>
+  <span class="{{ 'ok' if sel.classification=='DIRECT_EQUIVALENT' else 'unk' }}">{{ sel.classification|replace('_',' ') }}</span> — {{ sel.plain }}.
+  {% if sel.installed is not none %}Installed cost ₹{{ "{:,}".format(sel.installed) }}{% endif %}{% if sel.ready_day is not none %}; ready for service day {{ '%.0f'|format(sel.ready_day) }}{% endif %}{% if sel.p50 is not none %} (P10–P90 {{ '%.0f'|format(sel.p10) }}–{{ '%.0f'|format(sel.p90) }}; {{ '%.0f'|format((sel.prob_by_target or 0)*100) }}% chance by day {{ target }}){% endif %}.
+  {% if baseline and baseline.id != sel.id and baseline.ready_day is not none and sel.ready_day is not none and baseline.installed is not none and sel.installed is not none %}
+  <br>Against the originally specified {{ baseline.label.split(' ')[0] }}: ready {{ '%.0f'|format(baseline.ready_day - sel.ready_day) }} days earlier for ₹{{ "{:,}".format(sel.installed - baseline.installed) }} {{ 'more' if sel.installed >= baseline.installed else 'less' }} (equipment readiness only, not a whole-project schedule claim).
+  {% endif %}
+</div>
+{% else %}
+<div class="rec">No technically viable option yet.</div>
+{% endif %}
+
+<h2>Options considered</h2>
+<table><tr><th>Option</th><th>Will it work?</th><th>Quoted</th><th>Installed</th><th>Delivery</th><th>Ready for service</th>{% for s in d.scenarios %}<th>{{ s.name }}<br><span class="muted">{{ s.q_min }}–{{ s.q_max }} m³/h</span></th>{% endfor %}</tr>
+{% for o in options %}<tr class="{{ 'sel' if sel and o.id == sel.id else '' }}"><td><b>{{ o.label }}</b><br><span class="muted">{{ o.model }}</span></td>
+<td class="{{ 'ok' if o.classification=='DIRECT_EQUIVALENT' else ('bad' if o.classification=='INCOMPATIBLE' else 'unk') }}">{{ (o.classification or '—')|replace('_',' ') }}</td>
+<td>{{ '₹{:,}'.format(o.price) if o.price is not none else '—' }}</td>
+<td>{{ '₹{:,}'.format(o.installed) if (o.viable and o.installed is not none) else ('not viable' if not o.viable else 'unknown') }}</td>
+<td>{{ o.lead or '—' }}</td>
+<td>{{ ('day %.0f'|format(o.ready_day)) if (o.viable and o.ready_day is not none) else ('never (not viable)' if not o.viable else '—') }}</td>
+{% for s in d.scenarios %}{% set op = o.ops.get(s.name) %}<td class="{{ 'ok' if op and op.status|string|replace('CheckStatus.','')=='PASS' else ('bad' if op and op.status|string|replace('CheckStatus.','')=='FAIL' else 'unk') }}">{{ ('%.2f'|format(op.q_m3h)) if op and op.q_m3h is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% for x in excluded %}<div class="muted" style="font-size:11px">Excluded from award: {{ x.candidate_id }} — {{ x.reason }}</div>{% endfor %}
+
+<div class="cols">
+<div>
+<h2>What must happen before ordering</h2>
+{% if gate %}{% if gate.allowed %}<div class="ok">All release conditions met.</div>{% else %}
+<ul>{% for r in gate.blocking_reasons[:8] %}<li>{{ r }}</li>{% endfor %}{% if gate.blocking_reasons|length > 8 %}<li class="muted">… and {{ gate.blocking_reasons|length - 8 }} more (see dossier)</li>{% endif %}</ul>{% endif %}
+{% else %}<div class="muted">Release gate not evaluated.</div>{% endif %}
+{% if required_approvals %}<div style="margin-top:6px"><b>Modification approvals:</b><ul>{% for a in required_approvals %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+</div>
+<div>
+<h2>Engineering findings in plain words</h2>
+{% if findings %}<ul>{% for f in findings %}<li>{{ f }}</li>{% endfor %}</ul>{% else %}<div class="muted">No open findings recorded.</div>{% endif %}
+</div>
+</div>
+
+<h2>Approvals on record</h2>
+{% if approvals %}<table><tr><th>Kind</th><th>Decision</th><th>By</th><th>For</th><th>Comments</th></tr>
+{% for a in approvals[-8:] %}<tr><td>{{ a.kind }}</td><td>{{ a.decision }}</td><td>{{ a.actor }} ({{ a.role }})</td><td>{{ a.candidate_id }} · cfg r{{ a.configuration_revision }} · quote r{{ a.quote_revision }}</td><td>{{ a.comments }}</td></tr>{% endfor %}</table>
+{% else %}<div class="muted">None yet.</div>{% endif %}
+
+<div class="foot">Generated by Equiva from stored records. Engineering, cost and schedule figures come from deterministic specialists; ranges come from stated lead-time assumptions (a quoted lead time is a supplier assertion, not a guarantee). Full evidence, citations and calculations: substitution dossier (/api/cases/{{ d.case.id }}/dossier.html) and Excel export.</div>
+</body></html>

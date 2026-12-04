@@ -6,6 +6,8 @@ a DEMO ROLE SWITCHER, not authentication. Every gate is enforced in the backend.
 """
 from __future__ import annotations
 
+import re
+
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
@@ -17,7 +19,7 @@ from sqlmodel import select
 from equiva import db
 from equiva.agents import docs
 from equiva.config import GEMINI_MODEL, REPO_ROOT, llm_available
-from equiva.reports import dossier
+from equiva.reports import dossier, memo
 from equiva.schemas import (ApprovalDecision, ApprovalKind, EngineeringResult, ModificationPlan, OriginalEquipment,
                             PumpConfiguration, Role)
 from equiva.services import engineering_svc, governance_svc
@@ -449,6 +451,21 @@ def dossier_json(case_id: str, candidate_id: Optional[str] = None):
 @app.get("/api/cases/{case_id}/dossier.html", response_class=HTMLResponse)
 def dossier_html(case_id: str, candidate_id: Optional[str] = None):
     return dossier.render_html(case_id, candidate_id)
+
+
+@app.get("/api/cases/{case_id}/memo.html", response_class=HTMLResponse)
+def memo_html(case_id: str, candidate_id: Optional[str] = None):
+    """One-page manager memo built from stored records (printable)."""
+    return memo.render_memo(case_id, candidate_id)
+
+
+@app.get("/api/cases/{case_id}/export.xlsx")
+def export_xlsx(case_id: str, candidate_id: Optional[str] = None):
+    """Excel workbook: options, compliance matrix, submittal review, bid leveling, approvals, requirements."""
+    data = memo.export_xlsx(case_id, candidate_id)
+    safe = re.sub(r"[^A-Za-z0-9_-]", "_", case_id)
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="equiva_{safe}.xlsx"'})
 
 
 @app.get("/api/cases/{case_id}/activity")
