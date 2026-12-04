@@ -76,6 +76,7 @@ Story beats: submittal review catches C's **undeclared** side-horizontal dischar
 - Tests use an in-memory DB: `db.set_engine(db.get_engine("sqlite://"))`. LLM tests use cached fixtures (no network in CI).
 
 ## Git workflow
-- Branches: `eng/<topic>` (engineering) and `prod/<topic>` (product). Small commits. Open a PR to `main` at least at each checkpoint; the other person skims and merges. Pull `main` often.
+- Branches: `eng/<topic>` (engineering) and `prod/<topic>` (product). Small commits. Pull `main` often.
+- **Merge your own work — no approval needed.** Both teammates have write access. When `pytest -q` passes on your branch, merge it into `main` yourself (`gh pr create --fill && gh pr merge --merge --delete-branch`, or merge locally and push). Don't wait for the other person. Only ask first if you change a shared file (`schemas.py`, `db.py`, `config.py`, `data/demo/`) in a non-additive way.
 - Never commit `.env`, `*.db`, API keys, or `.llm_cache/`.
 - Commit messages: imperative, say what changed and why. Keep Claude Code's default co-author attribution line.
