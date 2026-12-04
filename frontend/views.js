@@ -7,6 +7,7 @@ const checksOf = c => (eng(c) && eng(c).checks) || [];
 const opsOf = c => (eng(c) && eng(c).operating_points) || [];
 const cleanCls = s => s ? String(s).replace('Classification.', '') : s;
 const cleanSt = s => s ? String(s).replace('CheckStatus.', '') : s;
+const cref = k => k.requirement_key + (k.scenario ? '@' + k.scenario : '');   // governance check reference
 
 const PLAIN_CLASS = {
   DIRECT_EQUIVALENT: 'Works in the real system in every scenario checked',
@@ -147,7 +148,9 @@ VIEWS.analysis = async el => {
       return `<tr><td><b>${esc(k.requirement_key)}</b><div class="small muted">${esc(k.category)}${k.mandatory ? '' : ' · non-mandatory'}</div></td><td>${esc(k.scenario || '')}</td><td class="small">${esc(k.required || '')}</td><td class="small">${esc(k.observed || '')}</td><td class="num">${k.margin === null || k.margin === undefined ? '' : num(k.margin)}</td>
       <td>${pill(st)}${k.resolvable_by_modification ? `<div class="small muted">fixable: ${esc(k.resolvable_by_modification)}</div>` : ''}</td>
       <td class="small">${esc(k.message)}<div>${k.spec_evidence.length ? 'Spec: ' + evLinks(k.spec_evidence) : ''}</div><div>${k.submittal_evidence.length ? 'Submittal: ' + evLinks(k.submittal_evidence) : ''}</div>${k.calc_evidence.length ? `<details><summary>calculation</summary>${k.calc_evidence.map(e => esc(e.excerpt)).join('<br>')}</details>` : ''}</td>
-      <td>${needsClear ? (cleared.has(k.requirement_key) ? pill('APPROVED', 'cleared') : `<button class="btn small" onclick="clearance('${c.id}','${k.requirement_key}', this)">Record clearance</button>`) : ''}</td></tr>`; }).join('')}</table>
+      <td>${needsClear ? (cleared.has(cref(k)) ? pill('APPROVED', 'cleared') : `<button class="btn small" onclick="clearance('${c.id}','${esc(cref(k))}', this)">Record clearance</button>`) : ''}</td></tr>`; }).join('')}</table>
+    ${checks.some(k => cleanSt(k.status) === 'UNKNOWN' && !cleared.has(cref(k))) ? `<div class="actions" style="margin-top:8px"><input type="text" id="clrNote" style="flex:1" placeholder="Justification, evidence and authority for the clearance (required)" value="Reviewed by responsible engineer - synthetic demo clearance input">
+      <button class="btn" onclick="clearAll('${c.id}', this)">Record clearance for all open UNKNOWN items</button></div>` : ''}
     <div class="small muted" style="margin-top:6px">UNKNOWN is never treated as PASS. Unsupported analyses (nozzle loads, pipe stress, foundations, transients, protection coordination) must be cleared by a responsible engineer before release.</div>
   </div>
   ${c.submittal ? `<div class="card"><h3>Submittal compliance <small>vendor datasheet vs specification · ${esc(c.submittal.mode)}</small></h3>
@@ -223,8 +226,14 @@ async function loadClarifications(c) {
     ${r.status === 'DRAFT' ? `<button class="btn small primary" onclick="act(this, () => api('/api/rfqs/${r.id}/approve-send', {method:'POST'}), 'Approved and sent (simulated)')">Approve & send</button>` : ''}</div>
     <div class="small muted">${esc(r.payload.generated_by || '')}</div><ol class="small">${(r.payload.questions || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>`).join('') || '<div class="small muted">No clarification requests yet.</div>';
 }
+async function clearAll(cid, btn) {
+  const c = candById(cid), note = ($('clrNote') || {}).value || '';
+  const done = new Set(S.data.approvals.filter(a => a.kind === 'ENGINEERING_CLEARANCE' && a.decision === 'APPROVED' && a.candidate_id === cid).map(a => a.check_id));
+  const open = checksOf(c).filter(k => cleanSt(k.status) === 'UNKNOWN' && !done.has(cref(k)));
+  await act(btn, async () => { for (const k of open) await api(`/api/cases/${S.caseId}/approvals`, {method: 'POST', body: {kind: 'ENGINEERING_CLEARANCE', decision: 'APPROVED', candidate_id: cid, check_id: cref(k), comments: note}}); return open.length; }, n => `${n} clearance(s) recorded`);
+}
 function clearance(cid, key, btn) {
-  const note = window.__clearNote || 'Reviewed by responsible engineer (demo clearance input)';
+  const note = ($('clrNote') || {}).value || 'Reviewed by responsible engineer (demo clearance input)';
   act(btn, () => api(`/api/cases/${S.caseId}/approvals`, {method: 'POST', body: {kind: 'ENGINEERING_CLEARANCE', decision: 'APPROVED', candidate_id: cid, check_id: key, comments: note}}), 'Clearance recorded');
 }
 

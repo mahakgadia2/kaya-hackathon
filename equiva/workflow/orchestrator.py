@@ -55,17 +55,38 @@ def _log_agent(s, case_id, agent, tool, resp=None, summary: str = "", **detail) 
         summary=summary[:500], detail=detail))
 
 
-def set_state(s, case: db.ProcurementCase, to: WorkflowState, actor: str = "orchestrator", role: str = "AGENT") -> None:
+_HOP_STATES = (WorkflowState.ENGINEERING_REVIEW, WorkflowState.MANAGER_APPROVAL_PENDING,
+               WorkflowState.PROCUREMENT_REVIEW)
+
+
+def _allowed(frm: WorkflowState, to: WorkflowState) -> bool:
+    r = governance_svc.can_transition(frm, to)
+    if r.status == ToolStatus.STUB or not isinstance(r.result, dict):
+        return True
+    return bool(r.result.get("allowed"))
+
+
+def set_state(s, case: db.ProcurementCase, to: WorkflowState, actor: str = "orchestrator", role: str = "AGENT",
+              strict: bool = False) -> bool:
+    """Move the case along the governance transition table. A user step may pass through one neutral
+    intermediate state (e.g. COMMERCIALLY_APPROVED -> PROCUREMENT_REVIEW -> PO_DRAFTED). Automated (non-strict)
+    steps simply leave the state unchanged when the move is not legal (e.g. early screening during SOURCING)."""
     frm = WorkflowState(case.state)
     if frm == to:
-        return
-    r = governance_svc.can_transition(frm, to)
-    if r.status != ToolStatus.STUB and isinstance(r.result, dict) and not r.result.get("allowed", True):
-        raise WorkflowError(f"Transition {frm.value} -> {to.value} not allowed", [r.result.get("reason", "")])
-    case.state = to.value
+        return True
+    path = [to] if _allowed(frm, to) else next(([m, to] for m in _HOP_STATES
+                                                if m not in (frm, to) and _allowed(frm, m) and _allowed(m, to)), None)
+    if path is None:
+        if strict:
+            raise WorkflowError(f"Case is {frm.value}; it cannot move to {to.value} from here.",
+                                [f"{frm.value} -> {to.value} is not a permitted transition"])
+        return False
+    for st in path:
+        db.audit(s, "state_changed", actor=actor, role=role, case_id=case.id, frm=case.state, to=st.value)
+        case.state = st.value
     case.updated_at = db.utcnow()
     s.add(case)
-    db.audit(s, "state_changed", actor=actor, role=role, case_id=case.id, frm=frm.value, to=to.value)
+    return True
 
 
 def system_model(case: db.ProcurementCase) -> ProjectSystemModel:
@@ -164,7 +185,9 @@ def create_case(project_id: str, equipment_tag: str, title: str, reason: str, bu
                 discharge_pipe_id_mm=sm.get("discharge_pipe_id_mm"))
             case.system_model = base.model_dump(mode="json")
             case.extras = {"commercial_inputs": pa["commercial_inputs"], "schedule": pa["schedule"],
-                           "modification_inputs": pa["modification_inputs"]}
+                           "modification_inputs": pa["modification_inputs"],
+                           "operating_profile": {x["name"]: x["annual_hours"] for x in sm["scenarios"]
+                                                 if x.get("annual_hours")}}
         s.add(case)
         db.audit(s, "case_created", actor=actor, role=role, case_id=case.id, tag=equipment_tag, budget=budget_inr,
                  target_day=target_ready_day)
@@ -226,6 +249,10 @@ def run_extraction(case_id: str, document_id: str, force_fixture: bool = False, 
         merged_suction = sm.suction.model_copy(update={k: v for k, v in suc.model_dump().items()
                                                        if v not in (None, []) and k != "evidence"})
         merged_suction.evidence = sm.suction.evidence + suc.evidence
+        profile = case.extras.get("operating_profile", {})   # USER_PROVIDED operating hours per scenario
+        for sc in out["scenarios"]:
+            if sc.annual_hours is None and sc.name in profile:
+                sc.annual_hours = float(profile[sc.name])
         static = next((r for r in out["requirements"] if r.key == "static_pressure"), None)
         sm = sm.model_copy(update={"scenarios": out["scenarios"], "suction": merged_suction,
                                    "requirements": out["requirements"],
@@ -443,6 +470,7 @@ def verify_candidates(case_id: str, candidate_id: Optional[str] = None, reason: 
                 continue
             er = EngineeringResult.model_validate(resp.result)
             er.requirements_revision = rev
+            er.candidate_id = cid     # results belong to the case candidate (governance pins on this id)
             for old in s.exec(select(db.EngineeringResultRow).where(db.EngineeringResultRow.candidate_id == cid,
                                                                     db.EngineeringResultRow.valid == True)).all():  # noqa: E712
                 old.valid = False
@@ -461,8 +489,8 @@ def verify_candidates(case_id: str, candidate_id: Optional[str] = None, reason: 
             s.commit()
     with db.session() as s:
         case = s.get(db.ProcurementCase, case_id)
-        if WorkflowState(case.state) in (WorkflowState.SOURCING, WorkflowState.QUOTATIONS_RECEIVED,
-                                         WorkflowState.REQUIREMENTS_PENDING, WorkflowState.RETURNED_FOR_REVISION):
+        if WorkflowState(case.state) in (WorkflowState.QUOTATIONS_RECEIVED, WorkflowState.RETURNED_FOR_REVISION,
+                                         WorkflowState.TECHNICAL_CLARIFICATION_REQUIRED):
             set_state(s, case, WorkflowState.ENGINEERING_REVIEW)
         s.commit()
     return out
@@ -630,9 +658,10 @@ def process_message(case_id: str, message_id: str, force_fixture: bool = False) 
     else:
         with db.session() as s:
             case = s.get(db.ProcurementCase, case_id)
-            if WorkflowState(case.state) == WorkflowState.SOURCING:
-                set_state(s, case, WorkflowState.QUOTATIONS_RECEIVED)
+            moved = WorkflowState(case.state) == WorkflowState.SOURCING and set_state(s, case, WorkflowState.QUOTATIONS_RECEIVED)
             s.commit()
+        if moved:   # step 7 follows step 6: verify the quoted configurations
+            verify_candidates(case_id, reason="quotations received")
         if res.get("quote_changes"):
             summary["quote_changes"] = res["quote_changes"]
     return _jsonable(summary)
@@ -719,7 +748,7 @@ def request_clarification(case_id: str, candidate_id: str, actor: str, role: str
     r = rfqmod.draft_clarification(case_id, parent.id, qs, wording=text, generated_by=gen)
     with db.session() as s:
         case = s.get(db.ProcurementCase, case_id)
-        set_state(s, case, WorkflowState.TECHNICAL_CLARIFICATION_REQUIRED, actor, role)
+        set_state(s, case, WorkflowState.TECHNICAL_CLARIFICATION_REQUIRED, actor, role)   # when legal
         db.audit(s, "clarification_requested", actor=actor, role=role, case_id=case_id, rfq_id=r.id, questions=qs)
         s.commit()
     return r
@@ -778,10 +807,14 @@ def run_commercial(case_id: str) -> dict:
     for c, q, mod, res in rows:
         entry: dict = {"label": c.label, "classification": c.classification}
         if q:
-            energy = None
-            if res:
-                energy = res.payload.get("calculated_values", {}).get("annual_energy_kwh")
-            cost = commercial_svc.calculate_installed_cost(q, mod, ci.get("installation_and_commissioning_inr"), energy)
+            cv = res.payload.get("calculated_values", {}) if res else {}
+            kw = {k[len("electrical_kw["):-1]: v for k, v in cv.items() if k.startswith("electrical_kw[") and v is not None}
+            hours = {sc.name: sc.annual_hours for sc in system_model(case).scenarios if sc.annual_hours}
+            cost = commercial_svc.calculate_installed_cost(
+                q, mod, ci.get("installation_and_commissioning_inr"), None,
+                electrical_kw_by_scenario=kw or None, annual_hours_by_scenario=hours or None,
+                electricity_inr_per_kwh=ci.get("electricity_inr_per_kwh"), discount_rate=ci.get("discount_rate"),
+                evaluation_years=ci.get("evaluation_years"))
             acts = _activities(case, c, q)
             ready = commercial_svc.calculate_commissioning_readiness(c.id, acts, target)
             fc = commercial_svc.forecast_readiness(c.id, acts, q, target)
@@ -858,14 +891,10 @@ def record_approval(case_id: str, kind: ApprovalKind, decision: ApprovalDecision
         if kind == ApprovalKind.TECHNICAL and decision == ApprovalDecision.APPROVED:
             case.selected_candidate_id = candidate_id
         nxt = res.get("next_state")
+        if decision == ApprovalDecision.REJECTED and candidate_id and case.selected_candidate_id != candidate_id:
+            nxt = None   # rejecting one alternative option does not reject the whole procurement case
         if nxt:
-            case.state = WorkflowState(nxt).value
-        elif decision == ApprovalDecision.RETURNED_FOR_REVISION:
-            case.state = WorkflowState.RETURNED_FOR_REVISION.value
-        elif decision == ApprovalDecision.REJECTED and kind in (ApprovalKind.TECHNICAL, ApprovalKind.COMMERCIAL):
-            pass   # rejecting one option does not reject the case
-        elif decision == ApprovalDecision.APPROVED and kind in APPROVAL_TARGET_STATE:
-            case.state = APPROVAL_TARGET_STATE[kind].value
+            set_state(s, case, WorkflowState(nxt), actor, role)
         s.add(case)
         db.audit(s, "approval_recorded", actor=actor, role=role, case_id=case_id, kind=kind.value,
                  decision=decision.value, candidate_id=candidate_id, check_id=check_id, comments=comments,
@@ -899,7 +928,7 @@ def draft_po(case_id: str, actor: str, role: str) -> db.PurchaseOrder:
                                        "delivery": f"{q.lead_time_days_min}-{q.lead_time_days_max} days {q.lead_time_trigger or ''}",
                                        "note": "SIMULATED PURCHASE ORDER - hackathon demonstration; never sent to any supplier."})
         s.add(po)
-        set_state(s, case, WorkflowState.PO_DRAFTED, actor, role)
+        set_state(s, case, WorkflowState.PO_DRAFTED, actor, role, strict=True)
         db.audit(s, "po_drafted", actor=actor, role=role, case_id=case_id, po=po.id)
         s.commit()
         return po
@@ -932,8 +961,8 @@ def release_po(case_id: str, actor: str, role: str) -> dict:
         po.status = "RELEASED_SIMULATED"
         po.payload = {**po.payload, "released_by": actor, "released_day": snap.current_day}
         s.add(po)
-        case.state = WorkflowState.ORDERED_SIMULATED.value
-        s.add(case)
+        set_state(s, case, WorkflowState.READY_FOR_RELEASE, actor, role)
+        set_state(s, case, WorkflowState.ORDERED_SIMULATED, actor, role, strict=True)
         db.audit(s, "po_released_simulated", actor=actor, role=role, case_id=case_id, po=po.id)
         for rl in ("ENGINEER", "MANAGER"):
             _notify(s, case_id, rl, f"Simulated PO {po.id} released by {actor}.")

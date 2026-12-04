@@ -112,6 +112,7 @@ def _fixture_from_scenario(vendor_id: str, trigger: str) -> Optional[XQuote]:
                   availability=exp.get("availability", "UNKNOWN"), lead_time_days_min=exp.get("lead_time_days_min"),
                   lead_time_days_max=exp.get("lead_time_days_max"), lead_time_trigger=exp.get("lead_time_trigger"),
                   validity_days=exp.get("validity_days"), scope=scope, motor_kw=exp.get("motor_kw"),
+                  payment_terms=exp.get("payment_terms"), warranty=exp.get("warranty"),
                   full_load_current_a=exp.get("full_load_current_a"),
                   states_no_deviations=not exp.get("declared_deviations"))
 

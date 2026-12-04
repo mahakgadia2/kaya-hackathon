@@ -4,33 +4,75 @@
   "configuration_id": "cfg_C",
   "responses": [
     {
-      "trigger": "rfq", "delay_days": 2,
+      "trigger": "rfq",
+      "delay_days": 2,
       "subject": "RE: {rfq_id} | CHWP-001 replacement | Offer",
       "body": "Dear Procurement Team,\n\nAgainst {rfq_id} we offer (SIMULATED DEMO QUOTATION):\n\nCHL-HS 100-260, configuration CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE, 1 no.\nPrice: INR 2,30,000 per unit, exclusive of GST 18%.\nFreight and unloading to site: included. Baseplate, coupling guard: included. Commissioning: included (one visit). Test certificate: included.\nAvailability: 1 unit in stock at our Nashik works; delivery to site 12-16 days from PO.\nValidity: 30 days. Payment: 100% against delivery. Warranty: 18 months.\nNo deviations from your specification.\n\nAttached: datasheet and head/efficiency curves.\n\nBest regards,\nDEMO Supplier Three [SYNTHETIC]",
-      "attachments": ["datasheets/CHL-HS100-260.pdf"]
+      "attachments": [
+        "datasheets/CHL-HS100-260.pdf"
+      ]
     },
     {
-      "trigger": "clarification", "delay_days": 1,
+      "trigger": "clarification",
+      "delay_days": 1,
       "subject": "RE: {rfq_id} | Technical clarification - discharge orientation and NPSHr",
       "body": "Dear Engineering Team,\n\nReplying to your clarification {rfq_id} (SIMULATED DEMO).\n\n1. Discharge orientation: the offered CHL-HS 100-260 has a side-horizontal discharge (DN100, EN 1092-1 PN16). A factory top-discharge variant exists but is build-to-order with 40-45 days lead time, so we recommend the stocked unit with a site discharge spool.\n2. NPSHr (3% head drop, water at 20 C, 1450 rpm, impeller 262 mm): 80 m3/h 3.1 m; 90 m3/h 3.6 m; 100 m3/h 4.0 m; 110 m3/h 4.5 m; 120 m3/h 5.2 m.\n3. Certified GA drawing rev 2 attached; flange and nozzle positions confirmed.\n\nCommercial terms unchanged.\n\nRegards,\nApplication Engineering, DEMO Supplier Three [SYNTHETIC]",
-      "attachments": ["datasheets/CHL-HS100-260_GA_rev2.pdf"]
+      "attachments": [
+        "datasheets/CHL-HS100-260_GA_rev2.pdf"
+      ]
     },
     {
-      "trigger": "post_approval_change", "delay_days": 0,
+      "trigger": "post_approval_change",
+      "delay_days": 0,
       "subject": "RE: {rfq_id} | Revised offer - motor change",
       "body": "Dear Team,\n\nPlease note (SIMULATED DEMO): the stocked unit has been allocated to another order. We can supply the same pump with an 18.5 kW motor (IE3, 415 V, 50 Hz, FLA 33.5 A) from stock, configuration CHL-HS100-260/IMP262/1450/18.5kW/415V50Hz/SIDE, at INR 2,42,000. Delivery 14-18 days from PO. All other terms unchanged.\n\nRegards,\nDEMO Supplier Three [SYNTHETIC]",
       "attachments": []
     }
   ],
   "expected_extraction": {
-    "unit_price_inr": 230000, "quantity": 1, "tax_basis": "exclusive of GST 18%", "freight_inr": 0,
-    "availability": "SUPPLIER_REPORTED_STOCK", "lead_time_days_min": 12, "lead_time_days_max": 16, "lead_time_trigger": "from PO",
+    "unit_price_inr": 230000,
+    "quantity": 1,
+    "tax_basis": "exclusive of GST 18%",
+    "freight_inr": 0,
+    "availability": "SUPPLIER_REPORTED_STOCK",
+    "lead_time_days_min": 12,
+    "lead_time_days_max": 16,
+    "lead_time_trigger": "from PO",
     "validity_days": 30,
-    "scope": {"freight": "INCLUDED", "unloading": "INCLUDED", "baseplate": "INCLUDED", "coupling_guard": "INCLUDED",
-              "commissioning": "INCLUDED", "test_certificate": "INCLUDED"},
+    "scope": {
+      "freight": "INCLUDED",
+      "unloading": "INCLUDED",
+      "baseplate": "INCLUDED",
+      "coupling_guard": "INCLUDED",
+      "commissioning": "INCLUDED",
+      "test_certificate": "INCLUDED"
+    },
     "declared_deviations": [],
-    "clarification_npshr_points": {"q": [80, 90, 100, 110, 120], "npshr_m": [3.1, 3.6, 4.0, 4.5, 5.2]},
-    "post_change": {"motor_kw": 18.5, "full_load_current_a": 33.5, "unit_price_inr": 242000, "lead_time_days_min": 14, "lead_time_days_max": 18,
-                    "configuration_code": "CHL-HS100-260/IMP262/1450/18.5kW/415V50Hz/SIDE"}
+    "clarification_npshr_points": {
+      "q": [
+        80,
+        90,
+        100,
+        110,
+        120
+      ],
+      "npshr_m": [
+        3.1,
+        3.6,
+        4.0,
+        4.5,
+        5.2
+      ]
+    },
+    "post_change": {
+      "motor_kw": 18.5,
+      "full_load_current_a": 33.5,
+      "unit_price_inr": 242000,
+      "lead_time_days_min": 14,
+      "lead_time_days_max": 18,
+      "configuration_code": "CHL-HS100-260/IMP262/1450/18.5kW/415V50Hz/SIDE"
+    },
+    "payment_terms": "100% against delivery",
+    "warranty": "18 months"
   }
 }
