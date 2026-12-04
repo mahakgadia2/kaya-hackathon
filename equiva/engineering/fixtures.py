@@ -99,3 +99,21 @@ def demo_activities(candidate_id: str, quote) -> list:
     mid = None if lo is None and hi is None else ((lo if lo is not None else hi) + (hi if hi is not None else lo)) / 2
     return candidate_activities(mid, sched["infrastructure_ready_day"].get(candidate_id), sched["common"],
                                 delivery_min=lo, delivery_max=hi)
+
+
+def demo_clarified_config(candidate_id: str = "cfg_C") -> PumpConfiguration:
+    """Configuration revision 2 after the SIMULATED vendor clarification (supplier_scenarios/ven_3): adds the
+    tabulated NPSHr curve the vendor supplied. Built from the scenario's expected_extraction (FIXTURE)."""
+    from equiva.schemas import PerformanceCurve
+    sc = json.loads((DEMO_DIR / "supplier_scenarios" / "ven_3_charlie.json").read_text(encoding="utf-8"))
+    p = sc["expected_extraction"]["clarification_npshr_points"]
+    base = load_catalogue()[candidate_id]
+    ev = EvidenceReference(source_type="email", document_title=sc["responses"][1]["subject"],
+                           file_or_url="data/demo/supplier_scenarios/ven_3_charlie.json",
+                           excerpt="responses[1].body item 2 (NPSHr table)", extraction_method=ExtractionMethod.FIXTURE)
+    npshr = dict(id=f"crv_{candidate_id}_npshr", configuration_id=candidate_id, kind="npshr", q_points=p["q"],
+                 y_points=p["npshr_m"], q_min_valid=min(p["q"]), q_max_valid=max(p["q"]), speed_rpm=base.speed_rpm,
+                 impeller_mm=base.impeller_mm, evidence=[ev])
+    return base.model_copy(update={"revision": base.revision + 1,
+                                   "curves": base.curves + [PerformanceCurve.model_validate(npshr)],
+                                   "evidence": base.evidence + [ev]})
