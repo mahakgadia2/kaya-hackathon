@@ -48,11 +48,11 @@ It is kept current by whichever session last pushed; read it after every `git pu
 | U4 | Finish baseline 1 (LLM-only): 21/30 done; the other 9 after the quota resets (6 Dec ~13:35 IST) | run_benchmark | udit | 21/30 done |
 | U5 | Amber stand-in in Gemini function-calling mode, measured | amber_standin | udit | open (needs quota) |
 | M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | done (see Log) |
-| M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | open |
+| M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | in progress (mahak) |
 | M3 | Pump-curve digitisation from datasheet images (Gemini vision + deterministic plausibility checks) | agents | mahak | open (needs quota) |
 | M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | open |
 | M5 | Per-agent model / latency / token table from live runs (spec, submittal, nameplate, replies) | scripts, docs (no agent edits) | udit | open (needs quota) |
-| M6 | 5-minute video script + 21-step UI rehearsal | frontend, docs | mahak | in progress (mahak) |
+| M6 | 5-minute video script + 21-step UI rehearsal | frontend, docs | mahak | script done (docs/VIDEO_SCRIPT.md); browser rehearsal pending |
 | U6 | GitHub Actions: pytest on every push + README badge (badge line goes in your M1 README) | .github | udit | open |
 
 ## Log
@@ -65,3 +65,4 @@ It is kept current by whichever session last pushed; read it after every `git pu
 - 2026-12-05 (udit) — U2: `screen_substitution(spec_path, datasheet_path?, curve_table_path?, configuration_id?, project_data_path?, equipment_type?)` = documents in, verdict out (`equiva/services/screening_svc.py`, first MCP tool, 26 total). Non-pumps are handed to a human (OUT_OF_SCOPE). Curve tables: `equiva/engineering/curve_table.py` (units in column names, bare gpm refused). New shared folder `data/screen_your_own/` (README + synthetic example table and project data) — **for Mahak (M1 README):** link it as the 'screen your own pump' section. It calls your `extract_requirements` / `review_submittal` services unchanged and applies datasheet values the same way as `orchestrator._apply_submittal`, so its verdict matches the web app.
 - 2026-12-05 (mahak) — Mahak's key works with `gemini-2.5-flash` (used for all of Mahak's earlier live runs: spec extraction, submittal review, nameplate, replies, clarification wording; cached in `.llm_cache/`). Mahak's `.env` keeps `GEMINI_MODEL=gemini-2.5-flash`, which also spares the 3.5-flash quota.
 - 2026-12-05 (mahak) — M1: README rewritten (setup in 3 commands, run table, screen-your-own link, MCP envelope, 26-tool specialist table, measured results from RESULTS.md with the 'shared rules' caveat, models/latency, honesty, limitations). **For Udit:** please check §6/§8/§11 describe your tools and benchmark correctly; team table needs your full name + affiliation.
+- 2026-12-05 (mahak) — M6: `docs/VIDEO_SCRIPT.md` (5:00 script: stand-in first, then review console; the two must-show moments are the clarification reply re-verifying C and the motor swap voiding approvals; click path mapped to the 21 §15 steps). Headless path green; clicking through the UI after aa5c835 still to do. Committed one synthetic-demo cache entry (clarification wording, gemini-2.5-flash).
