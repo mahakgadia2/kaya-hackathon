@@ -41,6 +41,9 @@ def test_standin_outcome_is_honest(run):
     answer = data["answer"]
     assert "Nothing was approved, sent or ordered" in answer
     assert "cfg_B: INCOMPATIBLE" in answer and "cfg_D: INCOMPATIBLE" in answer
+    # after the SIMULATED NPSHr reply, C + spool is conditional and ranks first (spec §15 story)
+    assert "cfg_C (+ discharge spool): CONDITIONAL_EQUIVALENT" in answer
+    assert "Top-ranked viable option: cfg_C" in answer
     # release stays blocked: unsupported analyses are UNKNOWN until an engineer records clearance
     rel = [c for c in data["calls"] if c["tool"] == "check_release"]
     assert rel and "nozzle_loads" in json.dumps(rel[-1])

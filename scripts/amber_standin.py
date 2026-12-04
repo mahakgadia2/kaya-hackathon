@@ -200,8 +200,8 @@ async def scripted(session: ClientSession, ws: Workspace, log: CallLog) -> str:
                         f"{crit[0]['requirement_key'] if crit else 'n/a'}")
         rep = await call(session, log, nxt(), "process_supplier_reply", {"message_id": f"sim_reply_{cid}"},
                          f"sim_reply_{cid}", note="simulated vendor clarification reply")
-        if rep.get("status") == "STUB" and cid == "cfg_C":
-            print("       product tool not implemented yet -> applying the SIMULATED ven_3 clarification reply "
+        if rep.get("status") in ("STUB", "ERROR") and cid == "cfg_C":
+            print("       no persisted case/message for this stateless run -> applying the SIMULATED ven_3 clarification reply "
                   "(NPSHr table) from its FIXTURE extraction: cfg_C revision 2")
             ws.objects[cid] = demo_clarified_config(cid).model_dump(mode="json")
             ws.objects[f"spool_plan_{cid}"] = demo_spool_plan(cid).model_dump(mode="json")
