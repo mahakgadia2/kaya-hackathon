@@ -204,7 +204,7 @@ def process_supplier_reply(message_id: str) -> ToolResponse:
                                  [Finding(severity="blocking", message=f"Ignored instruction in supplier e-mail: {i}")
                                   for i in out.get("injection_attempts") or []],
                         requires_human_review=bool(flags or out.get("injection_attempts")),
-                        execution_time_ms=_ms(t0), model_used=None if out.get("mode") != "LIVE" else "see AgentExecutionLog")
+                        execution_time_ms=_ms(t0), model_used=None if out.get("mode") not in ("LIVE", "CACHED") else "see AgentExecutionLog")
 
 
 def generate_technical_clarification(case_id: str, candidate_id: str,

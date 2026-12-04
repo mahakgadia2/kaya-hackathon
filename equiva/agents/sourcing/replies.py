@@ -171,7 +171,7 @@ def process(message_id: str, *, case_id: Optional[str] = None, force_fixture: bo
                                                     subject=msg.subject, attachments=", ".join(msg.attachments),
                                                     body=msg.body),
                                       XQuote, agent="sourcing", tool="process_supplier_reply", case_id=case_id)
-            meta, mode = mt.as_dict(), "LIVE"
+            meta, mode = mt.as_dict(), ("CACHED" if mt.cached else "LIVE")  # CACHED = recorded model output
         except llm.LLMUnavailable as e:
             warnings.append(f"LLM unavailable ({e}).")
     if x is None and rfq:
@@ -184,7 +184,7 @@ def process(message_id: str, *, case_id: Optional[str] = None, force_fixture: bo
     injections = sorted(set(injections + x.instructions_found_in_message))
     missing, contradictions = _validate(x, msg.body) if trigger != "clarification" else ([], [])
     ev = EvidenceReference(source_type="email", document_title=msg.subject, file_or_url=f"message:{message_id}",
-                           excerpt=msg.body[:300], extraction_method=ExtractionMethod.LLM if mode == "LIVE"
+                           excerpt=msg.body[:300], extraction_method=ExtractionMethod.LLM if mode in ("LIVE", "CACHED")
                            else ExtractionMethod.FIXTURE, verification_status=VerificationStatus.UNVERIFIED,
                            provenance=DataProvenance.SYNTHETIC_DEMO)
 

@@ -81,7 +81,7 @@ def read(image_path: str, equipment_tag: Optional[str] = None, *, case_id: Optio
         try:
             x, m = llm.generate_json(PROMPT, XNameplate, images=[path], agent="nameplate", tool="read_nameplate",
                                      case_id=case_id)
-            meta, mode = m.as_dict(), "LIVE"
+            meta, mode = m.as_dict(), ("CACHED" if m.cached else "LIVE")  # CACHED = recorded model output replayed
         except llm.LLMUnavailable as e:
             warnings.append(f"Vision model unavailable ({e}); all fields require manual entry.")
     oe = OriginalEquipment(tag=equipment_tag or "")

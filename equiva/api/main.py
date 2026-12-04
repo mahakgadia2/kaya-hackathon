@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import FastAPI, File, Form, Header, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -24,7 +24,21 @@ from equiva.services import engineering_svc, governance_svc
 from equiva.workflow import orchestrator as o
 from equiva.workflow.orchestrator import WorkflowError
 
-app = FastAPI(title="Equiva API", version="0.2.0",
+def _known_ids(request: Request) -> None:
+    """Every /api/cases/{case_id}/... route: unknown case -> 404; candidate {cid} must exist in that case -> 404."""
+    pp = request.path_params
+    if "case_id" not in pp:
+        return
+    with db.session() as s:
+        if s.get(db.ProcurementCase, pp["case_id"]) is None:
+            raise HTTPException(404, f"case {pp['case_id']} not found")
+        if "cid" in pp:
+            c = s.get(db.Candidate, pp["cid"])
+            if c is None or c.case_id != pp["case_id"]:
+                raise HTTPException(404, f"candidate {pp['cid']} not found in case {pp['case_id']}")
+
+
+app = FastAPI(title="Equiva API", version="0.2.0", dependencies=[Depends(_known_ids)],
               description="Proof Before Procurement - engineering-aware equipment substitution (hackathon prototype). "
                           "X-Demo-Role is a demo role switcher, not authentication.",
               # FastAPI's built-in OpenTelemetry hooks crash with the installed opentelemetry-api; not used here.

@@ -147,6 +147,6 @@ function renderTabs() {
 }
 
 (async () => {
-  try { const h = await api('/api/health'); $('llmMode').innerHTML = h.llm_mode === 'LIVE' ? `<span class="tag live">LIVE · ${esc(h.model)}</span>` : '<span class="tag fix">FIXTURE mode (no LLM key)</span>'; } catch(e) {}
+  try { const h = await api('/api/health'); $('llmMode').innerHTML = h.llm_mode === 'LIVE' ? `<span class="tag live">LIVE · ${esc(h.model)}</span>` : '<span class="tag fix">FIXTURE mode (no LLM key)</span>' + (h.model ? ' <span class="small">· recorded '+esc(h.model)+' outputs replayed where cached (shown as CACHED)</span>' : ''); } catch(e) {}
   refresh();
 })();

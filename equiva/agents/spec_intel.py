@@ -111,6 +111,16 @@ def _revision_by_page(pages) -> dict[int, str]:
     return out
 
 
+_OPTIONAL_WORDING = re.compile(r"\((preferred|informative|optional)\)|\b(preferably|for information only)\b", re.I)
+
+
+def _marked_optional(excerpt: Optional[str]) -> bool:
+    """The spec marks non-binding items explicitly ("(preferred)", "(informative)"). Unmarked design data such as
+    the system static pressure is part of the design basis, so it is treated as mandatory: a missing or conflicting
+    value must block rather than be skipped. No excerpt -> not optional (fail safe)."""
+    return bool(excerpt and _OPTIONAL_WORDING.search(excerpt))
+
+
 def _sentence(text: str, start: int) -> str:
     s = text.rfind("\n", 0, start) + 1
     e = text.find("\n", start)
@@ -225,7 +235,7 @@ def build_requirements(x: SpecExtraction, pages, doc_title: str, doc_path: str,
         reqs.append(Requirement(
             key=key, label=latest_x.label or CANONICAL_KEYS.get(key, key),
             value=latest_norm["value"], unit=latest_norm["unit"], original_text=orig,
-            mandatory=any(it.mandatory for it, _, _ in items),
+            mandatory=any(it.mandatory or not _marked_optional(it.excerpt) for it, _, _ in items),
             ambiguity=latest_norm["ambiguity"], conflict=conflict,
             evidence=[ev for _, _, ev in items]))
         if notes:
@@ -286,7 +296,7 @@ def extract(document_path: str, *, case_id: Optional[str] = None, force_fixture:
     if not force_fixture:
         try:
             x, meta = _llm_extract(pages, case_id)
-            mode, method = "LIVE", ExtractionMethod.LLM
+            mode, method = ("CACHED" if (meta or {}).get("cached") else "LIVE"), ExtractionMethod.LLM  # CACHED = recorded output
         except llm.LLMUnavailable as e:
             warnings.append(f"LLM unavailable ({e}); used rule-based FIXTURE extractor.")
     if x is None:

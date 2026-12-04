@@ -211,7 +211,7 @@ async function simMod(cid, btn) {
     const d = ev.result.delta || {};
     $('modOut').innerHTML = `<table><tr><th>Scenario</th><th>Before</th><th>After</th><th>Δ</th></tr>${Object.entries(d).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${num(v.q_before)}</td><td class="num">${num(v.q_after)}</td><td class="num">${num(v.dq)}</td></tr>`).join('')}</table>
       <div class="callout ${ev.result.new_failures.length ? 'bad' : 'good'} small">After: <b>${esc(cleanCls(ev.result.after.classification))}</b>. ${ev.result.new_failures.length ? 'New failures: ' + ev.result.new_failures.map(esc).join('; ') : 'No new failures.'}</div>
-      <div class="small">Derivation: ${esc(typeof ev.result.derivation === 'string' ? ev.result.derivation : JSON.stringify(ev.result.derivation))}</div>
+      ${ev.result.derivation ? `<div class="small">Derivation: ${esc(typeof ev.result.derivation === 'string' ? ev.result.derivation : JSON.stringify(ev.result.derivation))}</div>` : `<div class="small">ΔK entered directly (${esc(ev.result.modification && ev.result.modification.delta_k)} m/(m³/h)²) — no geometry derivation.</div>`}
       <div class="small">Required approvals: ${(ev.result.required_approvals || []).map(esc).join('; ')}</div>
       <div class="small muted">Simulation only — nothing saved until “Apply”.</div>`;
   } catch (e) { toast(e.message, e.reasons, true); } finally { btn.disabled = false; }

@@ -224,7 +224,7 @@ def review(requirements: list[Requirement], datasheet_paths: list[str], *, confi
                                             XDatasheet, agent="submittal_review", tool="review_submittal", case_id=case_id)
                 metas.append(meta.as_dict())
                 method = ExtractionMethod.LLM
-                modes.add("LIVE")
+                modes.add("CACHED" if meta.cached else "LIVE")
             except llm.LLMUnavailable as e:
                 warnings.append(f"LLM unavailable ({e}); rule-based FIXTURE parser used for {path}.")
         if x is None:
@@ -322,5 +322,5 @@ def review(requirements: list[Requirement], datasheet_paths: list[str], *, confi
             "summary": summary, "undeclared_deviations": undeclared, "declared_deviations": declared,
             "config_updates": config_updates,
             "config_evidence": {f: ev.model_dump(mode="json") for f, (_, ev) in values.items()},
-            "mode": "LIVE" if modes == {"LIVE"} else ("FIXTURE" if modes == {"FIXTURE"} else "MIXED"),
+            "mode": next(iter(modes)) if len(modes) == 1 else "MIXED",
             "llm_meta": metas, "warnings": warnings, "injection_attempts": injections}
