@@ -69,3 +69,23 @@ def test_hold_flow_through_the_simulated_supplier(demo_case):
     with db.session() as s:
         q2 = o.current_quote(s, cid, C)
     assert q2.reservation.status == "STOCK_REPORTED" and "released" in q2.reservation.note
+
+
+def test_hold_sent_with_the_clarification_keeps_the_day_3_numbers(demo_case):
+    """VIDEO_SCRIPT click path: the hold request goes out with the clarification (day 2), so both replies land on
+    day 3 and the readiness numbers quoted in the video stay: C = max(3 + 14, 15) + 3 = 20, hold to day 8."""
+    from equiva.workflow import orchestrator as o
+    cid = demo_case["case_id"]
+    C = f"{cid}_cfg_C"
+    o.apply_modification(cid, C, "e", "ENGINEER")
+    clr = o.request_clarification(cid, C, "e", "ENGINEER", polish=False)
+    o.approve_and_send(cid, clr.id, "e", "ENGINEER")
+    h = o.request_hold(cid, C, "p", "PROCUREMENT")
+    o.approve_and_send(cid, h.id, "p", "PROCUREMENT")
+    out = o.advance_clock(cid, 1, force_fixture=True)
+    assert {p.get("trigger") for p in out["processed"]} >= {"clarification", "hold_request"}
+    cm = o.run_commercial(cid)
+    assert cm["release_day_assumed"] == 3
+    assert cm["candidates"][C]["readiness"]["result"]["ready_day"] == max(3 + 14, 15) + 3
+    with db.session() as s:
+        assert o.current_quote(s, cid, C).reservation.hold_until_day == 8

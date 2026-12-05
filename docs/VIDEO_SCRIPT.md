@@ -139,7 +139,14 @@ at −3 % head the nominal flow drops to 98.41, below 99 m³/h (`verdict_stable_
 
 1. **Supplier clarification → Draft clarification request.** Show the questions (NPSHr for this exact
    configuration; factory top-discharge variant?), then click **Approve & send**.
-2. **Sidebar → Advance clock +1 day.** A toast reports the supplier message delivered.
+   *(+8 s)* Switch to **Procurement → Inbox**. In the quotations table, C's reservation reads **stock reported, hold
+   unconfirmed**. Click **Request written hold**, then **RFQs → Approve & send all drafts**. Send it **before** the
+   clock advance: both replies then arrive on day 3, and the readiness numbers below stay as written.
+
+> "In stock is not the same as held for us. Equiva asks for a written hold, with an expiry and a reference."
+
+2. **Sidebar → Advance clock +1 day.** A toast reports the supplier messages delivered. The Inbox quotations table
+   now shows C **hold confirmed, written hold to day 8 · HOLD-S3-0117**, quoting the supplier's sentence.
 3. C now shows **config rev 2**, "earlier result invalidated", and the classification changes to
    **CONDITIONAL_EQUIVALENT**.
 
@@ -168,10 +175,20 @@ at −3 % head the nominal flow drops to 98.41, below 99 m³/h (`verdict_stable_
    Procurement: **Verify quote & terms**, **Draft PO**, then **Authorise release**. Release is **blocked** and lists
    the uncleared checks.
 4. Engineer: **Engineering analysis → Record clearance for all open UNKNOWN items**, then **Approve modification**.
-   Procurement: **Authorise release**. The toast says the simulated PO was released.
 
 > "Anything Equiva couldn't analyse, like nozzle loads or pipe stress, needs a named engineer's sign-off before
 > anything is ordered."
+
+5. *(+10 s)* Procurement → **Purchase order**: scroll to the **Order handoff** card. It now says
+   **ready to order**: the exact configuration code, the purchase-order clauses that forbid changes without written
+   approval, the hold reference, and **decide by day 8** because the supplier's hold ends then.
+
+> "Equiva doesn't place the order. Amber does. This is what Amber receives over MCP: exactly what was proven,
+> the terms that lock it, and the day the decision has to be made. Until every gate passes, the package
+> carries nothing to order at all."
+
+6. **Authorise release.** The toast says the simulated PO was released, and the handoff card switches to
+   **already ordered**.
 
 ### 4:15 – 4:35 · The case stays live
 
@@ -180,6 +197,9 @@ The state moves back to review, and C is now at **config rev 3**.
 
 > "After the order, the supplier swaps in a bigger motor. The approvals were for the old configuration, so they're
 > void and the case reopens. An approval never carries over to equipment nobody checked."
+
+*(5 s)* The **Order handoff** card on the same page now reads **changed after order**: 15 kW ordered, 18.5 kW
+offered, and "do not place a second order".
 
 Then switch to **Manager**. Cost and readiness refreshed on their own. C's installed cost is now **₹3,02,000, over
 the ₹3,00,000 budget**, and the bell shows the over-budget notice.
@@ -195,7 +215,9 @@ synthetic demo system.**
 > water and its motor is over the limit. The smaller one falls short when the strainers foul. Data the datasheet only
 > shows as a chart stays UNKNOWN."
 
-If time is tight, cut the 3:35 manager recap by the same 15 s rather than dropping this.
+If time is tight, cut the 3:35 manager recap by the same 15 s rather than dropping this. The hold and handoff
+beats add about 23 s in total. To stay under 5:00, shorten the 2:15 repair narration and the 4:35 datasheet beat
+rather than dropping the handoff, because the handoff is how Equiva connects to Amber.
 
 ### 4:50 – 5:00 · Why you can trust it
 
@@ -221,14 +243,14 @@ demo data is synthetic and labelled.
 | 6–8 Nominal passes; high resistance; B fails | Engineer › Candidates / Engineering analysis | select **B**, highlight **High resistance** |
 | 9 C mismatch | Engineering analysis › C | submittal table |
 | 10–11 Modification | Engineering analysis › C | **Simulate** → **Apply to candidate** |
-| 12–13 Clarification | Engineering analysis › C | **Draft clarification request** → **Approve & send** → sidebar **Advance clock +1 day** |
+| 12–13 Clarification + hold | Engineering analysis › C; Procurement › Inbox | **Draft clarification request** → **Approve & send**; Inbox quotations › C **Request written hold** → RFQs › **Approve & send all drafts** → sidebar **Advance clock +1 day** (both replies on day 3; hold to day 8, HOLD-S3-0117) |
 | 14 Cost & readiness | Manager › Decision overview | **Run cost & readiness analysis** |
 | 15 Recommend | Engineer › Recommendation (C) | **Recommend (technical approval)** |
 | 16 Manager approves | Manager › Decision overview | **Try approving B** (refused; visible before or after the recommendation) → **Approve expenditure for C** |
 | 17 Release blocked | Procurement › Purchase order | **Verify quote & terms** → **Draft PO** → **Authorise release** (blocked) |
 | 18 Clearances | Engineer › Engineering analysis › C | **Record clearance for all open UNKNOWN items**; Recommendation › **Approve modification** |
-| 19–20 Release | Procurement › Purchase order | **Authorise release** → simulated PO released |
-| 21 Vendor change | Procurement › Purchase order | **Simulate supplier configuration change** |
+| 19–20 Handoff + release | Procurement › Purchase order | **Order handoff** card reads ready to order, decide by day 8 → **Authorise release** → simulated PO released (card: already ordered) |
+| 21 Vendor change | Procurement › Purchase order | **Simulate supplier configuration change** (handoff card: changed after order) |
 
 If anything misbehaves during rehearsal, the same path runs headless as `tests/integration/test_demo_21_steps.py`.
 Use `pytest -k 21_steps -q` to check whether the problem is in the UI or the backend.
