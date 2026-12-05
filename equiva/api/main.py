@@ -45,6 +45,24 @@ app = FastAPI(title="Equiva API", version="0.2.0", dependencies=[Depends(_known_
               telemetry={"tracing": False, "metrics": False, "logs": False, "operation_spans": False})
 
 
+_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; "
+        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    """Defence in depth for a page that shows untrusted supplier text: the page may only talk to this server
+    (connect-src 'self'), cannot be framed, and the browser must not guess content types."""
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    if not request.url.path.startswith(("/docs", "/redoc")):   # FastAPI's own docs pages load their assets from a CDN
+        resp.headers.setdefault("Content-Security-Policy", _CSP)
+    return resp
+
+
 @app.on_event("startup")
 def _startup() -> None:
     db.get_engine()
@@ -176,8 +194,13 @@ async def upload(case_id: str, file: UploadFile = File(...), kind: str = Form("s
     data = await file.read()
     if len(data) > 25 * 1024 * 1024:
         raise HTTPException(413, "file too large")
-    if not (file.filename or "").lower().endswith((".pdf", ".png", ".jpg", ".jpeg")):
+    name = (file.filename or "").lower()
+    magic = {".pdf": (b"%PDF-",), ".png": (b"\x89PNG\r\n\x1a\n",), ".jpg": (b"\xff\xd8\xff",), ".jpeg": (b"\xff\xd8\xff",)}
+    ext = next((e for e in magic if name.endswith(e)), None)
+    if ext is None:
         raise HTTPException(415, "only PDF / PNG / JPG")
+    if not data.startswith(magic[ext]):   # the extension must match the actual file contents
+        raise HTTPException(415, f"file content is not a valid {ext[1:].upper()}")
     return {"document_id": o.save_upload(case_id, file.filename, data, kind, actor, role)}
 
 
@@ -188,7 +211,10 @@ def page_png(doc_id: str, page: int):
     if not d:
         raise HTTPException(404)
     if d.path.lower().endswith((".png", ".jpg", ".jpeg")):
-        return Response(docs.resolve(d.path).read_bytes(), media_type="image/png")
+        mt = "image/png" if d.path.lower().endswith(".png") else "image/jpeg"
+        return Response(docs.resolve(d.path).read_bytes(), media_type=mt)
+    if not 1 <= page <= (d.pages or 0):
+        raise HTTPException(404, "no such page")
     return Response(docs.page_png(d.path, page), media_type="image/png")
 
 

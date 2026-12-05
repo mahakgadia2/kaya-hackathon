@@ -13,10 +13,12 @@ the same way any MCP client does.
 from __future__ import annotations
 
 import argparse
+import functools
 from typing import Callable
 
 from mcp.server.mcpserver import MCPServer
 
+from equiva.schemas import ToolResponse, ToolStatus
 from equiva.services import commercial_svc, engineering_svc, governance_svc, product_svc
 
 server = MCPServer(
@@ -63,17 +65,32 @@ TOOLS: list[Callable] = [
     product_svc.generate_substitution_dossier,
 ]
 
+def _safe(fn: Callable) -> Callable:
+    """Any exception (unreadable file, a path outside the allowed document folders, bad input) comes back as a
+    ToolResponse with status ERROR and requires_human_review, never as a crash or a stack trace."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except Exception as e:
+            return ToolResponse(tool_name=fn.__name__, status=ToolStatus.ERROR, errors=[f"{type(e).__name__}: {e}"],
+                                requires_human_review=True)
+    return wrapper
+
+
 for fn in TOOLS:
-    server.tool()(fn)
+    server.tool()(_safe(fn))
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--http", action="store_true")
+    ap.add_argument("--host", default="127.0.0.1",
+                    help="HTTP bind address. Default loopback only; there is no authentication, so do not expose it.")
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
     if a.http:
-        server.run(transport="streamable-http", port=a.port)
+        server.run(transport="streamable-http", host=a.host, port=a.port)
     else:
         server.run(transport="stdio")
 

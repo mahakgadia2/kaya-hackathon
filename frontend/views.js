@@ -43,10 +43,10 @@ VIEWS.requirements = async el => {
       <td>${r.mandatory ? 'Mandatory' : '<span class="muted">Preferred</span>'}</td>
       <td>${evLinks(r.evidence)}</td>
       <td>${flag ? `<div class="callout warn small">${esc(r.ambiguity || '')} ${esc(r.conflict || '')}</div>
-          <div class="actions"><input type="text" id="cv_${r.key}" placeholder="confirmed value" style="width:110px" value="${esc(r.value ?? '')}">
-          <input type="text" id="cu_${r.key}" placeholder="unit" style="width:60px" value="${esc(r.unit || '')}">
-          <input type="text" id="cn_${r.key}" placeholder="basis / note" style="width:160px">
-          <button class="btn small" onclick="confirmReq('${r.key}', this)">Confirm</button></div>` : pill('PASS', 'clear')}</td></tr>`;
+          <div class="actions"><input type="text" id="cv_${esc(r.key)}" placeholder="confirmed value" style="width:110px" value="${esc(r.value ?? '')}">
+          <input type="text" id="cu_${esc(r.key)}" placeholder="unit" style="width:60px" value="${esc(r.unit || '')}">
+          <input type="text" id="cn_${esc(r.key)}" placeholder="basis / note" style="width:160px">
+          <button class="btn small" onclick="confirmReq(${jsArg(r.key)}, this)">Confirm</button></div>` : pill('PASS', 'clear')}</td></tr>`;
   }).join('');
   const oe = c.original_equipment;
   el.innerHTML = stepsBar() + `
@@ -80,7 +80,7 @@ VIEWS.requirements = async el => {
 };
 async function confirmReq(key, btn) {
   const raw = $('cv_' + key).value, n = Number(raw);
-  await act(btn, () => api(`/api/cases/${S.caseId}/requirements/${key}/confirm`, {method:'POST', body:{value: raw !== '' && !isNaN(n) ? n : raw, unit: $('cu_' + key).value || null, note: $('cn_' + key).value || 'confirmed by engineer'}}), 'Requirement confirmed and recorded in the audit trail');
+  await act(btn, () => api(`/api/cases/${S.caseId}/requirements/${encodeURIComponent(key)}/confirm`, {method:'POST', body:{value: raw !== '' && !isNaN(n) ? n : raw, unit: $('cu_' + key).value || null, note: $('cn_' + key).value || 'confirmed by engineer'}}), 'Requirement confirmed and recorded in the audit trail');
 }
 async function confirmPlate(field, btn) {
   await act(btn, () => api(`/api/cases/${S.caseId}/nameplate/confirm`, {method:'POST', body:{field, value: $('np_' + field).value}}), 'Field confirmed (HUMAN_VERIFIED)');
@@ -137,7 +137,7 @@ VIEWS.analysis = async el => {
     ${c.invalidated.length ? `<details class="small"><summary>${c.invalidated.length} earlier result(s) invalidated</summary>${c.invalidated.map(i => `<div>${esc(i.reason)}</div>`).join('')}</details>` : ''}
     <div id="chart" style="height:380px"></div>
     <div class="small muted">Operating point = intersection of the pump curve (verified range only, never extrapolated) with each scenario's system curve, solved with a bracketed root finder. Shaded band = allowed flow range of the selected scenario.</div>
-    <div class="actions" style="margin-top:6px">Highlight scenario: ${S.data.scenarios.map(s => `<button class="btn small ${S.ui.scn === s.name ? 'primary' : ''}" onclick="S.ui.scn='${s.name}';renderTabs()">${esc(s.name)}</button>`).join('')}</div>
+    <div class="actions" style="margin-top:6px">Highlight scenario: ${S.data.scenarios.map(s => `<button class="btn small ${S.ui.scn === s.name ? 'primary' : ''}" onclick="S.ui.scn=${jsArg(s.name)};renderTabs()">${esc(s.name)}</button>`).join('')}</div>
     <table><tr><th>Scenario</th><th>Allowed flow</th><th>Operating flow</th><th>Head</th><th>Status</th><th>Note</th></tr>
     ${opsOf(c).map(op => { const sc = S.data.scenarios.find(s => s.name === op.scenario) || {}; return `<tr><td>${esc(op.scenario)}</td><td class="num">${sc.q_min}–${sc.q_max} m³/h</td><td class="num">${num(op.q_m3h)} m³/h</td><td class="num">${num(op.h_m)} m</td><td>${pill(cleanSt(op.status))}</td><td class="small muted">${esc(op.note || '')}</td></tr>`; }).join('')}</table>
   </div>

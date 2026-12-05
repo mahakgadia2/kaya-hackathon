@@ -1,6 +1,7 @@
 """E7 — Amber stand-in (scripted mode, no LLM key, no DB) drives the real MCP server end to end."""
 import json
 import math
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from equiva.engineering.fixtures import demo_clarified_config, demo_spool_plan
+from equiva.mcp_server import TOOLS
 from equiva.services import engineering_svc as svc
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,8 +18,10 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
     out = tmp_path_factory.mktemp("standin") / "run.json"
+    # An explicitly empty key wins over .env (python-dotenv never overrides a set variable): no live model calls.
+    env = {**os.environ, "GEMINI_API_KEY": ""}
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "amber_standin.py"), "--scripted", "--no-db",
-                        "--json", str(out)], cwd=ROOT, capture_output=True, text=True, timeout=300)
+                        "--json", str(out)], cwd=ROOT, capture_output=True, text=True, timeout=300, env=env)
     assert p.returncode == 0, p.stderr[-2000:]
     return json.loads(out.read_text(encoding="utf-8")), p.stdout
 
@@ -31,9 +35,11 @@ def test_standin_is_labelled_and_calls_engineering_tools(run):
               "forecast_readiness", "rank_substitutions", "check_release"):
         assert t in tools, t
     assert tools.count("verify_candidate") == 4
-    # deterministic tools never use a model
-    det = [c for c in data["calls"] if c["status"] != "STUB"]
-    assert det and all(c["tool_model_used"] is None for c in det)
+    # deterministic tools (engineering / commercial / governance) never use a model
+    deterministic = {f.__name__ for f in TOOLS if f.__module__.split(".")[-1] in
+                     ("engineering_svc", "commercial_svc", "governance_svc")}
+    det = [c for c in data["calls"] if c["tool"] in deterministic]
+    assert len(det) >= 10 and all(c["tool_model_used"] is None for c in det)
 
 
 def test_standin_outcome_is_honest(run):

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from pathlib import Path
 
@@ -9,10 +10,29 @@ import pymupdf
 
 from equiva.config import REPO_ROOT
 
+# Documents are read only from these folders. MCP tools take file paths from the calling agent, so without this
+# a caller (or a prompt-injected agent) could make Equiva read any file on the machine and send it to the model.
+# Extra folders for your own documents: EQUIVA_DOC_ROOTS (separated by os.pathsep, i.e. ';' on Windows).
+ALLOWED_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".json"}
+
+
+def allowed_roots() -> list[Path]:
+    extra = [Path(p).expanduser() for p in os.environ.get("EQUIVA_DOC_ROOTS", "").split(os.pathsep) if p.strip()]
+    return [r.resolve() for r in (REPO_ROOT / "data", REPO_ROOT / "uploads", *extra)]
+
+
+class DocumentAccessDenied(PermissionError):
+    """The path is outside the allowed document folders or is not a supported document type."""
+
 
 def resolve(path: str | Path) -> Path:
     p = Path(path)
-    return p if p.is_absolute() else REPO_ROOT / p
+    p = (p if p.is_absolute() else REPO_ROOT / p).resolve()   # resolve() collapses '..' and follows links
+    if p.suffix.lower() not in ALLOWED_SUFFIXES:
+        raise DocumentAccessDenied(f"unsupported document type '{p.suffix}' (allowed: PDF, PNG, JPG, JSON)")
+    if not any(p.is_relative_to(r) for r in allowed_roots()):
+        raise DocumentAccessDenied("document path is outside the allowed folders (data/, uploads/, EQUIVA_DOC_ROOTS)")
+    return p
 
 
 def page_texts(path: str | Path) -> list[tuple[int, str]]:

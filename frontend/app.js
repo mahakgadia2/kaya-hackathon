@@ -10,6 +10,8 @@ function localGet(k){ try { return localStorage.getItem(k); } catch(e){ return n
 function localSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 
 const esc = s => (s === null || s === undefined) ? '' : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// A value used as a JS argument inside an HTML attribute (onclick="f(${jsArg(v)})"): JSON-encode, then HTML-escape.
+const jsArg = v => esc(JSON.stringify(v ?? ''));
 const inr = n => (n === null || n === undefined) ? '—' : '₹' + Number(n).toLocaleString('en-IN');
 const num = (n, d=2) => (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toFixed(d);
 const pill = (s, label) => s ? `<span class="pill ${esc(String(s).replace('Classification.','').replace('CheckStatus.',''))}">${esc(label || String(s).replace('Classification.','').replace('CheckStatus.','').replaceAll('_',' '))}</span>` : '<span class="muted">—</span>';
@@ -61,7 +63,7 @@ function evLinks(evs) {
     const ver = e.verification_status === 'CROSS_CHECKED' ? ' ✓' : (e.verification_status === 'HUMAN_VERIFIED' ? ' ✓✓' : '');
     const label = `${esc(e.document_title || e.source_type)}${e.page ? ' p.' + e.page : ''}${ver}`;
     const title = esc((e.excerpt || '') + ` [${e.extraction_method}, ${e.verification_status}, ${e.provenance}]`);
-    if (d && e.page) return `<a class="ev" title="${title}" onclick="viewDoc('${d.id}', ${e.page}, ${JSON.stringify(esc(e.excerpt||''))})">${label}</a>`;
+    if (d && e.page) return `<a class="ev" title="${title}" onclick="viewDoc(${jsArg(d.id)}, ${Number(e.page)}, ${jsArg(e.excerpt || '')})">${label}</a>`;
     return `<span class="ev" title="${title}">${label}</span>`;
   }).join('<br>');
 }

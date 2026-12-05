@@ -17,7 +17,8 @@ def _strip(d: dict) -> dict:
 
 @lru_cache(maxsize=8)
 def _raw(path: str) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    from equiva.agents.docs import resolve  # confines reads to the allowed document folders
+    return json.loads(resolve(path).read_text(encoding="utf-8"))
 
 
 def load_catalogue(path: Optional[str] = None) -> list[dict]:
