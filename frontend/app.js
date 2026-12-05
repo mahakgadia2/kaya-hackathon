@@ -147,10 +147,32 @@ function renderTabs() {
   $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" onclick="S.tab[S.role]='${k}';renderTabs()">${l}</button>`).join('');
   const fn = VIEWS[cur];
   $('content').innerHTML = '<div class="empty">Loading…</div>';
-  Promise.resolve(fn ? fn($('content')) : null).catch(e => { $('content').innerHTML = `<div class="callout bad">${esc(e.message)}</div>`; });
+  Promise.resolve(fn ? fn($('content')) : null).then(() => wireFilters($('content'))).catch(e => { $('content').innerHTML = `<div class="callout bad">${esc(e.message)}</div>`; });
 }
 
 (async () => {
   try { const h = await api('/api/health'); $('llmMode').innerHTML = h.llm_mode === 'LIVE' ? `<span class="tag live">LIVE · ${esc(h.model)}</span>` : '<span class="tag fix">FIXTURE mode (no LLM key)</span>' + (h.model ? ' <span class="small">· recorded '+esc(h.model)+' outputs replayed where cached (shown as CACHED)</span>' : ''); } catch(e) {}
   refresh();
 })();
+
+
+/* Client-side text filter for the tables in a card (board L2). The typed text is only ever compared, never
+   inserted into HTML or code; it is kept per table in S.ui.filters so it survives re-renders. */
+function filterInput(key, placeholder) {
+  const v = ((S.ui.filters || {})[key]) || '';
+  return `<input type="search" class="tfilter" data-key="${esc(key)}" placeholder="${esc(placeholder || 'Filter rows')}" value="${esc(v)}" style="width:210px;margin-left:10px;font-size:12px">`;
+}
+function wireFilters(root) {
+  root.querySelectorAll('input.tfilter').forEach(inp => {
+    const card = inp.closest('.card');
+    const apply = () => {
+      const q = inp.value.trim().toLowerCase();
+      (S.ui.filters = S.ui.filters || {})[inp.dataset.key] = inp.value;
+      card.querySelectorAll('table').forEach(t => [...t.rows].slice(1).forEach(tr => {
+        tr.style.display = !q || tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+      }));
+    };
+    inp.addEventListener('input', apply);
+    apply();
+  });
+}

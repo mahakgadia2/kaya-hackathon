@@ -60,7 +60,7 @@ VIEWS.requirements = async el => {
     </div>
     <div class="small muted">Extraction cites page and verbatim excerpt for every value (✓ = excerpt found in the PDF text). Ambiguous units and conflicting revisions are flagged and never resolved silently.</div>
   </div>
-  <div class="card"><h3>Extracted requirements <small>revision ${c.requirements_revision}</small></h3>
+  <div class="card"><h3>Extracted requirements <small>revision ${c.requirements_revision}</small>${filterInput('req', 'Filter requirements')}</h3>
     ${c.requirements.length ? `<table><tr><th>Requirement</th><th>Value</th><th>Type</th><th>Source</th><th>Status</th></tr>${reqRows}</table>` : '<div class="empty">Not extracted yet.</div>'}
   </div>
   <div class="row">
@@ -101,7 +101,7 @@ VIEWS.candidates = async el => {
   const c = S.data;
   const scen = c.scenarios.map(s => s.name);
   el.innerHTML = stepsBar() + INSIGHT + `
-  <div class="card"><h3>Candidate configurations</h3>
+  <div class="card"><h3>Candidate configurations ${filterInput('cand', 'Filter candidates')}</h3>
     <div class="actions">
       <button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/discover', {method:'POST'}), r => r.candidates.length + ' configurations screened')">1 · Discover candidates</button>
       <button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/submittals', {method:'POST'}), 'Submittals reviewed')">2 · Review submittals</button>
@@ -383,7 +383,7 @@ VIEWS.leveling = async el => {
       ${(r.leveled || []).map(l => `<tr><td>${esc((candById(l.candidate_id) || {}).label || l.candidate_id)}</td><td class="num">${inr(l.quoted_total)}</td><td class="small">${(l.plugs || []).map(p => esc(typeof p === 'string' ? p : `${p.item} ${String(p.inclusion || '').toLowerCase()}: ${inr(p.plug_inr)} (${p.basis || 'assumption'})`)).join('<br>')}</td><td class="num"><b>${inr(l.leveled_total)}</b></td><td class="small">${(l.condition_flags || []).map(f => `<div>⚑ ${esc(typeof f === 'string' ? f : f.message || JSON.stringify(f))}</div>`).join('')}</td></tr>`).join('')}</table>
       ${r.award ? `<div class="callout good" style="margin-top:10px"><b>Award recommendation: ${esc((candById(r.award.candidate_id) || {}).label || r.award.candidate_id || 'none')}</b><ul>${(r.award.reasons || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${(r.award.excluded || []).map(x => `<div class="small">Excluded ${esc((candById(x.candidate_id) || {}).label || x.candidate_id)}: ${esc(x.reason)}</div>`).join('')}</div>` : ''}`;
   }
-  el.innerHTML = `<div class="card"><h3>Bid leveling <small>common scope · hidden exclusions · conditions</small></h3>
+  el.innerHTML = `<div class="card"><h3>Bid leveling <small>common scope · hidden exclusions · conditions</small>${filterInput('lvl', 'Filter scope items or bids')}</h3>
     <div class="actions"><button class="btn primary" onclick="act(this, () => api('/api/cases/${S.caseId}/commercial', {method:'POST'}), 'Leveling updated')">Run cost & readiness analysis</button></div>${body}
     ${lv ? `<details><summary class="small">raw leveling output</summary><pre>${esc(JSON.stringify(lv, null, 1))}</pre></details>` : ''}</div>` + quotesCard();
 };
