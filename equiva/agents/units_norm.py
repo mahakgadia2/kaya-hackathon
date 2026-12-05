@@ -36,11 +36,11 @@ _ALIASES = [
     (r"^l/?s$|^lps$", "liter/second"),
     (r"^m3/?s$", "m**3/second"),
     (r"^m$|^metres?$|^meters?$|^mwc$|^m\s*wc$", "meter"),
-    (r"^ft$|^feet$|^ft\s*hd$", "foot"),
+    (r"^ft$|^feet$|^ft\s*hd$|^ftwc$|^fthead$|^feetofhead$|^ft\(head\)$", "foot"),
     (r"^kpa(\(g\)|g)?$", "kilopascal"),
-    (r"^kpa\(a\)$|^kpaa$", "kilopascal"),
+    (r"^kpa\(a\)$|^kpaa$|^kpa\(abs\)$", "kilopascal"),
     (r"^bar(g)?$|^bar\(g\)$", "bar"),
-    (r"^psi(g)?$", "psi"),
+    (r"^psi[ag]?$|^psi\([ag]\)$", "psi"),
     (r"^kw$", "kilowatt"),
     (r"^hp$", "horsepower"),
     (r"^v$|^volts?$", "volt"),
@@ -106,3 +106,27 @@ def normalise(key: str, value: float | str | None, unit_text: Optional[str]) -> 
     converted = pu != CANONICAL[dim]
     return {"value": round(q.magnitude, 4), "unit": CANON_LABEL[dim], "ambiguity": None,
             "note": f"converted from {value} {unit_text}" if converted else None}
+
+
+# ---- flow / head factors for scenario and curve conversion (exact definitions) -------------------
+FLOW_TO_M3H = {"m**3/hour": 1.0, "liter/second": 3.6, "m**3/second": 3600.0,
+               "gallon/minute": 0.0037854117840 * 60, "imperial_gallon/minute": 0.00454609 * 60}
+HEAD_TO_M = {"meter": 1.0, "foot": 0.3048}
+
+
+def flow_factor_to_m3h(unit_text: str | None) -> tuple[float | None, str | None]:
+    """(factor, problem). Ambiguous GPM returns (None, reason) - never guessed."""
+    amb = is_ambiguous_unit(unit_text)
+    if amb:
+        return None, amb
+    pu = _pint_unit(unit_text or "m3/h")
+    if pu not in FLOW_TO_M3H:
+        return None, f"Unrecognised flow unit '{unit_text}'"
+    return FLOW_TO_M3H[pu], None
+
+
+def head_factor_to_m(unit_text: str | None) -> tuple[float | None, str | None]:
+    pu = _pint_unit(unit_text or "m")
+    if pu not in HEAD_TO_M:
+        return None, f"Unrecognised head unit '{unit_text}'"
+    return HEAD_TO_M[pu], None

@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 
 from equiva import llm
 from equiva.agents import docs
-from equiva.agents.units_norm import normalise
+from equiva.agents.units_norm import flow_factor_to_m3h, head_factor_to_m, normalise
 from equiva.schemas import (DataProvenance, EvidenceReference, ExtractionMethod, OperatingScenario, Requirement,
                             SuctionConditions, VerificationStatus)
 
@@ -58,7 +58,8 @@ class XScenario(BaseModel):
     q_min: Optional[float] = None
     q_max: Optional[float] = None
     flow_unit_as_written: Optional[str] = None
-    h_static_m: Optional[float] = None
+    head_unit_as_written: Optional[str] = Field(None, description="Head unit the coefficient gives, e.g. 'm' or 'ft'")
+    h_static_m: Optional[float] = Field(None, description="Static head, in the head unit as written")
     page: int
     excerpt: str
 
@@ -81,7 +82,7 @@ Rules:
   its own page, document_revision and excerpt (do not merge or resolve conflicts).
 - 'excerpt' must be copied verbatim from the page text.
 - Also extract each system operating case (scenario) with its allowed flow range and system resistance
-  coefficient, if stated.
+  coefficient, if stated, with the flow unit and head unit exactly as written (e.g. 'US gpm', 'ft').
 - 'mandatory' is true when the text says mandatory/shall, false for preferred or informative items.
 
 <untrusted>
@@ -251,11 +252,16 @@ def build_scenarios(x: SpecExtraction, pages, doc_title, doc_path, method, prove
         if missing:
             warnings.append(f"Scenario '{s.name}' missing {missing} - not usable until provided.")
             continue
-        fu = (s.flow_unit_as_written or "m3/h").lower().replace(" ", "")
-        ku = (s.k_flow_unit_as_written or s.flow_unit_as_written or "m3/h").lower().replace(" ", "")
-        if fu not in ("m3/h", "m³/h") or ku not in ("m3/h", "m³/h"):
-            warnings.append(f"Scenario '{s.name}' uses flow unit '{s.flow_unit_as_written}' - not converted; review.")
+        ff, p1 = flow_factor_to_m3h(s.flow_unit_as_written or "m3/h")
+        kf, p2 = flow_factor_to_m3h(s.k_flow_unit_as_written or s.flow_unit_as_written or "m3/h")
+        hf, p3 = head_factor_to_m(s.head_unit_as_written or "m")
+        problems = [p for p in (p1, p2, p3) if p]
+        if problems:
+            warnings.append(f"Scenario '{s.name}': {'; '.join(problems)} - not converted; needs clarification.")
             continue
+        # H[head unit] = K * Q[k unit]^2  ->  H[m] = K * hf / kf^2 * Q[m3/h]^2   (exact, no rounding)
+        k_m3h = s.k_system * hf / (kf ** 2)
+        conv = (ff, kf, hf) != (1.0, 1.0, 1.0)
         found, real_page = docs.excerpt_on_page(s.excerpt, pages, s.page)
         ev = EvidenceReference(source_type="document", document_title=doc_title, file_or_url=doc_path,
                                page=real_page or s.page, excerpt=s.excerpt, extraction_method=method,
@@ -264,8 +270,13 @@ def build_scenarios(x: SpecExtraction, pages, doc_title, doc_path, method, prove
         low = s.name.lower()
         name = ("Low resistance" if "low" in low else "High resistance" if "high" in low
                 else "Nominal" if "nominal" in low or "design" in low else s.name)
-        out.append(OperatingScenario(name=name, k_system=s.k_system, k_flow_unit="m3/h",
-                                     h_static_m=s.h_static_m or 0.0, q_min=s.q_min, q_max=s.q_max, evidence=[ev]))
+        if conv:
+            ev.excerpt = (f"{s.excerpt} [converted: K {s.k_system:g} {s.head_unit_as_written or 'm'}/"
+                          f"({s.k_flow_unit_as_written or s.flow_unit_as_written})^2 -> {k_m3h:.6g} m/(m3/h)^2; "
+                          f"flow x{ff:.7g} -> m3/h]")
+        out.append(OperatingScenario(name=name, k_system=k_m3h, k_flow_unit="m3/h",
+                                     h_static_m=(s.h_static_m or 0.0) * hf, q_min=s.q_min * ff, q_max=s.q_max * ff,
+                                     evidence=[ev]))
     return out, warnings
 
 

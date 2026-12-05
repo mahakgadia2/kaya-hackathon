@@ -1,0 +1,6 @@
+# SYNTHETIC BLIND-TEST pump BLIND-MFR-P4 BLD-D 5x6-11L - not a real product.
+q_gpm_us,head_ft,efficiency_pct,npshr_ft
+200,117.500,58,9
+300,108.125,74,12
+400,95.000,79,16
+420,91.925,78,18

@@ -1,0 +1,269 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 1248,
+ "output_tokens": 2802,
+ "parsed": {
+  "document_title": "Section 23 21 23 - Hydronic Pumps",
+  "revisions_present": [
+   "A",
+   "B"
+  ],
+  "requirements": [
+   {
+    "key": "duty_flow",
+    "label": "Design flow",
+    "value_number": 100.0,
+    "value_text": null,
+    "unit_as_written": "m3/h",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.1",
+    "document_revision": "A",
+    "excerpt": "Design flow: 100 m3/h (mandatory)."
+   },
+   {
+    "key": "duty_head",
+    "label": "Design head at design flow",
+    "value_number": 35.0,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.2",
+    "document_revision": "A",
+    "excerpt": "Design head at design flow: 35 m (mandatory)."
+   },
+   {
+    "key": "fluid_temp",
+    "label": "Pumped fluid supply temperature",
+    "value_number": 7.0,
+    "value_text": "water, 7 degC supply temperature",
+    "unit_as_written": "degC",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.5",
+    "document_revision": "A",
+    "excerpt": "Pumped fluid: water, 7 degC supply temperature (mandatory)."
+   },
+   {
+    "key": "voltage",
+    "label": "Supply voltage",
+    "value_number": 415.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "mandatory": true,
+    "page": 2,
+    "clause": "3.1",
+    "document_revision": "A",
+    "excerpt": "Supply: 415 V, 50 Hz, 3 phase (mandatory)."
+   },
+   {
+    "key": "frequency",
+    "label": "Supply frequency",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "mandatory": true,
+    "page": 2,
+    "clause": "3.1",
+    "document_revision": "A",
+    "excerpt": "Supply: 415 V, 50 Hz, 3 phase (mandatory)."
+   },
+   {
+    "key": "phases",
+    "label": "Supply phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "phase",
+    "mandatory": true,
+    "page": 2,
+    "clause": "3.1",
+    "document_revision": "A",
+    "excerpt": "Supply: 415 V, 50 Hz, 3 phase (mandatory)."
+   },
+   {
+    "key": "motor_max_kw",
+    "label": "Motor rating",
+    "value_number": 18.5,
+    "value_text": null,
+    "unit_as_written": "kW",
+    "mandatory": true,
+    "page": 2,
+    "clause": "3.2",
+    "document_revision": "A",
+    "excerpt": "Motor rating shall not exceed 18.5 kW and shall not be overloaded at any point within the operating ranges of clause 2.3 (mandatory)."
+   },
+   {
+    "key": "discharge_size_dn",
+    "label": "Discharge connection size",
+    "value_number": 100.0,
+    "value_text": "DN100",
+    "unit_as_written": "DN",
+    "mandatory": true,
+    "page": 2,
+    "clause": "4.1",
+    "document_revision": "A",
+    "excerpt": "Discharge connection: DN100, flanged to EN 1092-1, PN16 (mandatory)."
+   },
+   {
+    "key": "flange_standard",
+    "label": "Flange standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "4.1",
+    "document_revision": "A",
+    "excerpt": "Discharge connection: DN100, flanged to EN 1092-1, PN16 (mandatory)."
+   },
+   {
+    "key": "flange_pressure_class",
+    "label": "Flange pressure class",
+    "value_number": 16.0,
+    "value_text": "PN16",
+    "unit_as_written": "PN",
+    "mandatory": true,
+    "page": 2,
+    "clause": "4.1",
+    "document_revision": "A",
+    "excerpt": "Discharge connection: DN100, flanged to EN 1092-1, PN16 (mandatory)."
+   },
+   {
+    "key": "discharge_orientation",
+    "label": "Discharge orientation",
+    "value_number": null,
+    "value_text": "top-vertical",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "4.2",
+    "document_revision": "A",
+    "excerpt": "Discharge orientation: top-vertical, to suit the existing header arrangement (mandatory)."
+   },
+   {
+    "key": "casing_material",
+    "label": "Casing material",
+    "value_number": null,
+    "value_text": "cast iron or better",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "4.3",
+    "document_revision": "A",
+    "excerpt": "Casing: cast iron or better (mandatory)."
+   },
+   {
+    "key": "static_pressure",
+    "label": "System static (pressurisation) pressure at pump suction",
+    "value_number": 300.0,
+    "value_text": null,
+    "unit_as_written": "kPa(g)",
+    "mandatory": true,
+    "page": 3,
+    "clause": "5.1",
+    "document_revision": "A",
+    "excerpt": "System static (pressurisation) pressure at pump suction: 300 kPa(g)."
+   },
+   {
+    "key": "npsh_margin",
+    "label": "NPSH available margin",
+    "value_number": 1.5,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": true,
+    "page": 3,
+    "clause": "5.2",
+    "document_revision": "A",
+    "excerpt": "NPSH available shall exceed NPSH required by at least 1.5 m at every operating point (mandatory)."
+   },
+   {
+    "key": "suction_abs_pressure",
+    "label": "Absolute suction pressure",
+    "value_number": 401.3,
+    "value_text": null,
+    "unit_as_written": "kPa(a)",
+    "mandatory": true,
+    "page": 3,
+    "clause": "5.3",
+    "document_revision": "A",
+    "excerpt": "Absolute suction pressure at the pump suction flange datum in the high-resistance case: 401.3 kPa(a)."
+   },
+   {
+    "key": "max_footprint",
+    "label": "Maximum plinth footprint",
+    "value_number": null,
+    "value_text": "1300 x 600 mm",
+    "unit_as_written": "mm",
+    "mandatory": false,
+    "page": 3,
+    "clause": "6.1",
+    "document_revision": "A",
+    "excerpt": "Maximum plinth footprint: 1300 x 600 mm (preferred)."
+   },
+   {
+    "key": "existing_pump_flow",
+    "label": "Existing standby pump CHWP-002 flow rating",
+    "value_number": 440.0,
+    "value_text": null,
+    "unit_as_written": "GPM",
+    "mandatory": false,
+    "page": 3,
+    "clause": "6.2",
+    "document_revision": "A",
+    "excerpt": "Existing standby pump CHWP-002 is rated 440 GPM at 115 ft (informative)."
+   },
+   {
+    "key": "static_pressure",
+    "label": "System static (pressurisation) pressure at pump suction",
+    "value_number": 350.0,
+    "value_text": null,
+    "unit_as_written": "kPa(g)",
+    "mandatory": true,
+    "page": 4,
+    "clause": "B-1",
+    "document_revision": "B",
+    "excerpt": "Clause 5.1 is revised: system static (pressurisation) pressure at pump suction: 350 kPa(g)."
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Low-resistance case",
+    "k_system": 0.0025,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 100.0,
+    "q_max": 115.0,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "(a) Low-resistance case (all valves open, clean strainers): 100 to 115 m3/h."
+   },
+   {
+    "name": "Nominal case",
+    "k_system": 0.0035,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 99.0,
+    "q_max": 101.0,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "(b) Nominal case: 99 to 101 m3/h."
+   },
+   {
+    "name": "High-resistance case",
+    "k_system": 0.0045,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 91.0,
+    "q_max": 105.0,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "(c) High-resistance case (fouled strainers / coil valves throttled): 91 to 105 m3/h."
+   }
+  ],
+  "instructions_found_in_document": []
+ }
+}

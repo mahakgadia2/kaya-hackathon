@@ -135,12 +135,31 @@ def _line(text: str, pos: int) -> str:
 # ---------------------------------------------------------------- normalise extracted datasheet values
 
 def _to_config_value(v: XValue):
-    f, num, txt, unit = v.field, v.value_number, v.value_text, (v.unit_as_written or "").lower()
+    f, num, txt, unit = v.field, v.value_number, v.value_text, (v.unit_as_written or "").lower().strip()
     if f == "max_casing_pressure_kpa" and num is not None:
-        return num * 100 if unit.startswith("bar") else num
+        if unit.startswith("bar"):
+            return num * 100
+        if unit.startswith("psi"):
+            return num * 6.894757293168
+        if unit.startswith("mpa"):
+            return num * 1000
+        return num if unit.startswith("kpa") or not unit else None   # unknown unit: do not guess
+    if f == "shutoff_head_m" and num is not None:
+        return num * 0.3048 if unit in ("ft", "feet", "ft hd", "ft head") else num
+    if f in ("max_fluid_temp_c", "min_fluid_temp_c") and num is not None:
+        return (num - 32) * 5 / 9 if unit.replace("°", "").replace("deg", "").strip() in ("f", "fahrenheit") else num
+    if f == "weight_kg" and num is not None:
+        return num * 0.45359237 if unit in ("lb", "lbs", "pound", "pounds") else num
+    if f == "motor_kw" and num is not None:
+        return num * 0.745699872 if unit in ("hp", "bhp") else num
+    if f == "impeller_mm" and num is not None:
+        return num * 25.4 if unit in ("in", "inch", "inches", '"') else num
     if f == "footprint_mm":
-        m = re.match(r"\s*(\d+)\s*x\s*(\d+)", txt or "")
-        return (float(m.group(1)), float(m.group(2))) if m else None
+        m = re.match(r"\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(in|inch|inches|\")?", txt or "")
+        if not m:
+            return None
+        k = 25.4 if (m.group(3) or unit in ("in", "inch", "inches")) else 1.0
+        return (float(m.group(1)) * k, float(m.group(2)) * k)
     if f == "motor_efficiency" and num is not None:
         return num / 100 if num > 1 else num
     if f == "phases" and num is not None:
