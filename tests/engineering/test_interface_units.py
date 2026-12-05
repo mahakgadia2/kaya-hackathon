@@ -17,7 +17,7 @@ def test_pressure_rating_parsing(text, expected):
 
 @pytest.mark.parametrize("required, observed, verdict", [
     ("PN16", "PN16", True), ("PN16", "PN25", True), ("PN16", "PN10", False),     # unchanged EN behaviour
-    ("PN16", "not stated clearly", False),
+    ("PN16", "not stated clearly", None), ("PN16", "flat face, drilled EN 1092-1", None),   # unreadable -> UNKNOWN (L16)
     ("Class 125", "Class 125", True), ("Class 125", "ASME Class 250", True), ("Class 300", "Class 150", False),
     ("Class 150", "150#", True),
     ("PN16", "Class 150", None), ("Class 150", "PN16", None),                       # no exact equivalence

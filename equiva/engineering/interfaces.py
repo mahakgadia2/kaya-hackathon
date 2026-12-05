@@ -91,12 +91,11 @@ def _pressure_rating(s: Any) -> Optional[tuple[str, float]]:
 
 def _flange_class_rule(required: Any, observed: Any) -> Optional[bool]:
     """Same rating family: observed must be at least the required rating. PN vs ASME Class has no exact
-    equivalence (it depends on material and temperature), so a mixed pair goes to an engineer (None -> UNKNOWN)."""
+    equivalence (it depends on material and temperature), so a mixed pair goes to an engineer (None -> UNKNOWN).
+    A rating that is absent or unreadable is missing evidence, not a deviation: UNKNOWN for both families."""
     r, o = _pressure_rating(required), _pressure_rating(observed)
-    if r is None:
+    if r is None or o is None:
         return None
-    if o is None:
-        return False if r[0] == "PN" else None
     if r[0] != o[0]:
         return None
     return o[1] >= r[1]
