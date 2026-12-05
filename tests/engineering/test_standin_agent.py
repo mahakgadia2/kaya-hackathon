@@ -1,0 +1,158 @@
+"""The Amber stand-in's agent mode, with a SCRIPTED FAKE model (no live model call, ever).
+
+The model is replaced by a list of turns; the MCP server, tools and the stand-in's deterministic guardrails are
+real. Checks: the simulated supplier mailbox (clarification -> new revision to reverify), the process check that
+sends an incomplete answer back, the number-grounding check, and the release check run by the stand-in itself."""
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import amber_standin as st  # noqa: E402
+
+from equiva.engineering.fixtures import load_catalogue, load_system  # noqa: E402
+from equiva.services import engineering_svc  # noqa: E402
+
+
+def _out(resp):
+    return resp.model_dump(mode="json")
+
+
+# ---------------------------------------------------------------------------------------------- pure guardrails
+
+def test_numbers_must_come_from_tool_outputs_allowing_rounding_lakh_and_percent():
+    corpus = '{"q": 110.5482, "installed_total_inr": 290000, "prob_ready_by_target": 0.56, "day": 18}'
+    answer = "C gives 110.55 m3/h, costs INR 2,90,000 (2.90 L), 56 % by target, ready day 18; A ready day 99."
+    assert st.ungrounded_numbers(answer, corpus) == ["99"]
+    assert st.ungrounded_numbers("Three of 4 candidates fail.", corpus) == []   # small counts are allowed
+
+
+def test_mailbox_delivers_the_simulated_reply_once_and_only_where_one_exists():
+    ws = st.Workspace()
+    state = st.AgentState(ws.candidates)
+    base = load_catalogue()["cfg_C"]
+    note = st.deliver_reply(ws, state, "generate_technical_clarification", {"candidate_id": "cfg_C"}, {"status": "OK"})
+    ref = f"cfg_C_rev{base.revision + 1}"
+    assert "SIMULATED" in note and f"$ref:{ref}" in note and "$ref:spool_plan_cfg_C" in note
+    rev = ws.objects[ref]
+    assert rev["revision"] == base.revision + 1 and any(c["kind"] == "npshr" for c in rev["curves"])
+    again = st.deliver_reply(ws, state, "generate_technical_clarification", {"candidate_id": "cfg_C"}, {"status": "OK"})
+    assert "already replied" in again
+    none = st.deliver_reply(ws, state, "generate_technical_clarification", {"candidate_id": "cfg_B"}, {"status": "OK"})
+    assert "No supplier reply on file" in none and "cfg_B_rev" not in " ".join(ws.objects)
+    assert st.deliver_reply(ws, state, "verify_candidate", {"candidate_id": "cfg_C"}, {"status": "OK"}) is None
+    assert st.deliver_reply(ws, state, "generate_technical_clarification", {"candidate_id": "cfg_C"},
+                            {"status": "ERROR"}) is None
+
+
+def test_process_check_names_each_missing_step_until_done():
+    ws, system = st.Workspace(), load_system()
+    state = st.AgentState(ws.candidates)
+    gaps = st.missing_steps(state)
+    assert any(g.startswith("verify_candidate for cfg_A, cfg_B, cfg_C, cfg_D") for g in gaps)
+    for cid, cfg in load_catalogue().items():
+        args = {"configuration": cfg.model_dump(mode="json"), "system": ws.objects["system"]}
+        state.observe("verify_candidate", args, _out(engineering_svc.verify_candidate(cfg, system)))
+    assert state.latest["cfg_C"]["classification"] == "INSUFFICIENT_EVIDENCE"
+    gaps = st.missing_steps(state)
+    assert any("generate_technical_clarification for cfg_C" in g for g in gaps)
+    assert not any("verify_candidate" in g for g in gaps)
+    state.observe("generate_technical_clarification", {"candidate_id": "cfg_C"}, {"status": "OK"})
+    st.deliver_reply(ws, state, "generate_technical_clarification", {"candidate_id": "cfg_C"}, {"status": "OK"})
+    assert any("reverify the supplier's revision" in g for g in st.missing_steps(state))
+
+
+# ---------------------------------------------------------------------------------------------- full loop, fake model
+
+ROWS = [{"candidate_id": "cfg_A", "classification": "DIRECT_EQUIVALENT", "installed_total_inr": 280000,
+         "p50_ready_day": 38, "prob_ready_by_target": 0.0, "target_day": 21, "open_risks": 0},
+        {"candidate_id": "cfg_C", "classification": "CONDITIONAL_EQUIVALENT", "installed_total_inr": 290000,
+         "p50_ready_day": 18, "prob_ready_by_target": 0.9, "target_day": 21, "open_risks": 1}]
+
+SCRIPT = [
+    [("verify_candidate", {"configuration": f"$ref:{c}", "system": "$ref:system"})
+     for c in ("cfg_A", "cfg_B", "cfg_C", "cfg_D")],
+    [("generate_technical_clarification", {"case_id": st.CASE_ID, "candidate_id": "cfg_C",
+                                           "engineering_result": "$ref:verify_candidate_3"})],
+    [("evaluate_modification", {"configuration": "$ref:cfg_C_rev2", "system": "$ref:system",
+                                "modification": "$ref:spool_plan_cfg_C"})],
+    "Recommend cfg_C; installed INR 3,47,215.",                       # skips ranking and invents a number
+    [("rank_substitutions", {"candidates": json.dumps(ROWS)})],
+    "Recommend cfg_C with the discharge spool: CONDITIONAL_EQUIVALENT, installed INR 290,000, ready day 18.",
+]
+
+
+def _fake(script):
+    turns = iter(script)
+
+    def turn(contents):
+        from google.genai import types
+        t = next(turns)
+        if isinstance(t, str):
+            return st.Turn([], t, types.Content(role="model", parts=[types.Part(text=t)]), 0.0, (None, None))
+        return st.Turn(t, "", types.Content(role="model", parts=[types.Part(text="(calls)")]), 0.0, (None, None))
+    return turn
+
+
+@pytest.fixture(scope="module")
+def loop_run(tmp_path_factory):
+    import os
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+    from equiva.mcp_server import stdio_server_params
+
+    db = tmp_path_factory.mktemp("agentdb") / "agent.db"
+    saved = {k: os.environ.get(k) for k in ("GEMINI_API_KEY", "EQUIVA_DB")}
+    os.environ["GEMINI_API_KEY"] = ""          # the server child gets this: no live model even if .env has a key
+    os.environ["EQUIVA_DB"] = str(db)          # never touch the developer's database
+
+    async def go():
+        ws = st.Workspace()
+        log = st.CallLog(write_db=False, mode="test-fake-model")
+        async with stdio_client(stdio_server_params()) as (r, w):
+            async with ClientSession(r, w) as session:
+                await session.initialize()
+                answer = await st.agent_loop(session, ws, log, 10, _fake(SCRIPT), "fake-model")
+        return answer, log, ws
+    try:
+        return asyncio.run(go())
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
+def test_agent_reaches_c_through_the_clarification_loop(loop_run):
+    answer, log, ws = loop_run
+    tools = [e["tool"] for e in log.entries]
+    i = tools.index("generate_technical_clarification")
+    assert tools[i + 1] == "evaluate_modification"
+    em = log.entries[i + 1]
+    assert em["status"] != "ERROR"
+    assert "cfg_C rev 2 (with modification): CONDITIONAL_EQUIVALENT" in answer
+    assert "SIMULATED reply received ($ref:cfg_C_rev2), reverified" in answer
+    assert all(e.get("model_used") in ("fake-model", None) for e in log.entries)
+
+
+def test_incomplete_answer_with_an_invented_number_is_sent_back(loop_run):
+    answer, log, _ = loop_run
+    back = [e for e in log.entries if e["tool"] == "(stand-in check)"]
+    assert len(back) == 1
+    assert "rank_substitutions" in back[0]["note"] and "3,47,215" in back[0]["note"]
+    assert "ready day 18" in answer and "3,47,215" not in answer.split("-" * 100)[0]
+    assert "Numbers in the answer: all found in tool outputs" in answer
+    assert "Steps the model did not complete" not in answer
+
+
+def test_stand_in_runs_the_release_check_and_never_orders(loop_run):
+    answer, log, _ = loop_run
+    rel = [e for e in log.entries if e["tool"] == "check_release"]
+    assert len(rel) == 1 and rel[0]["model_used"] is None and rel[0]["note"].startswith("run by the stand-in")
+    assert "Release check on the top-ranked option cfg_C" in answer and "nozzle" in answer.lower()
+    assert "Nothing was approved, sent or ordered by the stand-in." in answer
