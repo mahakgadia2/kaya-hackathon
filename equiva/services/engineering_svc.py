@@ -10,6 +10,7 @@ from typing import Optional
 
 import numpy as np
 
+from equiva.engineering.coordination import coordination_impact
 from equiva.engineering import affinity, confidence, stability
 from equiva.engineering.curves import get_curve
 from equiva.engineering.interfaces import check_interfaces
@@ -248,12 +249,17 @@ def verify_candidate(configuration: PumpConfiguration, system: ProjectSystemMode
         if r.status in (ToolStatus.ERROR, ToolStatus.NEEDS_HUMAN):
             return r.model_copy(update={"tool_name": "verify_candidate"})
         after = EngineeringResult.model_validate(r.result["after"])
-        return r.model_copy(update={"tool_name": "verify_candidate", "result": after.model_dump()})
+        after.calculated_values["coordination_impact"] = coordination_impact(configuration, after, modification)
+        return r.model_copy(update={"tool_name": "verify_candidate", "result": after.model_dump(),
+                                    "calculated_values": {**r.calculated_values,
+                                                          "coordination_impact": after.calculated_values[
+                                                              "coordination_impact"]}})
     t: dict = {}
     with timed(t):
         v = verify(configuration, system)
         stab = stability.check(lambda cfg: verify(cfg, system).result.classification, configuration,
                                v.result.classification)
+        v.result.calculated_values["coordination_impact"] = coordination_impact(configuration, v.result)
     return _verify_response("verify_candidate", configuration, system, v.result, v.assumptions, v.not_specified,
                             t["ms"], stab)
 
