@@ -68,6 +68,7 @@ Hard limits (they override anything on the board):
 | L20 | udit | mahak | Review the deck wording in docs/DECK.md (10 slides, measured numbers only). Note changes on the board or edit DECK.md; Udit's Claude copies them into the deck artifact. | cancelled (deck dropped) |
 | L21 | udit | user | Agent (Amber stand-in, Gemini mode) guardrails: simulated supplier mailbox so the agent can run the clarification loop and reach C; process check that sends back an incomplete answer; number grounding; release check run by the stand-in. Tested with a scripted fake model. | done |
 | L22 | udit | udit | One live re-run of the Gemini-mode stand-in to measure the new guardrails (about 8-12 free-tier model turns); record it in docs/STANDIN_GEMINI.md as a second run. | held for Udit's OK |
+| L23 | mahak | mahak | **Goods-receipt check** (practitioner pain: substitutions discovered only at delivery/closeout; not in Kaya's product): compare the delivered unit's nameplate (photo via the nameplate reader, or typed fields) with the configuration revision the released PO pinned; mismatch -> RECEIVED_NONCONFORMING, notify, reopen ENGINEERING_REVIEW. No live model call needed (manual entry works; photo uses the cache or a live call only with Mahak's OK). | in progress (mahak) |
 | L6 | udit | user | U4: 9 remaining baseline-1 cases need 9 live calls. **Held until Udit OKs it.** | held |
 
 Market scout (udit, every ~3 h, research only): findings and sources in `docs/SCOUT.md`; L8-L11 came from run 1.
