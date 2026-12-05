@@ -16,7 +16,7 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-2 px-5 sm:px-8">
-        <Link to="/about" className="mr-4 rounded" aria-label="Equiva overview"><Wordmark /></Link>
+        <Link to="/" className="mr-4 rounded" aria-label="Equiva home"><Wordmark /></Link>
         <nav className="hidden items-center gap-0.5 md:flex" aria-label="Sections">
           {active === 'home' ? (
             <>
@@ -34,8 +34,8 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
             Review dashboard <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
           {active !== 'console' && (
-            <Link to="/" className="inline-flex items-center rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#262d35]">
-              MCP console
+            <Link to="/chat" className="inline-flex items-center rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#262d35]">
+              Talk to the agent
             </Link>
           )}
         </div>
@@ -59,7 +59,8 @@ export function SiteFooter() {
         <div>
           <h3 className="mb-2 font-semibold text-ink">Try it</h3>
           <ul className="space-y-1.5">
-            <li><Link className="hover:text-ink hover:underline" to="/">MCP console</Link></li>
+            <li><Link className="hover:text-ink hover:underline" to="/chat">Agent demo (chat)</Link></li>
+            <li><Link className="hover:text-ink hover:underline" to="/tools">Call a tool yourself</Link></li>
             <li><a className="hover:text-ink hover:underline" href="/index.html">Review dashboard</a></li>
             <li><a className="hover:text-ink hover:underline" href="/docs">REST API reference</a></li>
           </ul>

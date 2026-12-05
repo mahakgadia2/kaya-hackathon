@@ -56,6 +56,7 @@ function Section({ id, eyebrow, title, children, className = '' }: { id: string;
 
 export default function Landing() {
   const [tools, setTools] = useState<ToolInfo[] | null>(null)
+  useEffect(() => { document.title = 'Equiva · Proof before procurement' }, [])
   useEffect(() => { getJSON<ToolInfo[]>('/api/console/tools').then(setTools).catch(() => setTools([])) }, [])
   const live = new Set((tools ?? []).map((t) => t.name))
   const listed = new Set(GROUPS.flatMap(([, n]) => n))
@@ -80,7 +81,7 @@ export default function Landing() {
               decision through engineering, management and procurement sign-off.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/" className="group inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
+              <Link to="/chat" className="group inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
                 Watch an agent use Equiva <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
               <a href="/index.html" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-5 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-[#c9ced4] hover:bg-surface">
@@ -185,13 +186,13 @@ export default function Landing() {
                 must review it.
               </p>
               <p className="mt-4 max-w-[52ch] leading-relaxed text-ink2">
-                The console replays a real Gemini run against these tools: every call executes again, with its full input
-                and response on screen. You can also call any tool yourself.
+                The agent demo is a chat: you ask the agent for a substitute pump, and it replays a real Gemini run against
+                these tools. Every call executes again, and you can open each one to see its full input and response.
               </p>
-              <Link to="/" className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
-                Open the MCP console <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+              <Link to="/chat" className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
+                Talk to the agent <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <p className="mt-4 text-[13px] text-slate">The agent in the console is a stand-in we built, not Kaya’s Amber.</p>
+              <p className="mt-4 text-[13px] text-slate">The agent is a stand-in we built, not Kaya’s Amber.</p>
             </div>
             <div className="rounded-2xl border border-line">
               <div className="flex items-baseline justify-between border-b border-line px-5 py-3">

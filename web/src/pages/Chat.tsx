@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, Bot, ChevronDown, ChevronRight, Loader2, Lock, Mail, Pause, Play, ShieldAlert, ShieldCheck, SquarePen, Check } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { getJSON, type Mode } from '@/lib/api'
 import { firstFinding, mdLite, STATUS } from '@/lib/format'
 import { RECORDED_TASK, useRun, type CallData, type Item, type RunState } from '@/lib/run'
@@ -232,6 +233,9 @@ export default function Chat() {
     <div className="flex min-h-dvh flex-col bg-white text-ink">
       <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1100px] items-center gap-3 px-4 sm:px-6">
+          <Link to="/" className="mr-1 hidden rounded pr-3 text-[1.2rem] font-extrabold tracking-[-0.04em] text-ink sm:block sm:border-r sm:border-line" aria-label="Equiva home">
+            equiva<span className="text-mark [-webkit-text-stroke:0.5px_#b8950f]">.</span>
+          </Link>
           <AgentAvatar />
           <div className="min-w-0 leading-tight">
             <div className="truncate text-[15px] font-bold">Procurement agent</div>
@@ -241,6 +245,7 @@ export default function Chat() {
             <button onClick={reset} disabled={busy || !started} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-ink2 hover:bg-surface disabled:opacity-40">
               <SquarePen className="size-4" /><span className="hidden sm:inline">New chat</span>
             </button>
+            <Link to="/" className="hidden rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-ink2 hover:bg-surface md:inline-flex">About Equiva</Link>
             <a href="/index.html" className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:bg-surface">
               <span className="hidden sm:inline">Review dashboard</span><span className="sm:hidden">Dashboard</span><ArrowUpRight className="size-3.5" />
             </a>
