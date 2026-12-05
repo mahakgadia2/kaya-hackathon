@@ -47,6 +47,8 @@ def build(case_id: str, candidate_id: Optional[str] = None) -> dict:
         snap = o.snapshot(s, case_id, candidate_id) if candidate_id else None
     from equiva.services import governance_svc
     gate = governance_svc.check_release(snap).model_dump(mode="json") if snap else None
+    from equiva.reports import handoff
+    order_handoff = handoff.build(case_id, candidate_id) if candidate_id else None   # L35: what the buyer may order
     return {
         "banner": BANNER,
         "project": {"id": project.id, "name": project.name, "sim_day": project.sim_day},
@@ -68,6 +70,7 @@ def build(case_id: str, candidate_id: Optional[str] = None) -> dict:
         "approvals": [a.model_dump(mode="json") for a in apprs],
         "purchase_orders": [{"id": p.id, "status": p.status, **p.payload} for p in pos],
         "release_gate": gate,
+        "order_handoff": order_handoff,
     }
 
 

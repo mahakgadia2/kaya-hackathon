@@ -107,6 +107,11 @@ def test_handoff_lifecycle(client):
     assert x["goods_receipt"]["approved_configuration"]["motor_kw"] == 15
     assert {a["kind"] for a in x["approvals"]} >= {"TECHNICAL", "COMMERCIAL", "PROCUREMENT", "MODIFICATION"}
     assert "never" in x["label"] and "SIMULATED" in x["label"]
+    # the dossier (JSON over MCP, and HTML) carries the same handoff and the reservation evidence
+    dj = client.get(f"/api/cases/{cid}/dossier.json").json()
+    assert dj["order_handoff"]["status"] == "READY" and dj["order_handoff"]["deadlines"]["decide_by_day"] == 8
+    dh = client.get(f"/api/cases/{cid}/dossier.html").text
+    assert "Order handoff" in dh and "HOLD-S3-0117" in dh and "Decide by day <b>8</b>" in dh
 
     # the order goes out -> do not order again
     assert client.post(f"/api/cases/{cid}/po/release", headers=h("PROCUREMENT")).json()["released"] is True

@@ -35,7 +35,7 @@
 <td>{{ c.configuration.manufacturer }} {{ c.configuration.model }}<br><span class="muted">{{ c.configuration.configuration_code }} (rev {{ c.configuration_revision }})</span></td>
 <td class="{{ c.classification }}">{{ c.classification }}</td>
 <td>{% if c.engineering %}{% for op in c.engineering.operating_points %}{{ op.scenario }}: <span class="{{ op.status }}">{{ '%.2f'|format(op.q_m3h) if op.q_m3h is not none else '—' }}</span><br>{% endfor %}{% endif %}</td>
-<td>{% if c.quote %}₹{{ "{:,}".format(c.quote.unit_price_inr or 0) }}, {{ c.quote.lead_time_days_min }}–{{ c.quote.lead_time_days_max }} d {{ c.quote.lead_time_trigger or '' }} ({{ c.quote.availability }}) rev {{ c.quote.revision }}{% else %}—{% endif %}</td>
+<td>{% if c.quote %}₹{{ "{:,}".format(c.quote.unit_price_inr or 0) }}, {{ c.quote.lead_time_days_min }}–{{ c.quote.lead_time_days_max }} d {{ c.quote.lead_time_trigger or '' }} ({{ c.quote.availability }}) rev {{ c.quote.revision }}{% set r = c.quote.reservation %}{% if r and r.status != 'NONE' %}<br><span class="muted">reservation: {{ r.status|replace('_',' ')|lower }}{% if r.hold_until_day is not none %} to day {{ r.hold_until_day }}{% endif %}{% if r.reference %} · {{ r.reference }}{% endif %}{% if r.note %} ({{ r.note }}){% endif %}{% for e in r.evidence %}<br>“{{ e.excerpt }}”{% endfor %}</span>{% endif %}{% else %}—{% endif %}</td>
 <td>{% if c.modification %}{{ c.modification.type_id }} ΔK={{ c.modification.delta_k }} ₹{{ "{:,}".format(c.modification.cost_inr or 0) }}{% else %}—{% endif %}</td></tr>{% endfor %}</table>
 
 {% for c in d.candidates if c.id == d.selected_candidate_id %}
@@ -67,4 +67,17 @@
 {% if d.release_gate and d.release_gate.result %}<p>Release allowed: <b>{{ d.release_gate.result.allowed }}</b></p><ul>{% for r in d.release_gate.result.blocking_reasons %}<li>{{ r }}</li>{% endfor %}</ul>
 {% else %}<p class="muted">Release gate not evaluated.</p>{% endif %}
 {% for p in d.purchase_orders %}<p>PO {{ p.id }} — {{ p.status }} (SIMULATED)</p>{% endfor %}
+
+{% set h = d.order_handoff %}{% if h %}
+<h2>Order handoff (what the buying agent receives: prepare_order_handoff)</h2>
+<p><b>{{ h.status|replace('_',' ') }}</b>{% if h.note %} — {{ h.note }}{% endif %}</p>
+{% if h.deadlines and h.deadlines.decide_by_day is not none %}<p>Decide by day <b>{{ h.deadlines.decide_by_day }}</b> ({{ h.deadlines.decide_by_basis }}; today day {{ h.deadlines.today }}).</p>
+<ul>{% for w in h.deadlines.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+{% if h.changes_since_order %}<table><tr><th>Field</th><th>Ordered</th><th>Now offered</th></tr>{% for k, v in h.changes_since_order.items() %}<tr><td>{{ k }}</td><td>{{ v.ordered }}</td><td class="FAIL">{{ v.now_offered }}</td></tr>{% endfor %}</table>{% endif %}
+{% for s in h.next_steps or [] %}<p><b>{{ s.role|lower }}</b></p><ul>{% for m in s.must_resolve %}<li>{{ m }}</li>{% endfor %}</ul>{% endfor %}
+{% if h.order %}<p>Supplier: {{ h.order.supplier.name }} · quote {{ h.order.quote.quote_id }} rev {{ h.order.quote.revision }} · {{ h.order.item.quantity }} × {{ h.order.item.configuration_code }}</p>
+<p>Purchase-order clauses:</p><ul>{% for c in h.po_clauses %}<li>{{ c }}</li>{% endfor %}</ul>
+{% if h.internal_conditions %}<p>Buyer-side conditions:</p><ul>{% for c in h.internal_conditions %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}{% endif %}
+<p class="muted">{{ h.label }}</p>
+{% endif %}
 </body></html>
