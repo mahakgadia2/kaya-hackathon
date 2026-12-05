@@ -228,6 +228,10 @@ of Equiva's code.
 | Engineering, commercial, governance, ranking | none (deterministic) | ~57 ms per candidate verification (three runs: as documented, head −3 %, head +3 %) | $0 |
 | Amber stand-in, scripted (21 MCP calls over stdio) | none | 4.6 s total | $0 |
 
+- **Full per-agent table:** [`docs/AGENT_PROFILE.md`](docs/AGENT_PROFILE.md), from `scripts/agent_profile.py`. One pass of the
+  demo makes 12 model calls (spec 1, nameplate 1, submittal 5, replies 4, clarification wording 1), about 8–12k
+  input and output tokens. Latency is measured live on `gemini-3.5-flash-lite`; tokens are replayed for
+  `gemini-2.5-flash`. Pump-curve digitisation: 19.2 s, 1,309 / 1,038 tokens on gemini-2.5-flash (one live read).
 - Every model call is logged with model, tokens, latency and a cost note (agent activity tab; `AgentExecutionLog`).
 - Paid-tier cost is **not estimated**. Google's pricing page no longer lists these exact models, so we report the
   measured free-tier cost of $0. Paid prices can be added in `.env` (`GEMINI_PRICE_IN_PER_M`,
