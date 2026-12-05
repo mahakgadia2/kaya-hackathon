@@ -11,6 +11,15 @@
     --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
     --color-ink: #101418;
+    /* chilled water (21st.dev "Marine Foam" palette, chosen by Mahak) */
+    --color-teal-ink: #0B2F36;
+    --color-teal-deep: #0A252B;
+    --color-teal: #0F5C63;
+    --color-teal-hover: #0C4A50;
+    --color-teal-2: #3F9EA8;
+    --color-aqua: #EAF7F2;
+    --color-aqua-2: #F4FBF8;
+    --color-mist: #A9E2D9;
     --color-ink2: #3a434d;
     --color-slate: #66717d;
     --color-line: #e3e6ea;
@@ -69,7 +78,7 @@
     --destructive: #bf2b1d;
     --border: #e3e6ea;
     --input: #d5dade;
-    --ring: #1f4fb0;
+    --ring: #0F5C63;
     --radius: 0.5rem;
 }
 
@@ -78,7 +87,7 @@
   html { @apply font-sans; -webkit-font-smoothing: antialiased; }
   body { @apply bg-background text-foreground; font-feature-settings: "ss01" on; }
   ::selection { background: var(--color-mark); color: var(--color-ink); }
-  :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--color-teal-2); outline-offset: 2px; }
 }
 
 /* A yellow highlighter stroke under key phrases: Equiva's one decorative device, used sparingly. */
@@ -97,3 +106,10 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* A faint drawing-grid texture for dark bands and empty states; fades out toward the edges. */
+.grid-tex { background-image: linear-gradient(rgba(169,226,217,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(169,226,217,.10) 1px, transparent 1px);
+  background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%); }
+.grid-tex-light { background-image: linear-gradient(rgba(15,92,99,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(15,92,99,.07) 1px, transparent 1px);
+  background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 75% 70% at 30% 30%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 75% 70% at 30% 30%, #000 25%, transparent 75%); }
+.on-dark .hl { color: var(--color-ink); }

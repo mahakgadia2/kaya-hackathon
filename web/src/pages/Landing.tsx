@@ -44,9 +44,9 @@ function WhoTag({ who }: { who: Who }) {
 
 function Section({ id, eyebrow, title, children, className = '' }: { id: string; eyebrow: string; title: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} className={`scroll-mt-16 border-t border-line ${className}`}>
+    <section id={id} className={`scroll-mt-16 ${className}`}>
       <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 md:py-24">
-        <p className="mb-3 text-sm font-semibold text-slate">{eyebrow}</p>
+        <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-teal"><span className="h-px w-6 bg-teal-2" />{eyebrow}</p>
         <h2 className="max-w-[24ch] text-[clamp(1.75rem,3.2vw,2.6rem)] leading-[1.08] font-extrabold tracking-[-0.03em] text-ink text-balance">{title}</h2>
         {children}
       </div>
@@ -69,36 +69,41 @@ export default function Landing() {
 
       {/* hero */}
       <main>
-        <section className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 pt-12 pb-16 sm:px-8 md:pt-20 md:pb-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="on-dark relative overflow-hidden bg-teal-ink text-white">
+        <div className="grid-tex pointer-events-none absolute inset-0" aria-hidden />
+        <div className="pointer-events-none absolute top-1/2 right-[-10%] size-[640px] -translate-y-1/2 rounded-full bg-teal-2/25 blur-[120px]" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-40 left-[-8%] size-[420px] rounded-full bg-teal/40 blur-[100px]" aria-hidden />
+        <section className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-5 pt-14 pb-20 sm:px-8 md:pt-20 md:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
           <div>
-            <p className="mb-5 text-sm font-semibold text-slate">Kaya AI Grand Challenge 2026 · Track 03</p>
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-mist/30 bg-white/5 px-3 py-1 text-[13px] font-semibold text-mist"><span className="size-1.5 rounded-full bg-mark" />Kaya AI Grand Challenge 2026 · Track 03</p>
             <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.98] font-extrabold tracking-[-0.045em] text-balance">
               Proof before <span className="hl">procurement</span>.
             </h1>
-            <p className="mt-6 max-w-[52ch] text-[1.12rem] leading-relaxed text-ink2">
+            <p className="mt-6 max-w-[52ch] text-[1.12rem] leading-relaxed text-white/80">
               A specified chilled-water pump is late. Three substitutes match the datasheet. Equiva works out which one will
               actually run in your system, what it takes to make it fit, and when it can really be in service, then takes the
               decision through engineering, management and procurement sign-off.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to="/chat" className="group inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
+              <Link to="/chat" className="group inline-flex items-center gap-2 rounded-lg bg-mark px-5 py-3 text-[15px] font-bold text-ink shadow-[0_8px_24px_-10px_rgba(255,216,74,.6)] transition-colors hover:bg-[#ffe37a]">
                 Watch an agent use Equiva <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <a href="/index.html" className="inline-flex items-center gap-1.5 rounded-lg border border-line px-5 py-3 text-[15px] font-semibold text-ink transition-colors hover:border-[#c9ced4] hover:bg-surface">
+              <a href="/index.html" className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/10">
                 Open the review dashboard <ArrowUpRight className="size-4" aria-hidden />
               </a>
             </div>
-            <p className="mt-6 text-[13px] text-slate">Synthetic demo data. Supplier e-mail is simulated. Nothing is ever ordered.</p>
+            <p className="mt-6 text-[13px] text-white/60">Synthetic demo data. Supplier e-mail is simulated. Nothing is ever ordered.</p>
           </div>
-          <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_1px_0_#eef0f2,0_12px_40px_-18px_rgba(16,20,24,.18)] sm:p-6">
+          <div className="rounded-2xl border border-white/10 bg-white p-4 text-ink shadow-[0_30px_80px_-30px_rgba(0,0,0,.6)] ring-1 ring-mist/20 sm:p-6">
             <PumpFigure />
           </div>
         </section>
+        </div>
 
         {/* the two insights */}
         <Section id="problem" eyebrow="The problem" title={<>Two things a datasheet will not tell you.</>}>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-2">
-            <article className="bg-white p-7 md:p-9">
+          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-[0_18px_44px_-30px_rgba(11,47,54,.4)] md:grid-cols-2">
+            <article className="relative bg-white p-7 md:p-9">
               <p className="text-[clamp(2.4rem,4.5vw,3.4rem)] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-fail">90.45<span className="ml-1 text-[0.45em] font-bold text-slate">m³/h</span></p>
               <h3 className="mt-5 text-xl font-bold tracking-[-0.01em]">Matching specs is not engineering compatibility.</h3>
               <p className="mt-3 leading-relaxed text-ink2">
@@ -107,7 +112,7 @@ export default function Landing() {
               </p>
             </article>
             <article className="bg-white p-7 md:p-9">
-              <p className="text-[clamp(2.4rem,4.5vw,3.4rem)] leading-none font-extrabold tracking-[-0.04em] tabular-nums">
+              <p className="text-[clamp(2.4rem,4.5vw,3.4rem)] leading-none font-extrabold tracking-[-0.04em] tabular-nums text-teal">
                 Day 20 <span className="text-[0.5em] font-bold text-slate">vs</span> <span className="text-slate">day 41</span>
               </p>
               <h3 className="mt-5 text-xl font-bold tracking-[-0.01em]">Earlier delivery is not earlier commissioning.</h3>
@@ -155,15 +160,15 @@ export default function Landing() {
         </Section>
 
         {/* pipeline */}
-        <Section id="how" eyebrow="How it works" title="Nine steps from a late pump to a purchase order you can defend." className="bg-surface/60">
+        <Section id="how" eyebrow="How it works" title="Nine steps from a late pump to a purchase order you can defend." className="bg-aqua">
           <p className="mt-5 max-w-[62ch] leading-relaxed text-ink2">
             Each step is a specialist tool. Language models only read and write language. Every engineering and commercial
             number comes from deterministic, tested code, and every gate is decided in the backend, not the interface.
           </p>
           <ol className="mt-12 grid gap-x-10 gap-y-0 md:grid-cols-2">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3 border-t border-line py-5">
-                <span className="text-[15px] font-extrabold tabular-nums text-slate">{String(i + 1).padStart(2, '0')}</span>
+              <li key={s.title} className="grid grid-cols-[2.6rem_minmax(0,1fr)] gap-x-3 border-t border-[#cfe9e3] py-5">
+                <span className="text-[15px] font-extrabold tabular-nums text-teal-2">{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h3 className="text-[1.05rem] font-bold">{s.title}</h3>
@@ -189,13 +194,13 @@ export default function Landing() {
                 The agent demo is a chat: you ask the agent for a substitute pump, and it replays a real Gemini run against
                 these tools. Every call executes again, and you can open each one to see its full input and response.
               </p>
-              <Link to="/chat" className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-ink px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#262d35]">
+              <Link to="/chat" className="group mt-7 inline-flex items-center gap-2 rounded-lg bg-teal px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-teal-hover">
                 Talk to the agent <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
               <p className="mt-4 text-[13px] text-slate">The agent is a stand-in we built, not Kaya’s Amber.</p>
             </div>
-            <div className="rounded-2xl border border-line">
-              <div className="flex items-baseline justify-between border-b border-line px-5 py-3">
+            <div className="overflow-hidden rounded-2xl border border-[#cfe9e3] bg-white shadow-[0_18px_44px_-30px_rgba(11,47,54,.45)]">
+              <div className="flex items-baseline justify-between border-t-[3px] border-b border-t-teal-2 border-b-[#cfe9e3] bg-aqua-2 px-5 py-3">
                 <span className="text-sm font-semibold">Tools on the server</span>
                 <span className="text-[13px] text-slate">
                   {tools === null ? 'Asking the MCP server…' : tools.length ? `${tools.length} tools, from list_tools just now` : 'Server not reachable; showing the documented list'}
@@ -218,8 +223,8 @@ export default function Landing() {
         </Section>
 
         {/* limits */}
-        <Section id="limits" eyebrow="Limits, on purpose" title="What Equiva will not do." className="bg-surface/60">
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        <Section id="limits" eyebrow="Limits, on purpose" title="What Equiva will not do." className="bg-aqua">
+          <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-[#cfe9e3] bg-[#cfe9e3] shadow-[0_18px_44px_-30px_rgba(11,47,54,.45)] sm:grid-cols-2 lg:grid-cols-3">
             {[
               ['Invent a number', 'Models never produce engineering or commercial figures. If a value is not in a tool’s output, the agent may not state it.'],
               ['Call UNKNOWN a pass', 'Missing data or an unsupported analysis (nozzle loads, pipe stress, transients) blocks release until an engineer records a clearance.'],

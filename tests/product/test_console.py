@@ -130,3 +130,29 @@ def test_web_app_routes_fall_back_to_its_index_and_never_leave_its_folder():
     sneaky = c.get("/app/..%2F..%2Fequiva%2Fconfig.py")
     assert "GEMINI_API_KEY" not in sneaky.text
     assert c.get("/index.html").status_code == 200        # the review dashboard stays where it was
+
+
+def test_findings_brief_comes_only_from_tool_outputs(run2_events):
+    b = _of(run2_events, "brief")[0]
+    assert b["top"]["candidate_id"] == "cfg_C"
+    c = {x["candidate_id"]: x for x in b["candidates"]}
+    assert set(c) == {"cfg_A", "cfg_B", "cfg_C", "cfg_D"}
+    # closed form Q = sqrt(H0/(a+K)): B at high resistance = sqrt(45/0.0055) = 90.45 (CLAUDE.md demo table)
+    assert round(c["cfg_B"]["flows"]["High resistance"], 2) == 90.45 and c["cfg_B"]["excluded_reason"]
+    assert c["cfg_C"]["revision"] == 2 and c["cfg_C"]["modification"]["type"] == "discharge spool"
+    # day-3 release fixtures (L32): C P50 23.26, P(by day 21) 0.202
+    assert c["cfg_C"]["forecast"]["p50_ready_day"] == 23.26 and c["cfg_C"]["forecast"]["prob_ready_by_target"] == 0.202
+    # run 2 never priced installation, so no installed total may appear
+    assert c["cfg_C"]["cost"]["installed_total_inr"] is None and c["cfg_C"]["cost"]["modification_inr"] == 40000
+    items = b["release"]["items"]
+    assert b["release"]["allowed"] is False and len(items) == 12 and all(i["label"] for i in items)
+    assert {"Pump nozzle loads", "Pipe stress"} <= {i["label"] for i in items}
+    order = [e["type"] for e in run2_events]
+    assert order.index("brief") < order.index("done")
+
+
+def test_release_reasons_become_short_labels():
+    assert console._release_item("engineering (technical) approval not recorded for the current configuration")["label"] \
+        == "Engineering (technical) approval"
+    odd = console._release_item("something new")
+    assert odd == {"kind": "other", "label": "something new", "spool": False, "text": "something new"}

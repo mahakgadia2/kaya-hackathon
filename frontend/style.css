@@ -165,3 +165,45 @@ table.options td:first-child{min-width:90px}
   .split{grid-template-columns:minmax(0,1fr)}
   .gfoot-in{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------------------------------------------------------------- chilled water (L38): the home page's teal palette
+   Teal on white ≈ 7.4:1; white on teal-ink ≈ 14:1. teal-2 is only used for rules and fills, never text.
+   Status colours (pass/fail/unknown) are unchanged. */
+:root{ --teal-ink:#0B2F36; --teal:#0F5C63; --teal-hover:#0C4A50; --teal-2:#3F9EA8; --aqua:#EAF7F2; --aqua-2:#F4FBF8; --mist:#A9E2D9; --aqua-line:#cfe9e3 }
+:focus-visible{outline-color:var(--teal-2)}
+.case-link.active{background:var(--teal);border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal)} .btn.primary:hover{background:var(--teal-hover);border-color:var(--teal-hover)}
+.tabs button.on{border-bottom-color:var(--teal)}
+
+/* case heading: a full-bleed teal-ink band with the faint drawing grid (box-shadow + clip-path widen it past .main) */
+.casehead{position:relative;color:#fff;background:var(--teal-ink);box-shadow:0 0 0 100vmax var(--teal-ink);clip-path:inset(0 -100vmax);padding:34px 0 30px}
+.casehead::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(169,226,217,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(169,226,217,.09) 1px,transparent 1px);background-size:32px 32px;background-position:center;
+  -webkit-mask-image:radial-gradient(ellipse 70% 100% at 40% 30%,#000 25%,transparent 85%);mask-image:radial-gradient(ellipse 70% 100% at 40% 30%,#000 25%,transparent 85%)}
+.casehead>*{position:relative}
+.casehead .eyebrow{color:var(--mist)}
+.casehead .title{color:#fff}
+.casehead .pill{color:var(--mist)}
+.casehead .roles{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.casehead .roles button{color:rgba(255,255,255,.72)} .casehead .roles button:hover{color:#fff}
+.casehead .roles button.on{background:#fff;color:var(--teal-ink)}
+.casehead .rolenote{color:rgba(169,226,217,.8)}
+.casehead .bell{background:transparent;border-color:rgba(255,255,255,.25);color:#fff} .casehead .bell:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.casehead .bell span{box-shadow:0 0 0 2px var(--teal-ink)}
+.tabrow{border-bottom-color:var(--aqua-line)}
+
+/* cards carry a thin teal rule; the metric strip sits on aqua */
+.card{border-top:3px solid var(--teal)}
+.row:has(>.metric){background:var(--aqua-line);border-color:var(--aqua-line)}
+.metric{background:var(--aqua-2)}
+.metric .lbl{color:var(--teal)}
+.callout{background:var(--aqua-2)}
+
+/* footer matches the home page */
+.gfoot{background:var(--teal-ink);border-top:0;color:rgba(255,255,255,.72)}
+.gfoot-in{color:rgba(255,255,255,.72)}
+.gfoot h3{color:var(--mist)}
+.gfoot a{color:#fff} .gfoot a:hover{color:var(--mist)}
+.gfoot .brand{color:#fff}
+/* a status inside a selected (teal) button keeps its colour on a white chip */
+.btn.primary .pill{background:#fff;padding:1px 8px;border-radius:999px;margin-left:2px}

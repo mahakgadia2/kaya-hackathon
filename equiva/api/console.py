@@ -91,6 +91,80 @@ def rank_rows(outputs: list[tuple[str, dict, dict]]) -> list[dict]:
     return rows
 
 
+SCENARIOS = ("Low resistance", "Nominal", "High resistance")
+
+
+def _release_item(reason: str) -> dict:
+    """One check_release blocking reason as a short label for people, keeping the tool's own words in `text`."""
+    r = reason.strip()
+    if r.startswith("unresolved mandatory check") and "): " in r:
+        code, _, rest = r.split("): ", 1)[1].partition(" — ")
+        label = (rest.split(":", 1)[0] if rest else code).strip()
+        return {"kind": "clearance", "label": label or r, "spool": code.startswith("spool:"), "text": r}
+    if "approval not recorded" in r:
+        name = r.split(" approval not recorded", 1)[0].strip()
+        return {"kind": "approval", "label": f"{name[:1].upper()}{name[1:]} approval", "spool": False, "text": r}
+    return {"kind": "other", "label": r, "spool": False, "text": r}
+
+
+def brief(outputs: list[tuple[str, dict, dict]]) -> dict:
+    """What Equiva's tools returned in this run, gathered per candidate for the chat's findings card.
+
+    Only values present in tool outputs; anything a tool did not return stays None (rule 1: no fabrication)."""
+    cands: dict[str, dict] = {}
+
+    def cand(cid: Optional[str]) -> dict:
+        return cands.setdefault(cid or "?", {"candidate_id": cid, "name": None, "revision": None, "classification": None,
+                                            "flows": {}, "modification": None, "cost": None, "forecast": None,
+                                            "excluded_reason": None, "finding": None, "fails": []})
+    top, pareto, release = None, [], None
+    for tool, args, out in outputs:
+        res = out.get("result") if isinstance(out.get("result"), dict) else {}
+        cfg = args.get("configuration") if isinstance(args.get("configuration"), dict) else {}
+        if tool in ("verify_candidate", "evaluate_modification") and cfg.get("id"):
+            r = res.get("after") if tool == "evaluate_modification" and isinstance(res.get("after"), dict) else res
+            if not r.get("classification"):
+                continue
+            c = cand(cfg["id"])
+            c["name"] = " ".join(x for x in (cfg.get("manufacturer"), cfg.get("model")) if x) or c["name"]
+            c["revision"] = cfg.get("revision", c["revision"])
+            c["classification"] = r["classification"]
+            cv = r.get("calculated_values") or {}
+            c["flows"] = {s: cv.get(f"q_m3h[{s}]") for s in SCENARIOS if cv.get(f"q_m3h[{s}]") is not None}
+            f = (out.get("findings") or [{}])[0]
+            c["finding"] = f.get("business_message") or f.get("message")
+            c["fails"] = [{"what": ch.get("requirement_key", "").replace("_", " "), "scenario": ch.get("scenario"),
+                           "required": ch.get("required"), "observed": ch.get("observed")}
+                          for ch in r.get("checks") or [] if ch.get("mandatory") and ch.get("status") == "FAIL"][:4]
+            mod = args.get("modification") if isinstance(args.get("modification"), dict) else None
+            if tool == "evaluate_modification" and mod:
+                c["modification"] = {"type": str(mod.get("type_id", "")).replace("_", " "), "delta_k": mod.get("delta_k")}
+        elif tool == "calculate_installed_cost" and isinstance(args.get("quote"), dict):
+            c = cand(args["quote"].get("candidate_id"))
+            c["cost"] = {k: res.get(k) for k in ("equipment_inr", "modification_inr", "installation_inr",
+                                                  "commissioning_inr", "installed_total_inr", "lifecycle_npv_inr")}
+            c["cost"]["unknown"] = res.get("unknown_components") or []
+            c["cost"]["status"] = out.get("status")
+        elif tool == "forecast_readiness" and args.get("candidate_id"):
+            cand(args["candidate_id"])["forecast"] = {k: res.get(k) for k in (
+                "p10_ready_day", "p50_ready_day", "p90_ready_day", "point_estimate_ready_day", "target_day",
+                "prob_ready_by_target")}
+        elif tool == "rank_substitutions":
+            ranked = res.get("ranked") or []
+            top = ranked[0] if ranked else None
+            pareto = res.get("pareto_front") or []
+            for x in res.get("excluded") or []:
+                cand(x.get("candidate_id"))["excluded_reason"] = x.get("reason")
+            for x in ranked:
+                cand(x.get("candidate_id"))["rank"] = x.get("rank")
+        elif tool == "check_release":
+            release = {"allowed": res.get("allowed"),
+                       "items": [_release_item(r) for r in res.get("blocking_reasons") or []]}
+    order = sorted(cands.values(), key=lambda c: (c.get("rank") is None, c.get("rank") or 0, c["candidate_id"] or ""))
+    return {"top": top, "pareto_front": pareto, "candidates": order, "release": release,
+            "target_day": (top or {}).get("target_day") or TARGET_DAY}
+
+
 MODES = ("recorded", "scripted", "live")
 
 
@@ -267,6 +341,7 @@ async def run_agent(emit: Callable[[dict], None], mode: str = "recorded", prompt
     finally:
         st.PROMPT = saved_prompt
     relay([])
+    emit({"type": "brief", **brief(outputs)})
     if mode == "scripted":
         emit({"type": "done", "summary": final, "footer": None, "calls": state["step"]})
     else:

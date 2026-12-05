@@ -42,7 +42,7 @@ export function PumpFigure() {
         <div role="radiogroup" aria-label="Operating scenario" className="inline-flex rounded-lg border border-line bg-surface p-0.5 text-[13px] font-semibold">
           {(Object.keys(SCEN) as Scen[]).map((k) => (
             <button key={k} role="radio" aria-checked={scen === k} onClick={() => setScen(k)}
-              className={`rounded-md px-3 py-1 transition-colors ${scen === k ? 'bg-white text-ink shadow-[0_1px_2px_rgba(16,20,24,.12)]' : 'text-slate hover:text-ink'}`}>
+              className={`rounded-md px-3 py-1 transition-colors ${scen === k ? 'bg-teal text-white shadow-[0_1px_2px_rgba(16,20,24,.12)]' : 'text-slate hover:text-ink'}`}>
               {SCEN[k].label}
             </button>
           ))}
@@ -78,7 +78,7 @@ export function PumpFigure() {
 
         <g clipPath="url(#plot)">
           {/* system curve */}
-          <path d={path((q) => s.k * q * q)} fill="none" stroke="#3a434d" strokeWidth="1.75" strokeDasharray="6 5" />
+          <path d={path((q) => s.k * q * q)} fill="none" stroke="#0F5C63" strokeWidth="2" strokeDasharray="6 5" />
           {/* pump curves: B is the one the story is about */}
           {PUMPS.map((p) => (
             <path key={p.id} d={path((q) => p.h0 - p.a * q * q)} fill="none"
@@ -91,7 +91,7 @@ export function PumpFigure() {
           <text key={p.id} x={sx(X[0]) + 6} y={sy(p.h0 - p.a * X[0] * X[0]) - 7}
             className={`text-[13px] font-bold ${p.id === 'B' ? 'fill-ink' : 'fill-slate'}`} {...halo}>Pump {p.id}</text>
         ))}
-        <text x={sx(81) + 10} y={sy(s.k * 81 * 81) + 20} className="fill-ink2 text-[12px]" {...halo}>System curve, {s.label.toLowerCase()}</text>
+        <text x={sx(81) + 10} y={sy(s.k * 81 * 81) + 20} className="fill-teal text-[12px] font-semibold" {...halo}>System curve, {s.label.toLowerCase()}</text>
 
         {/* operating points */}
         {scen === 'nominal' ? (

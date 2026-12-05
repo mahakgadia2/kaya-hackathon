@@ -6,6 +6,7 @@ import { firstFinding, mdLite, STATUS } from '@/lib/format'
 import { RECORDED_TASK, useRun, type CallData, type Item, type RunState } from '@/lib/run'
 import { ArgsTable, Callout, ChecksList, Pre, ResponseView, Section } from '@/components/console/ResponseView'
 import { Status, Tag } from '@/components/site'
+import { FindingsCard } from '@/components/chat/FindingsCard'
 
 const FALLBACK_MODES: Mode[] = [
   { id: 'recorded', label: 'Gemini, recorded run', model: 'gemini', available: true, detail: 'Replays the tool choices Gemini made in a recorded live run. Every tool runs again now.' },
@@ -33,7 +34,7 @@ function toBlocks(items: Item[]): Block[] {
 }
 
 function AgentAvatar() {
-  return <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-ink text-white" aria-hidden><Bot className="size-4" /></span>
+  return <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-teal text-white ring-2 ring-mist/60" aria-hidden><Bot className="size-4" /></span>
 }
 
 function ToolRow({ c, s }: { c: CallData; s: RunState }) {
@@ -85,9 +86,9 @@ function ToolGroup({ b, s }: { b: Extract<Block, { kind: 'tools' }>; s: RunState
   const meta = h.who === 'model' && h.ms !== undefined ? `${s.mode === 'recorded' ? 'Gemini' : s.model} turn ${h.turn} · ${(h.ms / 1000).toFixed(1)} s${s.mode === 'recorded' ? ' (recorded)' : ''}` : null
   if (!n) return null
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-line2 bg-surface/70 px-3.5 py-2 text-[12.5px]">
-        <span className="font-semibold text-ink">{label}</span>
+    <div className="overflow-hidden rounded-xl border border-[#d3ebe5] bg-white">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-[#d3ebe5] bg-aqua px-3.5 py-2 text-[12.5px]">
+        <span className="font-semibold text-teal-ink">{label}</span>
         {meta && <span className="text-slate">{meta}</span>}
       </div>
       <ul>{b.steps.map((st) => s.calls[st] && <ToolRow key={st} c={s.calls[st]} s={s} />)}</ul>
@@ -97,25 +98,46 @@ function ToolGroup({ b, s }: { b: Extract<Block, { kind: 'tools' }>; s: RunState
 
 function AnswerBlock({ item, s }: { item: Extract<Item, { kind: 'answer' }>; s: RunState }) {
   const [open, setOpen] = useState(false)
-  if (item.repeat)
-    return (
-      <div className="text-[14px] text-ink2">
-        <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 font-semibold text-ink hover:underline">
-          {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}Submitted the same answer again
-        </button>
-        {s.mode === 'recorded' && <span className="text-slate"> · the recording has no reply to the send-back</span>}
-        {open && <div className="prose-answer mt-2 text-[15px] leading-relaxed" dangerouslySetInnerHTML={{ __html: mdLite(item.text, s.flagged) }} />}
-      </div>
-    )
+  const text = item.texts[item.texts.length - 1]
+  const same = item.texts.every((t) => t === text)
+  const outline = text.split('\n').map((l) => l.match(/^#{1,4}\s+(.*)/)?.[1]).filter(Boolean) as string[]
+  const who = s.mode === 'recorded' ? 'Gemini' : s.model || 'The model'
   return (
-    <div>
-      {s.flagged.length > 0 && (
-        <p className="mb-3 text-[13px] text-slate">
-          <span className="rounded-sm bg-fail-bg px-1 text-fail shadow-[inset_0_-1px_0_var(--color-fail)]">Underlined in red</span>: numbers the stand-in’s check could not find in any tool output. The model worked them out itself.
-        </p>
+    <div className="rounded-xl border border-line bg-white">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-surface/60">
+        {open ? <ChevronDown className="mt-0.5 size-4 shrink-0 text-slate" /> : <ChevronRight className="mt-0.5 size-4 shrink-0 text-slate" />}
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-bold">{who}’s written answer</span>
+          <span className="block text-[12.5px] text-slate">
+            {s.mode === 'recorded' ? `Live run on ${s.recordedOn}, word for word` : 'Written just now'}
+            {outline.length > 0 && <> · {outline.slice(0, 3).join(' · ')}</>}
+          </span>
+        </span>
+        <span className="shrink-0 text-[12.5px] font-semibold text-teal">{open ? 'Hide' : 'Read'}</span>
+      </button>
+      {item.sendbacks.length > 0 && (
+        <div className="flex items-start gap-2 border-t border-line2 bg-[#fffaea] px-4 py-2.5 text-[13px] leading-snug text-[#5c3a00]">
+          <ShieldAlert className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <b>Guardrail: sent back {item.sendbacks.length === 1 ? 'once' : `${item.sendbacks.length} times`}</b>
+            {s.flagged.length > 0 ? <> for numbers no tool returned: {s.flagged.join(', ')}.</> : ' for steps or numbers the tools do not support.'}
+            {' '}{same ? (item.texts.length > 1 ? `${who} resubmitted the same answer${s.mode === 'recorded' ? ' (the recording has no reply to the send-back)' : ''}.` : '') : `${who} revised it ${item.texts.length - 1} time${item.texts.length > 2 ? 's' : ''}.`}
+            {' '}The card below uses only the tools’ numbers.
+          </span>
+        </div>
       )}
-      <div className="prose-answer text-[15.5px] leading-[1.7] text-ink" dangerouslySetInnerHTML={{ __html: mdLite(item.text, s.flagged) }} />
-      {s.mode === 'recorded' && <p className="mt-3 text-[12px] text-slate">Written by Gemini in the live run on {s.recordedOn}, shown word for word.</p>}
+      {open && (
+        <div className="border-t border-line2 px-5 py-3">
+          {s.flagged.length > 0 && <p className="mb-2 text-[12.5px] text-slate"><span className="rounded-sm bg-fail-bg px-1 text-fail shadow-[inset_0_-1px_0_var(--color-fail)]">Underlined in red</span>: numbers the stand-in’s check could not find in any tool output.</p>}
+          <div className="prose-answer text-[15px] leading-[1.7] text-ink" dangerouslySetInnerHTML={{ __html: mdLite(text, s.flagged) }} />
+          {item.sendbacks.length > 0 && (
+            <div className="mt-3 space-y-1.5 border-t border-line2 pt-3 text-[12.5px] text-ink2">
+              <div className="font-semibold text-ink">What the guardrail told the model</div>
+              {item.sendbacks.map((t, i) => <p key={i}>{t}</p>)}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -136,19 +158,16 @@ function ItemBlock({ item, s }: { item: Extract<Block, { kind: 'item' }>['item']
       <div className="rounded-xl border border-[#ecd48a] bg-[#fffaea] px-4 py-3">
         <div className="mb-1.5 flex items-center gap-2 text-[13px] font-semibold text-[#7a5200]"><ShieldAlert className="size-4" /> Guardrail: the answer was sent back to the model</div>
         <p className="text-[14px] leading-relaxed text-ink">{item.text}</p>
-        <p className="mt-1.5 text-[12.5px] text-slate">This check is code, not a model. It compares the answer with what the tools actually returned.</p>
       </div>
     )
   if (item.kind === 'answer') return <AnswerBlock item={item} s={s} />
+  if (s.brief) return <FindingsCard brief={s.brief} footer={item.footer} summary={item.summary} calls={item.calls} />
   return (
     <div className="rounded-xl border border-line bg-white">
       <div className="flex flex-wrap items-center gap-2 border-b border-line2 px-4 py-2.5 text-[14px] font-bold">
         <ShieldCheck className="size-4" />{item.summary ? 'Summary from the tool outputs' : 'Checked before ordering'}
-        <span className="text-[12.5px] font-medium text-slate">computed from the tool outputs, not the model’s words</span>
       </div>
-      <div className="px-4 py-2">
-        {item.footer ? <ChecksList footer={item.footer} /> : item.summary ? <Pre value={item.summary} /> : null}
-      </div>
+      <div className="px-4 py-2">{item.footer ? <ChecksList footer={item.footer} /> : item.summary ? <Pre value={item.summary} /> : null}</div>
       <div className="flex items-center gap-2 border-t border-line2 bg-surface/70 px-4 py-2.5 text-[13px] font-semibold text-ink2 rounded-b-xl">
         <Check className="size-4 text-pass" /> {item.calls} MCP tool calls, all executed just now. Nothing was approved, sent or ordered.
       </div>
@@ -230,8 +249,8 @@ export default function Chat() {
   const reset = () => { if (busy) return; setStarted(false); setDraft(RECORDED_TASK) }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-white text-ink">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-aqua-2 via-white to-white text-ink">
+      <header className="sticky top-0 z-30 border-b border-[#d3ebe5] bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-[1100px] items-center gap-3 px-4 sm:px-6">
           <Link to="/" className="mr-1 hidden rounded pr-3 text-[1.2rem] font-extrabold tracking-[-0.04em] text-ink sm:block sm:border-r sm:border-line" aria-label="Equiva home">
             equiva<span className="text-mark [-webkit-text-stroke:0.5px_#b8950f]">.</span>
@@ -256,14 +275,21 @@ export default function Chat() {
       <main className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 sm:px-6">
         {!started ? (
           <div className="flex min-h-[calc(100dvh-260px)] flex-col justify-center py-10">
-            <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] leading-tight font-extrabold tracking-[-0.03em]">What do you need to source?</h1>
-            <p className="mt-3 max-w-[60ch] text-[15.5px] leading-relaxed text-ink2">
-              This agent finds substitutes for late equipment. Before it recommends anything, it asks Equiva’s specialist tools whether
-              the substitute will really work in your system, what it costs installed, and when it can be in service.
-            </p>
-            <button onClick={() => { setDraft(RECORDED_TASK); setMode((m) => (m === 'live' ? m : m)); send() }}
-              className="group mt-8 max-w-[640px] rounded-xl border border-line px-4 py-3.5 text-left transition-colors hover:border-[#c9ced4] hover:bg-surface">
-              <span className="block text-[12.5px] font-semibold text-slate">Try the demo case</span>
+            <div className="relative overflow-hidden rounded-3xl bg-teal-ink px-7 py-10 text-white shadow-[0_24px_60px_-30px_rgba(11,47,54,.8)] sm:px-10 sm:py-12">
+              <div className="grid-tex pointer-events-none absolute inset-0" aria-hidden />
+              <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-teal-2/30 blur-3xl" aria-hidden />
+              <div className="relative">
+                <p className="text-[13px] font-semibold text-mist">Procurement agent · uses Equiva over MCP</p>
+                <h1 className="mt-3 text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-extrabold tracking-[-0.03em]">What do you need to <span className="hl text-ink">source</span>?</h1>
+                <p className="mt-3 max-w-[58ch] text-[15.5px] leading-relaxed text-white/80">
+                  This agent finds substitutes for late equipment. Before it recommends anything, it asks Equiva’s specialist tools whether
+                  the substitute will really work in your system, what it costs installed, and when it can be in service.
+                </p>
+              </div>
+            </div>
+            <button onClick={() => { setDraft(RECORDED_TASK); send() }}
+              className="group mt-6 max-w-[680px] rounded-2xl border border-[#cfe9e3] bg-white px-5 py-4 text-left shadow-[0_10px_30px_-22px_rgba(11,47,54,.5)] transition-colors hover:border-teal-2 hover:bg-aqua-2">
+              <span className="flex items-center justify-between text-[12.5px] font-semibold text-teal">Try the demo case <ArrowUp className="size-4 rotate-45 transition-transform group-hover:translate-x-0.5" /></span>
               <span className="mt-1 block text-[15px] font-semibold text-ink">{RECORDED_TASK}</span>
             </button>
           </div>
@@ -271,7 +297,7 @@ export default function Chat() {
           <div className="space-y-6 pt-8">
             {/* the user's message */}
             <div className="flex justify-end">
-              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-surface px-4 py-3 text-[15.5px] leading-relaxed">{s.prompt || task}</div>
+              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-teal px-4 py-3 text-[15.5px] leading-relaxed text-white shadow-[0_8px_24px_-14px_rgba(15,92,99,.7)]">{s.prompt || task}</div>
             </div>
             <div className="flex gap-3">
               <AgentAvatar />
@@ -298,7 +324,7 @@ export default function Chat() {
       <div className="sticky bottom-0 z-20 bg-gradient-to-t from-white via-white to-white/0 pt-4">
         <div className="mx-auto max-w-[860px] px-4 pb-4 sm:px-6">
           <form onSubmit={(e) => { e.preventDefault(); send() }}
-            className="rounded-2xl border border-line bg-white shadow-[0_1px_0_#eef0f2,0_10px_30px_-18px_rgba(16,20,24,.3)] focus-within:border-[#b9c0c8]">
+            className="rounded-2xl border border-line bg-white shadow-[0_1px_0_#eef0f2,0_10px_30px_-18px_rgba(16,20,24,.3)] focus-within:border-teal-2">
             <textarea value={live ? draft : RECORDED_TASK} readOnly={!live} rows={2} maxLength={2000} aria-label="Message"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
@@ -319,7 +345,7 @@ export default function Chat() {
                   </button>
                 )}
                 <button type="submit" disabled={busy || !task} aria-label="Send"
-                  className="grid size-9 place-items-center rounded-full bg-ink text-white transition-colors hover:bg-[#262d35] disabled:opacity-30">
+                  className="grid size-9 place-items-center rounded-full bg-teal text-white transition-colors hover:bg-teal-hover disabled:opacity-30">
                   <ArrowUp className="size-4" />
                 </button>
               </div>

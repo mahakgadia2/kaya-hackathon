@@ -1,6 +1,6 @@
 // Run state for one agent run streamed from /api/console/run/stream, with presentation pacing.
 import { useCallback, useEffect, useReducer, useRef } from 'react'
-import { streamRun, type Obj, type RunEvent, type ToolResponse } from './api'
+import { streamRun, type Brief, type Obj, type RunEvent, type ToolResponse } from './api'
 
 export const RECORDED_TASK = 'CHWP-001 chilled-water pump for Data Centre Alpha is late; find a substitute that will work in the real system and tell me what must happen before ordering.'
 
@@ -15,7 +15,7 @@ export type Item =
   | { id: string; kind: 'call'; step: number }
   | { id: string; kind: 'mailbox'; text: string }
   | { id: string; kind: 'sendback'; text: string }
-  | { id: string; kind: 'answer'; text: string; repeat: boolean; turn: number; ms: number }
+  | { id: string; kind: 'answer'; texts: string[]; sendbacks: string[]; turn: number; ms: number }
   | { id: string; kind: 'done'; footer: string | null; summary?: string; calls: number }
 
 export interface RunState {
@@ -24,10 +24,10 @@ export interface RunState {
   mode: string; model: string | null; recordedOn: string | null; prompt: string
   tools: number | null
   items: Item[]; calls: Record<number, CallData>; turn: number
-  answer: string | null; flagged: string[]
+  answer: string | null; flagged: string[]; brief: Brief | null
 }
 export const initialRun: RunState = { phase: 'idle', error: null, mode: 'recorded', model: null, recordedOn: null, prompt: '',
-  tools: null, items: [], calls: {}, turn: 0, answer: null, flagged: [] }
+  tools: null, items: [], calls: {}, turn: 0, answer: null, flagged: [], brief: null }
 
 type Action = { type: 'reset'; prompt: string; mode: string } | { type: 'ev'; ev: RunEvent } | { type: 'phase'; phase: RunState['phase'] }
 let seq = 0
@@ -62,11 +62,27 @@ function reducer(s: RunState, a: Action): RunState {
       return { ...s, calls }
     }
     case 'mailbox': return add({ id: nid('m'), kind: 'mailbox', text: ev.text })
-    case 'sendback': return add({ id: nid('s'), kind: 'sendback', text: ev.text })
-    case 'model_answer': return { ...add({ id: nid('a'), kind: 'answer', text: ev.text, repeat: ev.repeat, turn: ev.turn, ms: ev.model_ms }), answer: ev.text }
+    case 'sendback': {
+      // a send-back belongs to the answer it rejected: keep them together instead of repeating the answer in the thread
+      const i = s.items.map((x) => x.kind).lastIndexOf('answer')
+      if (i < 0) return add({ id: nid('s'), kind: 'sendback', text: ev.text })
+      const a = s.items[i] as Extract<Item, { kind: 'answer' }>
+      const items = [...s.items]; items[i] = { ...a, sendbacks: [...a.sendbacks, ev.text] }
+      return { ...s, items }
+    }
+    case 'model_answer': {
+      const i = s.items.map((x) => x.kind).lastIndexOf('answer')
+      if (i >= 0) {
+        const a = s.items[i] as Extract<Item, { kind: 'answer' }>
+        const items = [...s.items]; items[i] = { ...a, texts: [...a.texts, ev.text], turn: ev.turn }
+        return { ...s, items, answer: ev.text }
+      }
+      return { ...add({ id: nid('a'), kind: 'answer', texts: [ev.text], sendbacks: [], turn: ev.turn, ms: ev.model_ms }), answer: ev.text }
+    }
+    case 'brief': { const { type: _t, ...b } = ev; return { ...s, brief: b } }
     case 'done': {
       const m = (ev.footer || '').match(/NOT matched by any tool output: (.*)/)
-      const flagged = m ? m[1].split(/,\s*/).map((x) => x.trim()).filter(Boolean) : []
+      const flagged = m ? m[1].split(/,\s+/)  /* items are joined with ", "; "270,000" itself has no space */.map((x) => x.trim()).filter(Boolean) : []
       return { ...add({ id: nid('d'), kind: 'done', footer: ev.footer, summary: ev.summary, calls: ev.calls }), flagged }
     }
     case 'error': return { ...s, error: ev.message }

@@ -5,7 +5,7 @@ import type { Tone } from '@/lib/format'
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`text-[1.35rem] font-extrabold tracking-[-0.04em] text-ink ${className}`}>
+    <span className={`text-[1.35rem] font-extrabold tracking-[-0.04em] ${className || 'text-ink'}`}>
       equiva<span className="text-mark [-webkit-text-stroke:0.5px_#b8950f]">.</span>
     </span>
   )
@@ -34,7 +34,7 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
             Review dashboard <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
           {active !== 'console' && (
-            <Link to="/chat" className="inline-flex items-center rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#262d35]">
+            <Link to="/chat" className="inline-flex items-center rounded-md bg-teal px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-teal-hover">
               Talk to the agent
             </Link>
           )}
@@ -46,27 +46,27 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-10 text-sm text-ink2 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="relative overflow-hidden bg-teal-ink text-white/80">
+      <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-12 text-sm sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Wordmark />
+          <Wordmark className="text-white" />
           <p className="mt-2 max-w-[44ch]">Proof before procurement. An entry to the Kaya AI Grand Challenge 2026, Track 03.</p>
-          <p className="mt-3 max-w-[52ch] text-[13px] text-slate">
+          <p className="mt-3 max-w-[52ch] text-[13px] text-white/60">
             All pumps, suppliers, prices and documents in this demo are synthetic. Supplier e-mail is simulated, the role
             switcher in the dashboard is not authentication, and no real order is ever placed.
           </p>
         </div>
         <div>
-          <h3 className="mb-2 font-semibold text-ink">Try it</h3>
+          <h3 className="mb-2 font-semibold text-mist">Try it</h3>
           <ul className="space-y-1.5">
-            <li><Link className="hover:text-ink hover:underline" to="/chat">Agent demo (chat)</Link></li>
-            <li><Link className="hover:text-ink hover:underline" to="/tools">Call a tool yourself</Link></li>
-            <li><a className="hover:text-ink hover:underline" href="/index.html">Review dashboard</a></li>
-            <li><a className="hover:text-ink hover:underline" href="/docs">REST API reference</a></li>
+            <li><Link className="hover:text-white hover:underline" to="/chat">Agent demo (chat)</Link></li>
+            <li><Link className="hover:text-white hover:underline" to="/tools">Call a tool yourself</Link></li>
+            <li><a className="hover:text-white hover:underline" href="/index.html">Review dashboard</a></li>
+            <li><a className="hover:text-white hover:underline" href="/docs">REST API reference</a></li>
           </ul>
         </div>
         <div>
-          <h3 className="mb-2 font-semibold text-ink">The demo case</h3>
+          <h3 className="mb-2 font-semibold text-mist">The demo case</h3>
           <ul className="space-y-1.5">
             <li>CHWP-001, chilled-water pump</li>
             <li>Data Centre Alpha (synthetic)</li>
