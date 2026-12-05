@@ -99,6 +99,10 @@ client works. Optional.
 > "Instead of rejecting C, Equiva asks whether a permitted change fixes it, then recomputes everything, including
 > the new problems the change creates."
 
+*(Optional, 5 s)* After the supplier reply, point at C's sensitivity line. Equiva flags the verdict as fragile:
+at −3 % head the nominal flow drops to 98.41, below 99 m³/h (`verdict_stable_head_pm3pct`).
+> "And it tells you when a pass has little room. C works, but only just."
+
 ### 2:55 – 3:35 · The supplier reply changes the engineering
 
 1. **Supplier clarification → Draft clarification request.** Show the questions (NPSHr for this exact

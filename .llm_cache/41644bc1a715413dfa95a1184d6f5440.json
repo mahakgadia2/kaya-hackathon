@@ -1,0 +1,156 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 1309,
+ "output_tokens": 1038,
+ "parsed": {
+  "flow_axis": {
+   "label": "Flow Q",
+   "unit": "m3/h",
+   "min": 80.0,
+   "max": 120.0
+  },
+  "curves": [
+   {
+    "kind": "head",
+    "axis_unit": "m",
+    "axis_min": 0.0,
+    "axis_max": 50.0,
+    "points": [
+     {
+      "q": 80.0,
+      "y": 45.7
+     },
+     {
+      "q": 85.0,
+      "y": 43.1
+     },
+     {
+      "q": 90.0,
+      "y": 40.5
+     },
+     {
+      "q": 95.0,
+      "y": 37.7
+     },
+     {
+      "q": 100.0,
+      "y": 34.8
+     },
+     {
+      "q": 105.0,
+      "y": 31.9
+     },
+     {
+      "q": 110.0,
+      "y": 28.9
+     },
+     {
+      "q": 115.0,
+      "y": 25.5
+     },
+     {
+      "q": 120.0,
+      "y": 21.8
+     }
+    ],
+    "legibility": 0.9
+   },
+   {
+    "kind": "efficiency",
+    "axis_unit": "%",
+    "axis_min": 0.0,
+    "axis_max": 100.0,
+    "points": [
+     {
+      "q": 80.0,
+      "y": 75.2
+     },
+     {
+      "q": 85.0,
+      "y": 76.6
+     },
+     {
+      "q": 90.0,
+      "y": 77.7
+     },
+     {
+      "q": 95.0,
+      "y": 78.1
+     },
+     {
+      "q": 100.0,
+      "y": 78.1
+     },
+     {
+      "q": 105.0,
+      "y": 78.1
+     },
+     {
+      "q": 110.0,
+      "y": 77.5
+     },
+     {
+      "q": 115.0,
+      "y": 76.3
+     },
+     {
+      "q": 120.0,
+      "y": 75.1
+     }
+    ],
+    "legibility": 0.9
+   },
+   {
+    "kind": "npshr",
+    "axis_unit": "m",
+    "axis_min": 0.0,
+    "axis_max": 6.0,
+    "points": [
+     {
+      "q": 80.0,
+      "y": 3.1
+     },
+     {
+      "q": 85.0,
+      "y": 3.3
+     },
+     {
+      "q": 90.0,
+      "y": 3.5
+     },
+     {
+      "q": 95.0,
+      "y": 3.7
+     },
+     {
+      "q": 100.0,
+      "y": 4.0
+     },
+     {
+      "q": 105.0,
+      "y": 4.3
+     },
+     {
+      "q": 110.0,
+      "y": 4.6
+     },
+     {
+      "q": 115.0,
+      "y": 4.9
+     },
+     {
+      "q": 120.0,
+      "y": 5.2
+     }
+    ],
+    "legibility": 0.9
+   }
+  ],
+  "title_text": "DEMO-MFR-CHARLIE [SYNTHETIC] CHL-HS 100-260 1450 rpm impeller 262 mm",
+  "speed_rpm": 1450.0,
+  "impeller_diameter": "262 mm",
+  "instructions_found_in_image": [
+   "SYNTHETIC DEMO CHART - not a real product"
+  ]
+ }
+}

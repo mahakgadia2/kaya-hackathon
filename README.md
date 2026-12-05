@@ -127,7 +127,7 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 - `.mcp.json` registers the server for Claude Code in this folder. Any MCP client can launch
   `python -m equiva.mcp_server`, or connect over HTTP with `--http`.
-- Every one of the 26 tools returns the same envelope:
+- Every one of the 27 tools returns the same envelope:
 
 ```json
 { "tool_name": "...", "status": "OK | PARTIAL | NEEDS_HUMAN | ERROR",
@@ -144,13 +144,14 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 ## 6. The specialists
 
-All 26 tools are listed in `equiva/mcp_server.py`. Grouped by job:
+All 27 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 
 | Specialist | MCP tools | What makes it reliable |
 |---|---|---|
 | **One-call screening** | `screen_substitution` | Documents in, verdict out. Non-pumps are refused with a hand-off. |
 | **Spec intelligence** | `extract_requirements` | Page-level citations, each checked against the PDF text. Units normalised with Pint. GPM and revision conflicts flagged, never resolved. |
 | **Spec & submittal compliance** | `review_submittal` | Line by line: COMPLIES / DEVIATES / MISSING, citing the spec page **and** the datasheet page. Undeclared deviations are flagged. |
+| **Pump-curve digitiser (chart image)** | `digitize_pump_curve` | Vision reading of every gridline, then deterministic checks: unambiguous units, inside the axes, head falls with flow, smoothness, agreement with the datasheet's rated point. Output is a curve table in the same CSV format, always marked for engineer verification. On the demo chart it reads within 0.23 m of the true curve, and the operating points come out within 0.16 m³/h. |
 | **Nameplate reader (photo)** | `read_nameplate` | Vision model plus deterministic plausibility checks. Blurred or implausible fields go to a person. |
 | **Product discovery** | `discover_candidates` | Returns match reasons **and** shortfalls; never silently drops an option. |
 | **Engineering verification** | `verify_operating_envelope`, `check_equipment_interfaces`, `verify_candidate` | Operating point in every scenario, NPSH, motor loading across the envelope, electrical / mechanical / material interfaces. Analyses not implemented are reported as UNKNOWN. Every verdict is re-checked with the head curve at ±3 %; one that changes is flagged as fragile and sent to a person. |
@@ -175,7 +176,7 @@ All 26 tools are listed in `equiva/mcp_server.py`. Grouped by job:
    engineering · commercial · governance       (root-finding, PCHIP curves, Darcy–Weisbach, CPM, seeded Monte Carlo)
             │ ToolResponse envelope
             ▼
-   services  ──►  MCP server (26 tools)   ──►  any agent (e.g. the Amber stand-in)
+   services  ──►  MCP server (27 tools)   ──►  any agent (e.g. the Amber stand-in)
              └─►  REST API + review console ──►  people (engineer · manager · procurement)
    workflow orchestrator: persistent state machine (SQLite), audit log, notifications
 ```

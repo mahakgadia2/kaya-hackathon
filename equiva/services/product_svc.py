@@ -239,3 +239,37 @@ def generate_substitution_dossier(case_id: str, candidate_id: str) -> ToolRespon
         return ToolResponse(tool_name="generate_substitution_dossier", status=ToolStatus.ERROR, errors=[str(e)])
     return ToolResponse(tool_name="generate_substitution_dossier", candidate_id=candidate_id, result=d,
                         assumptions=[d["banner"]], requires_human_review=True, execution_time_ms=_ms(t0))
+
+
+# ---- Document understanding: pump-curve charts ------------------------------------------------------
+def digitize_pump_curve(image_path: str, rated_flow: Optional[float] = None, rated_head: Optional[float] = None,
+                        shutoff_head: Optional[float] = None) -> ToolResponse:
+    """Read a pump performance chart image (PNG/JPG) into a curve table (CSV, curve_table format) with
+    deterministic plausibility checks: unambiguous units, readings inside the axes, head falling with flow,
+    smoothness, NPSHr rising, and agreement with the datasheet's rated point / shut-off head (chart units).
+    result = {"usable", "curve_table_csv", "chart", "checks", "mode"}. Always requires engineer verification."""
+    from equiva.agents import curve_digitizer
+    t0 = time.perf_counter()
+    try:
+        out = curve_digitizer.digitize(image_path, rated_flow=rated_flow, rated_head=rated_head,
+                                       shutoff_head=shutoff_head)
+    except Exception as e:  # unreadable / disallowed path
+        return ToolResponse(tool_name="digitize_pump_curve", status=ToolStatus.ERROR, errors=[str(e)],
+                            requires_human_review=True, execution_time_ms=_ms(t0))
+    checks = out["checks"]
+    bad = [c for c in checks if c.status.value != "PASS"]
+    return ToolResponse(
+        tool_name="digitize_pump_curve",
+        status=ToolStatus.OK if out["usable"] and not bad else (ToolStatus.PARTIAL if out["usable"] else ToolStatus.NEEDS_HUMAN),
+        result={"usable": out["usable"], "curve_table_csv": out["curve_table_csv"],
+                "chart": out["chart"].model_dump(mode="json") if out["chart"] else None,
+                "checks": [c.model_dump(mode="json") for c in checks], "mode": out["mode"]},
+        findings=[Finding(severity="blocking" if c.mandatory else "warning", message=c.message,
+                          business_message=f"Curve reading: {c.message}") for c in bad],
+        evidence=[e for c in checks[:1] for e in c.submittal_evidence],
+        confidence_score=0.5 if out["usable"] and not bad else (0.3 if out["usable"] else 0.0),
+        assumptions=["Values read from an image by a vision model, then checked deterministically",
+                     "A digitised curve is not a manufacturer-certified curve: verify before relying on it"],
+        missing_information=out["warnings"], requires_human_review=True, execution_time_ms=_ms(t0),
+        model_used=(out["llm_meta"] or {}).get("model"), estimated_model_cost=(out["llm_meta"] or {}).get("cost_note"),
+        errors=[f"Untrusted instruction found in image: {i}" for i in out.get("injection_attempts") or []])
