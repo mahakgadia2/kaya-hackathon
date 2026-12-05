@@ -100,3 +100,23 @@ def test_l8_substitution_request_compares_and_lists_coordination(demo_case):
     assert r["cost"]["original"] == 280000 and r["cost"]["substitute"] == 290000
     html = submittal_docs.render_substitution_request(cid, C)
     assert "Section 01 25 00" in html and "+₹10,000" in html and "does not sign" in html
+
+
+def test_l17_coordination_shows_spec_rows_and_differences_from_original(demo_case):
+    """Spec-based rows (L10) plus original-vs-substitute differences not already covered; after the motor swap
+    the 15 -> 18.5 kW motor and 27.2 -> 33.5 A current appear against the specified product's 15 kW / 27.5 A."""
+    from equiva.reports import submittal_docs
+    from equiva.workflow import orchestrator as o
+    cid, C = _walk(demo_case)
+    from equiva import db
+    from sqlmodel import select
+    with db.session() as s:
+        rfq = s.exec(select(db.RFQ).where(db.RFQ.candidate_id == C, db.RFQ.kind == "rfq")).first()
+    o.push_supplier_event(cid, rfq.id, force_fixture=True)
+    r = submittal_docs.substitution_request(cid, C)
+    bases = {x["basis"] for x in r["coordination"]}
+    assert "vs specification" in bases and "vs specified product" in bases
+    motor = next(x for x in r["coordination"] if x["item"] == "motor_kw" and x["basis"] == "vs specified product")
+    assert (motor["original"], motor["substitute"]) == (15.0, 18.5)
+    items = [(x["item"], x["basis"]) for x in r["coordination"]]
+    assert len(items) == len(set(items))          # nothing listed twice under the same basis

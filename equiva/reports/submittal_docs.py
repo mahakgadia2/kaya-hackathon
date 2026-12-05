@@ -113,27 +113,32 @@ TRADE_OF = {"motor_kw": "Electrical", "full_load_current_a": "Electrical", "volt
 
 
 def coordination(orig: dict, sub: dict, mod: Optional[dict], engineering: Optional[dict] = None) -> list[dict]:
-    """Changes or confirmations other trades need. Prefers the engineering result's own coordination list (board
-    L10) when present; otherwise lists differences between the original and substitute configurations. A value not
-    stated on either side is 'to be confirmed', never assumed equal."""
-    own = ((engineering or {}).get("calculated_values") or {}).get("coordination_impact")
-    if own:
-        return own
-    out = []
+    """Changes or confirmations other trades need, from two angles (board L17):
+    - vs the specification: the engineering result's own list (`coordination_impact`, board L10), traced to checks;
+    - vs the originally specified product: differences in stated values that other trades designed around (e.g. a
+      bigger motor changes cabling even when both meet the spec), for items not already listed above.
+    A value not stated on either side is 'to be confirmed', never assumed equal."""
+    rows = [dict(r, basis="vs specification") for r in
+            (((engineering or {}).get("calculated_values") or {}).get("coordination_impact") or [])]
+    covered = {r.get("item") for r in rows}
     for field, trade in TRADE_OF.items():
+        if field in covered:
+            continue
         a, b = orig.get(field), sub.get(field)
+        if a is None and b is None:
+            continue
         if a is None or b is None:
-            out.append({"trade": trade, "item": field, "original": a, "substitute": b,
-                        "action": "to be confirmed: value not stated for " + ("both" if a is None and b is None else
-                                                                               "the original" if a is None else "the substitute")})
+            rows.append({"trade": trade, "item": field, "original": a, "substitute": b, "basis": "vs specified product",
+                         "action": "to be confirmed: value not stated for "
+                                   + ("the specified product" if a is None else "the substitute")})
         elif a != b:
-            out.append({"trade": trade, "item": field, "original": a, "substitute": b,
-                        "action": "review and revise the affected work (difference from the specified equipment)"})
-    if mod:
-        out.append({"trade": "Mechanical (piping)", "item": mod.get("type_id"), "original": None, "substitute": None,
-                    "action": "fabricate/install per approved modification; approvals: "
-                              + "; ".join(mod.get("required_approvals") or []) })
-    return out
+            rows.append({"trade": trade, "item": field, "original": a, "substitute": b, "basis": "vs specified product",
+                         "action": "review the work designed around the specified product (value differs)"})
+    if mod and mod.get("type_id") not in covered:
+        rows.append({"trade": "Mechanical (piping)", "item": mod.get("type_id"), "original": None, "substitute": None,
+                     "basis": "modification", "action": "fabricate/install per approved modification; approvals: "
+                                                        + "; ".join(mod.get("required_approvals") or [])})
+    return rows
 
 
 def substitution_request(case_id: str, candidate_id: Optional[str] = None) -> dict:

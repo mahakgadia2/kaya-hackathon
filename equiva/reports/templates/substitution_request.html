@@ -45,8 +45,9 @@
 {% if dv.missing %}<p class="muted">Information still to be supplied: {% for x in dv.missing %}{{ x.item|replace('_',' ') }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
 
 <h2>4. Changes needed to other parts of the work (coordination)</h2>
-{% if coordination %}<table><tr><th>Trade</th><th>Item</th><th>Specified</th><th>Substitute</th><th>Action</th></tr>
-{% for x in coordination %}<tr><td>{{ x.trade }}</td><td>{{ (x.item or '')|replace('_',' ') }}</td><td>{{ x.original if x.original is not none else '—' }}</td><td>{{ x.substitute if x.substitute is not none else '—' }}</td><td>{{ x.action }}</td></tr>{% endfor %}</table>
+{% if coordination %}<table><tr><th>Trade</th><th>Item</th><th>Compared with</th><th>Required / specified product</th><th>Substitute</th><th>Action</th></tr>
+{% for x in coordination %}<tr><td>{{ x.trade }}</td><td>{{ (x.item or '')|replace('_',' ') }}</td><td class="muted">{{ x.basis or '' }}</td><td>{{ x.original if x.original is not none else '—' }}</td><td>{{ x.substitute if x.substitute is not none else '—' }}</td><td>{{ x.action }}</td></tr>{% endfor %}</table>
+<p class="muted">"vs specification" rows come from the engineering checks; "vs specified product" rows list differences from the product the other trades designed around.</p>
 {% else %}<p class="muted">No differences that affect other trades were found in the stated data.</p>{% endif %}
 
 <h2>5. Effect on schedule and cost</h2>
