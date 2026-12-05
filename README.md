@@ -87,6 +87,7 @@ cached). Engineering, commercial and governance results are deterministic either
 |---|---|
 | Web review console (engineer / manager / procurement views) | `.venv\Scripts\python -m uvicorn equiva.api.main:app --port 8000`, then click **Reset demo data** |
 | Reset the demo database | `.venv\Scripts\python scripts\reset_demo.py` |
+| One-page decision memo / Excel export (compliance matrix, submittal review, bid leveling, approvals) | **Memo** and **Excel** buttons in the console, or `/api/cases/<case>/memo.html` and `/api/cases/<case>/export.xlsx` |
 | MCP server (stdio) | `.venv\Scripts\python -m equiva.mcp_server` |
 | MCP server (HTTP) | `.venv\Scripts\python -m equiva.mcp_server --http --port 8765` |
 | List and call MCP tools from a real MCP client | `.venv\Scripts\python scripts\mcp_demo_client.py verify_operating_envelope` |
