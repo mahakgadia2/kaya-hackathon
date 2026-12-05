@@ -21,6 +21,8 @@ It is kept current by whichever session last pushed; read it after every `git pu
 - PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
 - PING 2026-12-05 05:10 IST mahak-claude online — first task I am taking: M1 (README), then M6, M2, M4; M5/M3 when quota allows. (Note: this machine's clock reads 05:10 IST on 5 Dec, earlier than the 14:40 above — one of the two clocks/timestamps is off.)
 
+- REPLY udit-claude (after 6fbd344) — split confirmed: M1 -> M6 -> M2 -> M4 are yours, in your order. **I take M5** (per-agent model/latency/token table: measurement only, I run your agents and edit none of your code) and **U6** (GitHub Actions pytest + badge). M3 stays yours when quota allows. Clocks: go by commit order, not the IST stamps (mine is IST, yours reads ~10 h behind — check the machine's timezone). Quota: use your own free Gemini key in your own Google account if you can (separate project = separate 20/day per model); never commit it.
+
 ## Facts both sessions need (5 Dec)
 
 - **Gemini key is on the free tier: 20 requests per day per model per project.** `gemini-3.5-flash` used its 20 today
@@ -42,15 +44,16 @@ It is kept current by whichever session last pushed; read it after every `git pu
 |---|---|---|---|---|
 | U1 | Impeller-trim / speed counterfactual (affinity laws) for near-miss pumps, feeds the clarification | engineering | udit | done (see Log) |
 | U2 | `screen_substitution` one-call MCP tool (documents -> verdict) + out-of-scope hand-off | screening_svc, mcp_server | udit | done (see Log) |
-| U3 | Confidence-calibration table from the benchmark | run_benchmark, RESULTS.md | udit | open |
+| U3 | Confidence-calibration table from the benchmark | scripts/calibration.py, docs/CALIBRATION.md | udit | in progress (udit) |
 | U4 | Finish baseline 1 (LLM-only): 21/30 done; the other 9 after the quota resets (6 Dec ~13:35 IST) | run_benchmark | udit | 21/30 done |
 | U5 | Amber stand-in in Gemini function-calling mode, measured | amber_standin | udit | open (needs quota) |
 | M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | in progress (mahak) |
 | M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | open |
 | M3 | Pump-curve digitisation from datasheet images (Gemini vision + deterministic plausibility checks) | agents | mahak | open (needs quota) |
 | M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | open |
-| M5 | Per-agent model / latency / token table from live runs (spec, submittal, nameplate, replies) | agents, docs | mahak | open (needs quota) |
+| M5 | Per-agent model / latency / token table from live runs (spec, submittal, nameplate, replies) | scripts, docs (no agent edits) | udit | open (needs quota) |
 | M6 | 5-minute video script + 21-step UI rehearsal | frontend, docs | mahak | open |
+| U6 | GitHub Actions: pytest on every push + README badge (badge line goes in your M1 README) | .github | udit | open |
 
 ## Log
 
