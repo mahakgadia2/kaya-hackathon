@@ -1,0 +1,172 @@
+{
+ "model": "gemini-3.8-flash",
+ "input_tokens": 640,
+ "output_tokens": 2299,
+ "parsed": {
+  "manufacturer": "BLIND-MFR-P3 [SYNTHETIC]",
+  "model": "BLD-C 4x6-12",
+  "configuration_code": "BLD-C4x6-12/20HP/460V60Hz/TOP",
+  "values": [
+   {
+    "field": "speed_rpm",
+    "value_number": 1750.0,
+    "value_text": null,
+    "unit_as_written": "rpm",
+    "page": 1,
+    "excerpt": "Speed: 1750 rpm"
+   },
+   {
+    "field": "shutoff_head_m",
+    "value_number": 150.0,
+    "value_text": null,
+    "unit_as_written": "ft",
+    "page": 1,
+    "excerpt": "Shut-off head: 150 ft"
+   },
+   {
+    "field": "motor_kw",
+    "value_number": 20.0,
+    "value_text": null,
+    "unit_as_written": "hp",
+    "page": 1,
+    "excerpt": "Motor: 20 hp"
+   },
+   {
+    "field": "voltage_v",
+    "value_number": 460.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "page": 1,
+    "excerpt": "460 V"
+   },
+   {
+    "field": "frequency_hz",
+    "value_number": 60.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "page": 1,
+    "excerpt": "60 Hz"
+   },
+   {
+    "field": "phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "ph",
+    "page": 1,
+    "excerpt": "3 ph"
+   },
+   {
+    "field": "full_load_current_a",
+    "value_number": 22.9,
+    "value_text": null,
+    "unit_as_written": "A",
+    "page": 1,
+    "excerpt": "FLA 22.9 A"
+   },
+   {
+    "field": "suction_size_dn",
+    "value_number": 6.0,
+    "value_text": null,
+    "unit_as_written": "in",
+    "page": 1,
+    "excerpt": "Suction 6 in"
+   },
+   {
+    "field": "discharge_size_dn",
+    "value_number": 5.0,
+    "value_text": null,
+    "unit_as_written": "in",
+    "page": 1,
+    "excerpt": "Discharge 5 in"
+   },
+   {
+    "field": "flange_standard",
+    "value_number": null,
+    "value_text": "ASME B16.1",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "flanges ASME B16.1 Class 125"
+   },
+   {
+    "field": "flange_pressure_class",
+    "value_number": null,
+    "value_text": "Class 125",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "flanges ASME B16.1 Class 125"
+   },
+   {
+    "field": "discharge_orientation",
+    "value_number": null,
+    "value_text": "top (vertical up)",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Discharge orientation: top (vertical up)"
+   },
+   {
+    "field": "max_casing_pressure_kpa",
+    "value_number": 175.0,
+    "value_text": null,
+    "unit_as_written": "psi",
+    "page": 1,
+    "excerpt": "Max working pressure: 175 psi"
+   },
+   {
+    "field": "min_fluid_temp_c",
+    "value_number": 32.0,
+    "value_text": null,
+    "unit_as_written": "deg F",
+    "page": 1,
+    "excerpt": "Fluid temperature: 32 to 225 deg F"
+   },
+   {
+    "field": "max_fluid_temp_c",
+    "value_number": 225.0,
+    "value_text": null,
+    "unit_as_written": "deg F",
+    "page": 1,
+    "excerpt": "Fluid temperature: 32 to 225 deg F"
+   },
+   {
+    "field": "casing_material",
+    "value_number": null,
+    "value_text": "cast iron ASTM A48 Class 30",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Casing: cast iron ASTM A48 Class 30"
+   },
+   {
+    "field": "impeller_material",
+    "value_number": null,
+    "value_text": "bronze",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Impeller: bronze"
+   },
+   {
+    "field": "footprint_mm",
+    "value_number": null,
+    "value_text": "52 x 24",
+    "unit_as_written": "in",
+    "page": 1,
+    "excerpt": "Footprint: 52 x 24 in"
+   },
+   {
+    "field": "weight_kg",
+    "value_number": 640.0,
+    "value_text": null,
+    "unit_as_written": "lb",
+    "page": 1,
+    "excerpt": "Weight: 640 lb"
+   }
+  ],
+  "head_curve_present": false,
+  "head_curve_page": null,
+  "efficiency_data_present": false,
+  "npshr_points": [],
+  "npshr_page": null,
+  "npshr_excerpt": null,
+  "deviations_declared": [],
+  "instructions_found_in_document": []
+ }
+}

@@ -1,0 +1,244 @@
+{
+ "model": "gemini-3.8-flash",
+ "input_tokens": 1040,
+ "output_tokens": 2879,
+ "parsed": {
+  "document_title": "Section 23 21 23 - Hydronic Pumps",
+  "revisions_present": [
+   "Rev 0"
+  ],
+  "requirements": [
+   {
+    "key": "duty_flow",
+    "label": "Rated capacity",
+    "value_number": 400.0,
+    "value_text": null,
+    "unit_as_written": "US gpm",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.02 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Rated capacity: 400 US gpm at 95 ft total dynamic head."
+   },
+   {
+    "key": "duty_head",
+    "label": "Total dynamic head",
+    "value_number": 95.0,
+    "value_text": null,
+    "unit_as_written": "ft",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.02 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Rated capacity: 400 US gpm at 95 ft total dynamic head."
+   },
+   {
+    "key": "fluid_temp",
+    "label": "Supply temperature",
+    "value_number": 44.0,
+    "value_text": null,
+    "unit_as_written": "deg F",
+    "mandatory": true,
+    "page": 1,
+    "clause": "2.02 B",
+    "document_revision": "Rev 0",
+    "excerpt": "Pumped fluid: water, supply temperature 44 deg F."
+   },
+   {
+    "key": "voltage",
+    "label": "Supply voltage",
+    "value_number": 460.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.03 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Power supply: 460 V, 3 phase, 60 Hz."
+   },
+   {
+    "key": "phases",
+    "label": "Supply phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "phase",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.03 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Power supply: 460 V, 3 phase, 60 Hz."
+   },
+   {
+    "key": "frequency",
+    "label": "Supply frequency",
+    "value_number": 60.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.03 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Power supply: 460 V, 3 phase, 60 Hz."
+   },
+   {
+    "key": "motor_max_kw",
+    "label": "Motor maximum rating",
+    "value_number": 20.0,
+    "value_text": null,
+    "unit_as_written": "hp",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.03 B",
+    "document_revision": "Rev 0",
+    "excerpt": "Motor: TEFC, premium efficiency, 20 hp maximum nameplate rating, 1750 rpm nominal."
+   },
+   {
+    "key": "casing_material",
+    "label": "Casing material",
+    "value_number": null,
+    "value_text": "cast iron",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.04 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Casing: cast iron, minimum working pressure rating 175 psig."
+   },
+   {
+    "key": "discharge_size_dn",
+    "label": "Discharge connection size",
+    "value_number": 5.0,
+    "value_text": null,
+    "unit_as_written": "in",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.04 B",
+    "document_revision": "Rev 0",
+    "excerpt": "Connections: suction 6 in, discharge 5 in, flanged to ASME B16.1 Class 125."
+   },
+   {
+    "key": "flange_standard",
+    "label": "Flange standard",
+    "value_number": null,
+    "value_text": "ASME B16.1",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.04 B",
+    "document_revision": "Rev 0",
+    "excerpt": "Connections: suction 6 in, discharge 5 in, flanged to ASME B16.1 Class 125."
+   },
+   {
+    "key": "flange_pressure_class",
+    "label": "Flange pressure class",
+    "value_number": null,
+    "value_text": "Class 125",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.04 B",
+    "document_revision": "Rev 0",
+    "excerpt": "Connections: suction 6 in, discharge 5 in, flanged to ASME B16.1 Class 125."
+   },
+   {
+    "key": "discharge_orientation",
+    "label": "Discharge orientation",
+    "value_number": null,
+    "value_text": "top (vertical up)",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.04 C",
+    "document_revision": "Rev 0",
+    "excerpt": "Discharge orientation: top (vertical up)."
+   },
+   {
+    "key": "max_footprint",
+    "label": "Overall base footprint",
+    "value_number": null,
+    "value_text": "60 x 30 in",
+    "unit_as_written": "in",
+    "mandatory": false,
+    "page": 2,
+    "clause": "2.04 D",
+    "document_revision": "Rev 0",
+    "excerpt": "Overall base footprint: 60 x 30 in maximum (preferred)."
+   },
+   {
+    "key": "suction_abs_pressure",
+    "label": "Suction absolute pressure",
+    "value_number": 22.0,
+    "value_text": null,
+    "unit_as_written": "psia",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.05 A",
+    "document_revision": "Rev 0",
+    "excerpt": "Absolute pressure at the pump suction flange at design flow: 22 psia."
+   },
+   {
+    "key": "static_pressure",
+    "label": "System fill pressure",
+    "value_number": 30.0,
+    "value_text": null,
+    "unit_as_written": "psig",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.05 B",
+    "document_revision": "Rev 0",
+    "excerpt": "System fill pressure: 30 psig."
+   },
+   {
+    "key": "npsh_margin",
+    "label": "NPSH margin",
+    "value_number": 5.0,
+    "value_text": null,
+    "unit_as_written": "ft",
+    "mandatory": true,
+    "page": 2,
+    "clause": "2.05 C",
+    "document_revision": "Rev 0",
+    "excerpt": "NPSH available shall exceed NPSH required by not less than 5 ft at every operating point."
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Case 1 - minimum system resistance (all balancing valves open)",
+    "k_system": 0.00045,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 420.0,
+    "q_max": 480.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 1 - minimum system resistance (all balancing valves open): K = 0.00045; 420 to 480 US gpm."
+   },
+   {
+    "name": "Case 2 - design condition",
+    "k_system": 0.000594,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 396.0,
+    "q_max": 404.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 2 - design condition: K = 0.000594; 396 to 404 US gpm."
+   },
+   {
+    "name": "Case 3 - maximum system resistance (strainers at change-out pressure drop)",
+    "k_system": 0.00075,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 360.0,
+    "q_max": 420.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 3 - maximum system resistance (strainers at change-out pressure drop): K = 0.00075; 360 to 420 US gpm."
+   }
+  ],
+  "instructions_found_in_document": []
+ }
+}
