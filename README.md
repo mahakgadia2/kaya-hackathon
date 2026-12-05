@@ -15,7 +15,76 @@ to Amber, and the `scripts/amber_standin.py` agent is a labelled stand-in, not A
 
 ---
 
+## At a glance
+
+**Run it (Windows, Python 3.12, no API key needed):**
+
+```
+py -3.12 -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt && .venv\Scripts\python -m uvicorn equiva.api.main:app --port 8000
+```
+
+Open http://127.0.0.1:8000 and click **Reset demo data**. On macOS/Linux, use `python3.12` and `.venv/bin/python`.
+
+**Connect an MCP client** (Claude Desktop / Claude Code style; `.mcp.json` in this repo already does this for Claude Code):
+
+```json
+{ "mcpServers": { "equiva": {
+    "command": "C:/path/to/kaya-hackathon/.venv/Scripts/python.exe",
+    "args": ["-m", "equiva.mcp_server"],
+    "cwd": "C:/path/to/kaya-hackathon" } } }
+```
+
+Or run `python -m equiva.mcp_server --http --port 8765` and point an HTTP client at it. Every tool returns the
+envelope in [§5](#5-using-equiva-from-another-agent-mcp).
+
+**Results, with counts.** All measured by committed scripts; nothing was typed by hand.
+
+| Test | Equiva | Plain datasheet matching | LLM-only comparison |
+|---|---|---|---|
+| Incompatible pumps accepted (280 unseen generated cases, [RESULTS.md](docs/RESULTS.md)) | **0 of 151** | 30 of 151 | 0 of 11 (21 cases run) |
+| Pumps with missing or out-of-range evidence accepted | **0 of 60** | 44 of 60 | 0 of 5 |
+| Blind hold-out: new spec style, US units, sealed key, one frozen run ([BLIND_TEST.md](docs/BLIND_TEST.md)) | **4 of 5** verdicts, 0 of 2 incompatible accepted, 11 of 12 operating points within 0.03 m³/h | — | — |
+| 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
+
+The blind miss was a cautious CONDITIONAL on a pump that should pass. A labelled replay after two generic fixes gives
+5 of 5. The generated cases share their screening rules with Equiva, so they test that the maths and rules are
+applied correctly, not that the rules are right (see [§8](#8-measured-results)).
+
+**Model, cost and latency per run:**
+
+| What runs | Model calls | Latency | Cost |
+|---|---|---|---|
+| Engineering verification of one candidate | 0 (deterministic) | ~57 ms | $0 |
+| One full demo pass (spec, nameplate, 5 submittals, 4 replies, clarification wording) | 12 ([AGENT_PROFILE.md](docs/AGENT_PROFILE.md)) | 2–7 s per call, live | free tier, $0 measured |
+| Agent stand-in, scripted (21 MCP tool calls over stdio) | 0 | 4.6 s total | $0 |
+| Agent stand-in, Gemini choosing the tools ([STANDIN_GEMINI.md](docs/STANDIN_GEMINI.md)) | 7 model turns | 54.1 s total | free tier, $0 measured |
+
+**Coverage of the Track 03 specialists named in the brief**, marked honestly:
+
+| Brief specialist | In Equiva | Status |
+|---|---|---|
+| Bid leveling | `level_bids`, `compare_quotations` | **Built**: common scope, plug costs labelled as assumptions, condition flags, award only to technically viable bids |
+| Spec and submittal compliance | `review_submittal`, deviation notice | **Built**: line by line, citing spec page and datasheet page, undeclared deviations flagged |
+| Product discovery | `discover_candidates`, then physics verification | **Built** over a curated synthetic catalogue; no live web search |
+| Schedule and delivery risk | `forecast_readiness`, `calculate_commissioning_readiness` | **Partial**: equipment ready-for-service day with P10/P50/P90 and chance by the target day; not a whole-project schedule analysis |
+| Lead time prediction | `forecast_readiness` | **Partial**: ranges from the quoted lead time plus stated slip assumptions; no model trained on real delivery history (we have none) |
+| Vendor and subcontractor discovery | `discover_vendors` | **Not built** beyond the curated demo supplier list |
+| Vendor pre-qualification | none | **Not built** |
+| Private deployment | provider-agnostic `equiva/llm.py`; deterministic core | **Partial**: engineering, commercial and governance run fully offline, and language steps replay cached outputs or use rule-based FIXTURE mode; no local open-weight model is served |
+
+Beyond the list, these are Equiva's own specialists:
+- physics verification of each candidate in the real system
+- counterfactual modifications and speed/impeller screening
+- pump-curve digitising from images
+- nameplate reading
+- the supplier clarification loop that re-verifies on reply
+- approvals tied to revisions, voided on change
+- a draft substitution request in Section 01 25 00 shape
+
+---
+
 ## Contents
+0. [At a glance](#at-a-glance)
 1. [What it does: the demo case in one minute](#1-what-it-does-the-demo-case-in-one-minute)
 2. [Setup: three commands](#2-setup-three-commands)
 3. [Run it](#3-run-it)
