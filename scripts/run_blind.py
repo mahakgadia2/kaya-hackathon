@@ -35,6 +35,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--package", default="data/blind/beta")
     ap.add_argument("--out", default="docs/BLIND_RESULTS.md")
+    ap.add_argument("--note", default="", help="label printed under the title, e.g. 'POST-FIX REPLAY ...'")
     a = ap.parse_args()
     pkg = Path(a.package)
     runs = []
@@ -49,10 +50,12 @@ def main() -> None:
     ch = screen_substitution(f"{pkg}/spec_gamma_chiller.pdf")
     runs.append(("chiller (spec_gamma)", ch, round(time.perf_counter() - t0, 2)))
 
-    lines = ["# Blind package results (Equiva output, recorded before the answer key was opened)", "",
+    title = ("# Blind package results (Equiva output, recorded before the answer key was opened)" if not a.note
+             else "# Blind package results - " + a.note)
+    lines = [title, "",
              f"- Package: `{pkg}` · command: `python scripts/run_blind.py --package {pkg}`",
              f"- Code: commit `{_git_head()}` · run {dt.datetime.now():%Y-%m-%d %H:%M} local · Python "
-             f"{platform.python_version()} · LLM: {'LIVE ' + config.GEMINI_MODEL if config.llm_available() else 'none (FIXTURE mode)'}",
+             f"{platform.python_version()} · LLM: {'LIVE ' + config.GEMINI_MODEL if config.llm_available() else 'no live calls (recorded outputs replayed from .llm_cache for ' + (config.GEMINI_MODEL or '-') + ' where present, otherwise FIXTURE)'}",
              "", "| Case | Verdict | Operating flow by scenario | Fails | Cannot check yet | Extraction mode | Wall time |",
              "|---|---|---|---|---|---|---|"]
     raw = {}

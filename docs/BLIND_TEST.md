@@ -87,3 +87,13 @@ came from a US-unit spec in a layout the code had never seen.
    Found by Mahak at the reveal by replaying the recorded model outputs.
 
 Both are fixed in later commits. The original result above stays as recorded and is not overwritten.
+
+## Post-fix replay (labelled, not a new blind result)
+
+[`BLIND_RESULTS_postfix.md`](BLIND_RESULTS_postfix.md) replays the **same recorded `gemini-3.8-flash` outputs** from
+the frozen run, on code that includes both fixes: `7e4e393` (flange classes) and the footprint-unit fix. No live
+model calls are made, and only the deterministic code differs.
+
+Result: **5 of 5 verdicts match the key** (P1 is now DIRECT_EQUIVALENT), and the operating points are unchanged.
+This shows the two fixes address the misses. It is not a fresh blind test, because the key was known when the fixes
+were made. The headline blind number stays **4 of 5, with 0 unsafe acceptances**.

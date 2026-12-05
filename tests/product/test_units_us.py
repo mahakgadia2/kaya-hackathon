@@ -65,3 +65,22 @@ def test_datasheet_values_converted_to_si(field, num, txt, unit, expected):
         assert got is None
     else:
         assert got == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("val,unit,expected", [
+    ("48 x 20 in", "in", "1219.2 x 508"),     # inches -> mm
+    ("48 x 20", "inches", "1219.2 x 508"),
+    ("1500 x 700 mm", "mm", "1500 x 700"),
+    ("1500 x 700", None, "1500 x 700"),       # no unit written: SI spec, kept as mm
+])
+def test_spec_footprint_normalised_to_mm(val, unit, expected):
+    n = spec_intel._footprint_to_mm(val, unit)
+    assert n["value"] == expected and n["unit"] == "mm"
+
+
+def test_footprint_in_inches_compares_correctly_with_datasheet_in_inches():
+    """Spec limit 48 x 20 in vs datasheet 45 x 18 in: complies (both end up in mm)."""
+    from equiva.schemas import Requirement
+    req = Requirement(key="max_footprint", label="Footprint", **{k: v for k, v in spec_intel._footprint_to_mm("48 x 20", "in").items() if k in ("value", "unit")})
+    got = sr._to_config_value(sr.XValue(field="footprint_mm", value_text="45 x 18 in", page=1, excerpt="x"))
+    assert sr._compare("footprint", req.value, got) is True

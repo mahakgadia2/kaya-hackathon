@@ -1,0 +1,37 @@
+{
+  "P1": {
+    "status": "OK",
+    "verdict": "DIRECT_EQUIVALENT",
+    "plain_summary": "(as stated in the datasheet) P1_datasheet: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Operating flow by scenario: Case 1 - minimum system resistance (all balancing valves open) 100.14 m3/h; Nominal 90.84 m3/h; Case 3 - maximum system resistance (strainers at change-out pressure drop) 83.19 m3/h. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation.",
+    "warnings": [],
+    "errors": []
+  },
+  "P2": {
+    "status": "NEEDS_HUMAN",
+    "verdict": "INCOMPATIBLE",
+    "plain_summary": "(as stated in the datasheet) P2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Case 1 - minimum system resistance (all balancing valves open) 101.57 m3/h; Nominal 90.83 m3/h; Case 3 - maximum system resistance (strainers at change-out pressure drop) 82.33 m3/h. Fails: motor_loading [Case 1 - minimum system resistance (all balancing valves open)], motor_loading [envelope]. Speed/impeller change: No speed or impeller change within the usable range makes (as stated in the datasheet) P2_datasheet work in this system. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation.",
+    "warnings": [],
+    "errors": []
+  },
+  "P3": {
+    "status": "NEEDS_HUMAN",
+    "verdict": "INCOMPATIBLE",
+    "plain_summary": "(as stated in the datasheet) P3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Case 1 - minimum system resistance (all balancing valves open) 98.73 m3/h; Nominal 90.84 m3/h; Case 3 - maximum system resistance (strainers at change-out pressure drop) 84.11 m3/h. Fails: npsh_margin [Case 1 - minimum system resistance (all balancing valves open)]. Speed/impeller change: No speed or impeller change within the usable range makes (as stated in the datasheet) P3_datasheet work in this system. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation.",
+    "warnings": [],
+    "errors": []
+  },
+  "P4": {
+    "status": "NEEDS_HUMAN",
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "plain_summary": "(as stated in the datasheet) P4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Case 1 - minimum system resistance (all balancing valves open) no valid operating point; Nominal 90.84 m3/h; Case 3 - maximum system resistance (strainers at change-out pressure drop) 82.91 m3/h. Cannot be checked yet: operating_flow [Case 1 - minimum system resistance (all balancing valves open)], npsh_margin [Case 1 - minimum system resistance (all balancing valves open)], motor_loading [Case 1 - minimum system resistance (all balancing valves open)]. Needed: Case 1 - minimum system resistance (all balancing valves open): No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 95.3924 m3/h). Curve data covering the operating region is required; no extrapolation.; Case 1 - minimum system resistance (all balancing valves open): NPSH margin cannot be verified \u2014 missing no valid operating point; Case 1 - minimum system resistance (all balancing valves open): no operating point. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation.",
+    "warnings": [],
+    "errors": []
+  },
+  "chiller (spec_gamma)": {
+    "status": "NEEDS_HUMAN",
+    "verdict": "OUT_OF_SCOPE",
+    "plain_summary": "Out of scope: the specification never mentions a pump (it mentions: chiller). Equiva verifies centrifugal pumps only; this request needs a human engineer or a specialist for that equipment type. Nothing was screened.",
+    "warnings": null,
+    "errors": []
+  }
+}

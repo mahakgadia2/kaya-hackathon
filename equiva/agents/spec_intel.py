@@ -194,6 +194,21 @@ def _rev_order(r: Optional[str]) -> int:
     return ord(r[0].upper()) if r else 0
 
 
+def _footprint_to_mm(val, unit) -> dict:
+    """'W x D' with its unit (in the value or the unit field) -> 'W x D' in mm, so every consumer compares mm."""
+    text = f"{val or ''} {unit or ''}".lower()
+    nums = re.findall(r"\d+(?:\.\d+)?", str(val or ""))
+    if len(nums) != 2:
+        return {"value": val, "unit": unit, "ambiguity": None, "note": None}
+    if re.search(r"\b(in|inch|inches)\b|\"", text):
+        a, b = (float(n) * 25.4 for n in nums)
+        return {"value": f"{a:g} x {b:g}", "unit": "mm", "ambiguity": None, "note": f"converted from {nums[0]} x {nums[1]} in"}
+    if re.search(r"\bmm\b", text) or not re.search(r"[a-z]", text.replace("x", "")):
+        return {"value": f"{float(nums[0]):g} x {float(nums[1]):g}", "unit": "mm", "ambiguity": None, "note": None}
+    return {"value": val, "unit": unit, "ambiguity": f"Footprint unit '{unit}' not recognised - not converted",
+            "note": None}
+
+
 def build_requirements(x: SpecExtraction, pages, doc_title: str, doc_path: str,
                        method: ExtractionMethod, provenance: DataProvenance) -> tuple[list[Requirement], list[str]]:
     warnings: list[str] = []
@@ -214,6 +229,8 @@ def build_requirements(x: SpecExtraction, pages, doc_title: str, doc_path: str,
             if xr.key == "flange_pressure_class" and xr.value_number is not None and (unit or "").upper() in ("PN", ""):
                 val, unit = f"PN{int(xr.value_number)}", None
             norm = {"value": val, "unit": unit, "ambiguity": None, "note": None}
+            if xr.key == "max_footprint":
+                norm = _footprint_to_mm(val, unit)
         else:
             norm = normalise(xr.key, xr.value_number, xr.unit_as_written)
         by_key.setdefault(xr.key if xr.key in CANONICAL_KEYS else f"other:{xr.label}", []).append((xr, norm, ev))

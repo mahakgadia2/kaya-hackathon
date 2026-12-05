@@ -213,7 +213,7 @@ def _compare(kind: str, req_val, got) -> Optional[bool]:
                 return None
             return float(lo) <= float(req_val) <= float(hi)
         if kind == "footprint":
-            m = re.match(r"\s*(\d+)\s*x\s*(\d+)", str(req_val))
+            m = re.match(r"\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)", str(req_val))
             if not m:
                 return None
             return got[0] <= float(m.group(1)) and got[1] <= float(m.group(2))
