@@ -224,3 +224,28 @@ def test_replay_prints_the_recording_verbatim_labelled_and_calls_nothing(monkeyp
     hl = io.StringIO()
     st.replay(rec, pace=0, color=True, out=hl, sleep=lambda s: None)
     assert "\x1b[1;33m" in hl.getvalue()
+
+
+def test_money_and_days_must_match_a_value_of_their_kind():
+    """Live run 2: the model wrote 'INR 230,000 + INR 40,000 = INR 270,000' and 'cfg_C is ready ~28 days earlier'.
+    Both passed the bare-number check (28 occurs as a motor's 'FLA 28 A'). Quantities must match a tool value of the
+    same kind: money a money value, days a day value."""
+    evidence = {"calc": {"installed_total_inr": 290000, "equipment_inr": 230000, "modification_cost_inr": 40000},
+                "forecast": {"p50_ready_day": 20.26, "p10_ready_day": 18.47},
+                "other": {"p50_ready_day": 48.21, "message": "Likely ready between day 41 and day 60"},
+                "motor": "protection settings for a 15 kW motor, FLA 28 A"}
+    answer = ("C: equipment INR 230,000 plus spool INR 40,000 = INR 270,000; installed INR 2,90,000 (2.90 L, or "
+              "Rs. 2.9 lakh). P50 day 20 (20.26 days, P10 18.47 d); A day 48.21, between day 41 and day 60. "
+              "C is ready ~28 days earlier for INR 10,000 more. It delivers 90.45 m3/h.")
+    assert st.ungrounded_quantities(answer, evidence) == ["INR 270,000", "INR 10,000", "28 days"]
+
+
+def test_the_stand_ins_own_sendback_is_not_evidence():
+    """The send-back note quotes the rejected number; on the next check that note must not ground it."""
+    ws, log = st.Workspace(), st.CallLog(write_db=False, mode="test")
+    answer = "Installed INR 3,47,215, ready in 27.5 days."
+    first = st.check_numbers(answer, ws, log)
+    assert "3,47,215" in first and "27.5 days" in first
+    log.entries.append({"step": None, "tool": "(stand-in check)", "status": "SENT_BACK",
+                        "note": st.sendback([], first)})
+    assert st.check_numbers(answer, ws, log) == first

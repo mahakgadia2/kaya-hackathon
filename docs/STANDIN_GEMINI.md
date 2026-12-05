@@ -186,7 +186,7 @@ tool's 107.74 / 99.24 / 92.48 m³/h. The process check had nothing to send back 
 number check found every number in some tool output, and the release check listed 11 blocking conditions led by
 nozzle loads and pipe stress. Nothing was approved, sent or ordered.
 
-Faults seen in this run, reported as is (the first two are fixed in the same commit, tested offline):
+Faults seen in this run, reported as is (the first two are fixed in the same commit, the third later; all tested offline):
 - **Installed cost was PARTIAL.** The model had no reference for the project's installation-and-commissioning cost,
   so it left it out and then added the parts itself: "INR 230,000 + INR 40,000 = INR 270,000" for C and "INR 260,000"
   for A. Spec §15's installed totals are ₹2,90,000 and ₹2,80,000. Fix: the cost inputs are now references
@@ -197,8 +197,13 @@ Faults seen in this run, reported as is (the first two are fixed in the same com
   offered", so its release check ran without the spool (11 conditions; with the spool's two unsupported checks it is
   12). Fix: a verify with a modification is tracked as modified and the release check carries it.
 - **Model arithmetic is not caught.** "cfg_C is ready ~28 days earlier" is the model's own subtraction (48.21 −
-  20.26). The number check passed it because 28 occurs elsewhere in the case data. The check proves a number exists in
-  the data, not that it is used correctly; that limit stays.
+  20.26). The number check passed it because 28 occurs elsewhere in the case data (a motor's "FLA 28 A").
+  **Fixed after this run (5 Dec, tested offline):** amounts of money must now match a money value a tool returned and
+  counts of days a day value, within rounding. Re-checked against run 2's tool outputs (rebuilt offline by replaying
+  its calls with a fake model) and its unedited answer, the check now flags exactly "INR 270,000", "INR 10,000" and
+  "28 days" and nothing else. A second defect turned up in the process: the stand-in's own send-back note, which
+  quotes a rejected number, counted as evidence for that number on the next check. Its notes are now excluded. The
+  check still proves a quantity exists in the data, not that it is the right one for the sentence; that limit stays.
 - "Pareto front" now comes from the ranking tool's own message, not the model.
 
 ## Run 2 console output (unedited; HTTP request lines removed)

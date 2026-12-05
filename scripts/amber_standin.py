@@ -25,8 +25,10 @@ Gemini mode guardrails (deterministic, around the model; tests use a scripted fa
     e-mail) arrives as a new configuration revision the model must reverify ($ref:cfg_C_rev2);
   - process check: a final answer is sent back (at most twice) while required steps are missing: every candidate
     verified, a clarifiable INSUFFICIENT_EVIDENCE candidate asked about, a delivered revision reverified, a ranking;
-  - number grounding: numbers in the answer that appear in no tool input/output are sent back, then listed. This
-    proves a number exists in the case data, not that it is used correctly;
+  - number grounding: numbers in the answer that appear in no tool input/output are sent back, then listed; amounts
+    of money must match a money value and counts of days a day value a tool returned, so the model's own sums and
+    differences ('INR 230,000 + 40,000 = 270,000', '~28 days earlier') are caught. This proves a quantity exists in
+    the case data, not that it is used correctly;
   - the stand-in itself runs check_release on the top-ranked option and appends its blocking conditions.
 """
 from __future__ import annotations
@@ -523,8 +525,104 @@ def ungrounded_numbers(answer: str, corpus: str) -> list[str]:
     return bad
 
 
+def _tool_entries(log: CallLog) -> list[dict]:
+    """Call-log entries of real tool calls. The stand-in's own send-back notes quote the numbers it rejected, so they
+    must never count as evidence for those numbers (live run 2 accepted 'INR 270,000' that way)."""
+    return [e for e in log.entries if not str(e.get("tool", "")).startswith("(")]
+
+
 def corpus_of(ws: Workspace, log: CallLog) -> str:
-    return json.dumps(ws.objects, default=str) + json.dumps(log.entries, default=str) + PROMPT + f" day {TARGET_DAY}"
+    return (json.dumps(ws.objects, default=str) + json.dumps(_tool_entries(log), default=str) + PROMPT
+            + f" day {TARGET_DAY}")
+
+
+# Unit-aware grounding. A bare-number check passes model arithmetic whenever the result happens to occur anywhere in
+# the corpus ('~28 days earlier' matched a motor's 'FLA 28 A'). An amount of money must match a money value a tool
+# returned, and a count of days a day value, within rounding.
+_N = r"(\d[\d,]*(?:\.\d+)?)"
+_MONEY_KEY = re.compile(r"inr|price|cost|total|amount|budget", re.I)
+_DAY_KEY = re.compile(r"day", re.I)
+_MONEY_TXT = re.compile(r"(?:\bINR|₹|\bRs\.?)\s*" + _N + r"(\s*(?:L\b|lakhs?\b|lacs?\b))?")
+_LAKH_TXT = re.compile(r"(?<![\w.])" + _N + r"\s*(?:L\b|lakhs?\b|lacs?\b)")
+_DAY_TXT = (re.compile(r"\bdays?\s+" + _N, re.I), re.compile(r"(?<![\w.])" + _N + r"\s*(?:days?\b|d\b)", re.I))
+
+
+def _num(s: str) -> Optional[float]:
+    try:
+        return float(s.replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _money_mentions(text: str) -> list[tuple[str, float]]:
+    out, spans = [], []
+    for m in _MONEY_TXT.finditer(text):
+        v = _num(m.group(1))
+        if v is not None:
+            out.append((m.group(0).strip(), v * 1e5 if m.group(2) else v))
+            spans.append(m.span())
+    for m in _LAKH_TXT.finditer(text):
+        v = _num(m.group(1))
+        if v is not None and not any(a <= m.start() < b for a, b in spans):
+            out.append((m.group(0).strip(), v * 1e5))
+    return out
+
+
+def _day_mentions(text: str) -> list[tuple[str, float]]:
+    out = []
+    for rx in _DAY_TXT:
+        for m in rx.finditer(text):
+            v = _num(m.group(1))
+            if v is not None:
+                out.append((m.group(0).strip(), v))
+    return out
+
+
+def _typed_values(obj) -> tuple[set, set]:
+    money, days = set(), set()
+
+    def walk(x, key=""):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, str(k))
+        elif isinstance(x, (list, tuple)):
+            for v in x:
+                walk(v, key)
+        elif isinstance(x, bool) or x is None:
+            return
+        elif isinstance(x, (int, float)):
+            if _MONEY_KEY.search(key):
+                money.add(float(x))
+            if _DAY_KEY.search(key):
+                days.add(float(x))
+        elif isinstance(x, str):
+            money.update(v for _, v in _money_mentions(x))
+            days.update(v for _, v in _day_mentions(x))
+    walk(obj)
+    return money, days
+
+
+def ungrounded_quantities(answer: str, evidence) -> list[str]:
+    """Amounts of money and counts of days in the answer that match no money / day value in the evidence (tool
+    inputs and outputs, as JSON-like data). Money allows 0.5 % for rounding (INR 2.9 L = 2,90,370); days allow the
+    rounding the answer shows (day 20 = 20.26)."""
+    money, days = _typed_values(evidence)
+    bad = []
+    for tok, v in _money_mentions(answer):
+        if not any(abs(v - c) <= max(0.5, 0.005 * abs(c)) for c in money):
+            bad.append(tok)
+    for tok, v in _day_mentions(answer):
+        dec = len(tok.split(".")[1].split()[0].rstrip("d")) if "." in tok else 0
+        if not any(round(c, dec) == round(v, dec) for c in days):
+            bad.append(tok)
+    return list(dict.fromkeys(bad))
+
+
+def check_numbers(answer: str, ws: Workspace, log: CallLog) -> list[str]:
+    """Bare numbers found nowhere in the evidence, then money and day quantities that match no value of their kind."""
+    bad = ungrounded_numbers(answer, corpus_of(ws, log))
+    evidence = {"objects": ws.objects, "calls": _tool_entries(log), "target_day": TARGET_DAY}
+    return bad + [q for q in ungrounded_quantities(answer, evidence) if not any(b in q for b in bad)]
 
 
 def sendback(gaps: list[str], bad: list[str]) -> str:
@@ -532,8 +630,9 @@ def sendback(gaps: list[str], bad: list[str]) -> str:
     if gaps:
         msg.append("Steps still missing: " + "; ".join(gaps) + ".")
     if bad:
-        msg.append("These numbers appear in no tool output: " + ", ".join(bad)
-                   + ". Use only numbers the tools returned, or remove them.")
+        msg.append("These numbers or quantities match no value a tool returned: " + ", ".join(bad)
+                   + ". Quote amounts and days exactly as the tools returned them; do not add, subtract or compare "
+                     "them yourself. Remove any you cannot take from a tool output.")
     msg.append("Continue with tool calls, then give the final answer.")
     return " ".join(msg)
 
@@ -573,7 +672,7 @@ def footer(state: AgentState, gaps: list[str], bad: list[str], top: Optional[str
                                                                   else "NOT reverified")
                     if got else "no reply on file"))
     L.append("- Numbers in the answer: " + ("all found in tool outputs" if not bad
-                                            else "NOT found in any tool output: " + ", ".join(bad)))
+                                            else "NOT matched by any tool output: " + ", ".join(bad)))
     if gaps:
         L.append("- Steps the model did not complete: " + "; ".join(gaps))
     if top:
@@ -645,7 +744,7 @@ async def agent_loop(session: ClientSession, ws: Workspace, log: CallLog, max_st
         contents.append(t.content)
         if not t.calls:
             answer = t.text or ""
-            gaps, bad = missing_steps(state), ungrounded_numbers(answer, corpus_of(ws, log))
+            gaps, bad = missing_steps(state), check_numbers(answer, ws, log)
             if (gaps or bad) and sendbacks < MAX_SENDBACKS:
                 sendbacks += 1
                 msg = sendback(gaps, bad)
@@ -676,7 +775,7 @@ async def agent_loop(session: ClientSession, ws: Workspace, log: CallLog, max_st
                 print(f"[{step:02d}] {name} -> ERROR {e}")
             parts.append(types.Part.from_function_response(name=name, response=brief))
         contents.append(types.Content(role="user", parts=parts))
-    gaps, bad = missing_steps(state), ungrounded_numbers(answer, corpus_of(ws, log))
+    gaps, bad = missing_steps(state), check_numbers(answer, ws, log)
     top, reasons = await release_check(session, ws, log, state, step + 1)
     return answer + "\n" + footer(state, gaps, bad, top, reasons)
 
