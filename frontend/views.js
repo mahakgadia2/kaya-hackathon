@@ -529,6 +529,7 @@ function handoffCard(h) {
   if (h.status === 'BLOCKED' || h.status === 'CHANGED_AFTER_ORDER') {
     body = (h.changes_since_order ? `<table><tr><th>Field</th><th>Ordered</th><th>Now offered</th></tr>${Object.entries(h.changes_since_order).map(([k, v]) =>
         `<tr><td>${esc(k)}</td><td>${esc(v.ordered)}</td><td>${pill('FAIL', esc(v.now_offered))}</td></tr>`).join('')}</table>` : '')
+      + (h.status === 'BLOCKED' && d && d.decide_by_day != null ? `<div class="callout ${d.decide_by_day < d.today ? 'bad' : 'warn'} small"><b>Decide by day ${d.decide_by_day}</b> (${esc(d.decide_by_basis)}; today day ${d.today}). The open items below have until then.</div>` : '')
       + `<div class="small"><b>${h.status === 'BLOCKED' ? 'Nothing to order yet.' : 'The supplier changed the unit after the order.'}</b> The handoff carries no order lines until every gate passes. Who has to act:</div>`
       + (h.next_steps || []).map(s => `<div class="small" style="margin-top:6px"><b>${esc(s.role.toLowerCase())}</b>${li(s.must_resolve)}</div>`).join('');
   }

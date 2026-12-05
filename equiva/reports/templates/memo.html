@@ -29,6 +29,16 @@
   {% if baseline and baseline.id != sel.id and baseline.ready_day is not none and sel.ready_day is not none and baseline.installed is not none and sel.installed is not none %}
   <br>Against the originally specified {{ baseline.label.split(' ')[0] }}: ready {{ '%.0f'|format(baseline.ready_day - sel.ready_day) }} days earlier for ₹{{ "{:,}".format(sel.installed - baseline.installed) }} {{ 'more' if sel.installed >= baseline.installed else 'less' }} (equipment readiness only, not a whole-project schedule claim).
   {% endif %}
+  {% if handoff %}
+  <br><b>Order status:</b>
+  {% if handoff.status == 'READY' %}<span class="ok">ready to order</span> (every release gate passes)
+  {% elif handoff.status == 'BLOCKED' %}<span class="unk">not orderable yet</span> ({{ handoff.blocking }} open condition{{ '' if handoff.blocking == 1 else 's' }}; see Approvals)
+  {% elif handoff.status == 'ALREADY_ORDERED' %}<span class="ok">ordered</span> ({{ handoff.po_id }}, simulated)
+  {% else %}<span class="bad">supplier changed the unit after the order</span> ({{ handoff.po_id }}): amend through engineering; do not order again
+  {% endif %}.
+  {% if handoff.decide_by_day is not none and handoff.status in ('READY', 'BLOCKED') %}<b>Decide by day {{ handoff.decide_by_day }}</b> ({{ handoff.basis }}; today is day {{ handoff.today }}).{% endif %}
+  {% for w in handoff.warnings if handoff.status in ('READY', 'BLOCKED') %}<br><span class="unk">{{ w }}</span>{% endfor %}
+  {% endif %}
 </div>
 {% else %}
 <div class="rec">No technically viable option yet.</div>

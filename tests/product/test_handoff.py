@@ -70,6 +70,11 @@ def test_handoff_lifecycle(client):
     assert x["status"] == "BLOCKED" and x["order"] is None
     assert any("nozzle" in r.lower() for r in x["blocking_reasons"])
     assert "ENGINEER" in [s["role"] for s in x["next_steps"]]
+    # timing is carried even while blocked (no order lines): the written hold ends on day 8, before quote validity
+    assert x["deadlines"]["decide_by_day"] == 8
+    from equiva.reports import memo
+    html = memo.render_memo(cid)
+    assert "not orderable yet" in html and "Decide by day 8" in html
 
     case = client.get(f"/api/cases/{cid}").json()
     c = next(k for k in case["candidates"] if k["id"] == C)

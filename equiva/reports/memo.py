@@ -116,8 +116,20 @@ def memo_context(case_id: str, candidate_id: Optional[str] = None) -> dict:
         "required_approvals": (sel or {}).get("modification", {}) and sel["modification"].get("required_approvals") or [],
         "approvals": approvals, "gate": gate, "award": lv.get("award"),
         "excluded": (lv.get("award") or {}).get("excluded", []),
-        "banner": dossier.BANNER,
+        "banner": dossier.BANNER, "handoff": _handoff(case_id, sel),
     }
+
+
+def _handoff(case_id: str, sel: Optional[dict]) -> Optional[dict]:
+    """Decision timing and order status for the memo, from the same package the buying agent receives (L35)."""
+    if not sel:
+        return None
+    from equiva.reports import handoff
+    h = handoff.build(case_id, sel["id"])
+    d = h.get("deadlines") or {}
+    return {"status": h["status"], "decide_by_day": d.get("decide_by_day"), "basis": d.get("decide_by_basis"),
+            "warnings": d.get("warnings") or [], "today": h["today"],
+            "blocking": len(h.get("blocking_reasons") or []), "po_id": h.get("po_id")}
 
 
 def render_memo(case_id: str, candidate_id: Optional[str] = None) -> str:

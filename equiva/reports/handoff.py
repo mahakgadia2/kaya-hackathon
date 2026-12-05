@@ -173,6 +173,8 @@ def build(case_id: str, candidate_id: Optional[str] = None) -> dict:
         reasons = list(g.get("blocking_reasons", []))
         return {**base, "status": "BLOCKED", "ready_to_order": False, "blocking_reasons": reasons,
                 "next_steps": _next_steps(reasons), "order": None,
+                # timing only (no order lines): how long the open items have before the quote or hold runs out
+                "deadlines": _deadlines(today, qd, fc) if q else None,
                 "under_consideration": {"supplier": vendor.name if vendor else None,
                                         "quote_id": q.quote_id if q else None,
                                         "quote_revision": q.revision if q else None}}
