@@ -404,7 +404,9 @@ VIEWS.po = async el => {
       <button class="btn primary" onclick="releasePO(this)">Authorise release</button></div>
     <textarea id="procComment" placeholder="Procurement comments"></textarea>
     <div id="relOut"></div>
-    ${gate ? (gate.status === 'STUB' ? '<div class="callout warn">Release gates not available yet — release blocked by default.</div>' :
+    ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status))
+      ? '<div class="callout">A purchase order has been released (simulated). The backend refuses a second release; any later supplier change is handled below as a change to this order.</div>'
+      : gate ? (gate.status === 'STUB' ? '<div class="callout warn">Release gates not available yet — release blocked by default.</div>' :
       `<div class="callout ${gate.result.allowed ? 'good' : 'bad'}">${gate.result.allowed ? 'All release conditions met.' : '<b>Release blocked by backend gate:</b>'}<ul>${(gate.result.blocking_reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`) : ''}
     ${c.purchase_orders.map(p => `<div class="card" style="padding:8px 10px">${pill(p.status)} <b class="mono">${esc(p.id)}</b> · ${esc(p.configuration_code)} · ${inr(p.unit_price_inr)} × ${p.quantity} <div class="small muted">${esc(p.note || '')} ${p.voided_reason ? '· voided: ' + esc(p.voided_reason) : ''}</div></div>`).join('')}
   </div>
