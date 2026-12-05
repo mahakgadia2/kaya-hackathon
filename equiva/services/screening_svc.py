@@ -1,0 +1,236 @@
+"""One-call substitution screening: documents in, verdict out. OWNER: engineering teammate (Udityt0989).
+
+    screen_substitution(spec_path, datasheet_path, curve_table_path?, configuration_id?, project_data_path?,
+                        equipment_type?)
+
+Runs, in order, the same specialists the web app runs (so the verdict matches it):
+  0. scope gate — anything that is not a centrifugal pump is handed to a human, never guessed
+  1. extract_requirements (spec -> requirements, scenarios, suction; page-cited)
+  2. system model = spec values (cited) + project data for what a spec rarely states (suction pipe ID, ...)
+  3. candidate configuration = catalogue entry or the datasheet's own values, + a curve table (CSV) if given,
+     + datasheet values from submittal review (which also lists deviations from the spec)
+  4. verify_candidate (deterministic physics in every scenario)
+  5. if INCOMPATIBLE: screen_speed_or_impeller_change (an estimate to ask the manufacturer about, not evidence)
+
+Language steps (1, 3) use the model when a key is set, recorded/cached outputs when available, else labelled
+rule-based FIXTURE extraction. Every step's mode and time is reported. Numbers come only from steps 4-5.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+from pathlib import Path
+from typing import Optional
+
+from equiva.agents import docs
+from equiva.engineering import curve_table
+from equiva.schemas import (Classification, DataProvenance, EvidenceReference, ExtractionMethod, Finding,
+                            OperatingScenario, PerformanceCurve, ProjectSystemModel, PumpConfiguration, Requirement,
+                            SuctionConditions, ToolResponse, ToolStatus)
+from equiva.services import engineering_svc, product_svc
+
+OUT_OF_SCOPE = "OUT_OF_SCOPE"
+_OTHER_EQUIPMENT = ["transformer", "switchgear", "generator", "ups", "chiller", "cooling tower", "air handling",
+                    "compressor", "busbar", "cable", "valve", "fan coil", "boiler", "motor control centre"]
+_NOT_CENTRIFUGAL = ["positive displacement", "screw pump", "gear pump", "diaphragm pump", "piston pump",
+                    "peristaltic"]
+
+_PLAIN = {
+    "DIRECT_EQUIVALENT": "works in this system in every operating scenario checked; engineering sign-off is still "
+                         "needed for the analyses Equiva does not perform",
+    "CONDITIONAL_EQUIVALENT": "can work, but only with the listed modification, evidence or approvals",
+    "INSUFFICIENT_EVIDENCE": "cannot be judged yet: critical data is missing (listed below)",
+    "INCOMPATIBLE": "does not work in this system as offered",
+}
+
+
+def _scope(spec_path: str, equipment_type: Optional[str]) -> Optional[str]:
+    """Reason the request is out of scope, or None. Deterministic keyword rules, stated in the response."""
+    if equipment_type:
+        t = equipment_type.lower()
+        if any(k in t for k in _NOT_CENTRIFUGAL):
+            return f"equipment type '{equipment_type}' is not a centrifugal pump"
+        if "pump" not in t:
+            return f"equipment type '{equipment_type}' is not a pump"
+    text = " ".join(t for _, t in docs.page_texts(spec_path)).lower()
+    if "pump" not in text:
+        hits = [k for k in _OTHER_EQUIPMENT if re.search(rf"\b{re.escape(k)}\b", text)]
+        return "the specification never mentions a pump" + (f" (it mentions: {', '.join(hits[:4])})" if hits else "")
+    nc = [k for k in _NOT_CENTRIFUGAL if k in text]
+    if nc:
+        return f"the specification describes a non-centrifugal pump ({nc[0]})"
+    return None
+
+
+def _project_data(path: Optional[str]) -> dict:
+    if not path:
+        return {}
+    raw = json.loads(docs.resolve(path).read_text(encoding="utf-8"))
+    return raw.get("system_model", raw)       # accepts data/demo/project_alpha.json or a flat file
+
+
+def _system(extracted: dict, project: dict, warnings: list[str], project_path: Optional[str]) -> ProjectSystemModel:
+    reqs = [Requirement.model_validate(r) for r in extracted["requirements"]]
+    scen = [OperatingScenario.model_validate(s) for s in extracted["scenarios"]]
+    suction = SuctionConditions.model_validate(extracted["suction"])
+    pev = EvidenceReference(source_type="user_input", document_title=Path(project_path or "project data").name,
+                            file_or_url=project_path or "(no project data file)",
+                            excerpt="project data (fills values the spec does not state)",
+                            extraction_method=ExtractionMethod.MANUAL, provenance=DataProvenance.USER_PROVIDED)
+    for k, v in (project.get("suction") or {}).items():
+        if not hasattr(suction, k) or k == "evidence" or v is None:
+            continue
+        cur = getattr(suction, k)
+        if cur is None:
+            setattr(suction, k, v)
+        elif isinstance(cur, (int, float)) and abs(float(cur) - float(v)) > 1e-9:
+            warnings.append(f"suction {k}: spec says {cur:g}, project data says {v:g} — spec value kept; confirm")
+    if project.get("suction"):
+        suction.evidence = list(suction.evidence) + [pev]
+    if not scen and project.get("scenarios"):
+        scen = [OperatingScenario(**{k: v for k, v in s.items() if not k.startswith("_")}, evidence=[pev])
+                for s in project["scenarios"]]
+        warnings.append("operating scenarios taken from project data (the spec states none)")
+    static = next((r for r in reqs if r.key == "static_pressure"), None)
+    static_kpa = static.value if static and isinstance(static.value, (int, float)) else project.get("static_pressure_kpa")
+    return ProjectSystemModel(scenarios=scen, suction=suction, requirements=reqs, static_pressure_kpa=static_kpa,
+                              discharge_pipe_id_mm=project.get("discharge_pipe_id_mm"))
+
+
+def _base_configuration(configuration_id: Optional[str], datasheet: Optional[str]) -> PumpConfiguration:
+    if configuration_id:
+        from equiva.agents.catalogue import get_entry, to_configuration
+        return to_configuration(get_entry(configuration_id))
+    stem = Path(datasheet).stem if datasheet else "candidate"
+    cid = "ds_" + re.sub(r"[^A-Za-z0-9]+", "_", stem).strip("_")
+    return PumpConfiguration(id=cid, manufacturer="(as stated in the datasheet)", model=stem,
+                             configuration_code=stem, provenance=DataProvenance.USER_PROVIDED)
+
+
+def _apply_datasheet(cfg: PumpConfiguration, sub: dict) -> PumpConfiguration:
+    """Same rule as the web app (workflow/orchestrator._apply_submittal): datasheet values override."""
+    updates = dict(sub.get("config_updates") or {})
+    npshr = updates.pop("_npshr_points", None)
+    new = cfg.model_copy(update={k: v for k, v in updates.items() if hasattr(cfg, k) and v is not None})
+    if npshr and not any(cv.kind == "npshr" for cv in new.curves):
+        new.curves = list(new.curves) + [PerformanceCurve(
+            configuration_id=new.id, kind="npshr", q_points=npshr["q"], y_points=npshr["y"],
+            q_min_valid=min(npshr["q"]), q_max_valid=max(npshr["q"]), speed_rpm=new.speed_rpm,
+            impeller_mm=new.impeller_mm, frequency_hz=new.frequency_hz,
+            evidence=[EvidenceReference.model_validate(npshr["evidence"])])]
+    return new
+
+
+def _step(steps: list, tool: str, r: ToolResponse, mode: Optional[str] = None) -> None:
+    steps.append({"tool": tool, "status": r.status.value, "mode": mode, "ms": r.execution_time_ms,
+                  "model_used": r.model_used})
+
+
+def screen_substitution(spec_path: str, datasheet_path: Optional[str] = None, curve_table_path: Optional[str] = None,
+                        configuration_id: Optional[str] = None, project_data_path: Optional[str] = None,
+                        equipment_type: Optional[str] = None) -> ToolResponse:
+    """Documents in, verdict out, in one call. spec_path: specification PDF. datasheet_path: supplier datasheet
+    PDF(s), ';'-separated. curve_table_path: CSV of the pump's curves (see data/screen_your_own/README.md).
+    configuration_id: a catalogue entry instead of building the pump from the datasheet. project_data_path:
+    JSON with what specs rarely state (suction pipe ID, discharge pipe ID, fluid density...).
+    result = {"verdict", "plain_summary", "steps", "system_model", "configuration", "engineering_result",
+              "submittal", "speed_or_impeller", "warnings"}"""
+    t0 = time.perf_counter()
+    steps: list[dict] = []
+    warnings: list[str] = []
+
+    def done(status: ToolStatus, result: dict, findings: list[Finding], **kw) -> ToolResponse:
+        return ToolResponse(tool_name="screen_substitution", status=status, result=result, findings=findings,
+                            requires_human_review=True,
+                            execution_time_ms=round((time.perf_counter() - t0) * 1000, 2), **kw)
+
+    reason = _scope(spec_path, equipment_type)
+    if reason:
+        msg = (f"Out of scope: {reason}. Equiva verifies centrifugal pumps only; this request needs a human engineer "
+               "or a specialist for that equipment type. Nothing was screened.")
+        return done(ToolStatus.NEEDS_HUMAN, {"verdict": OUT_OF_SCOPE, "plain_summary": msg, "steps": []},
+                    [Finding(severity="blocking", message=msg, business_message=msg)],
+                    missing_information=["a human engineer or a specialist for this equipment type"])
+
+    ext = product_svc.extract_requirements(spec_path)
+    _step(steps, "extract_requirements", ext, (ext.result or {}).get("extraction_mode"))
+    if ext.status == ToolStatus.ERROR:
+        return done(ToolStatus.ERROR, {"verdict": None, "steps": steps}, [], errors=ext.errors)
+    system = _system(ext.result, _project_data(project_data_path), warnings, project_data_path)
+
+    cfg = _base_configuration(configuration_id, datasheet_path)
+    if curve_table_path:
+        try:
+            curves, w = curve_table.load(curve_table_path, cfg.id)
+        except (curve_table.CurveTableError, PermissionError, OSError) as e:
+            msg = f"Curve table not usable: {e}"
+            return done(ToolStatus.ERROR, {"verdict": None, "plain_summary": msg, "steps": steps},
+                        [Finding(severity="blocking", message=msg, business_message=msg)], errors=[msg])
+        kinds = {c.kind for c in curves}
+        replaced = sorted(kinds & {c.kind for c in cfg.curves})
+        if replaced:
+            warnings.append(f"curve table replaces the catalogue's {', '.join(replaced)} curve(s)")
+        cfg = cfg.model_copy(update={"curves": [c for c in cfg.curves if c.kind not in kinds] + curves})
+        warnings += w
+        steps.append({"tool": "curve_table.load", "status": "OK", "mode": "DETERMINISTIC", "ms": None,
+                      "model_used": None})
+    sub_result = None
+    if datasheet_path:
+        sub = product_svc.review_submittal(system.requirements, datasheet_path, configuration_id=cfg.id)
+        _step(steps, "review_submittal", sub, (sub.result or {}).get("extraction_mode"))
+        sub_result = sub.result
+        if sub.status != ToolStatus.ERROR and sub_result:
+            cfg = _apply_datasheet(cfg, sub_result)
+
+    ver = engineering_svc.verify_candidate(cfg, system)
+    _step(steps, "verify_candidate", ver, "DETERMINISTIC")
+    er = ver.result or {}
+    verdict = getattr(er.get("classification"), "value", er.get("classification"))
+    aff, aff_msg = None, None
+    if verdict == Classification.INCOMPATIBLE.value:
+        a = engineering_svc.screen_speed_or_impeller_change(cfg, system)
+        _step(steps, "screen_speed_or_impeller_change", a, "DETERMINISTIC")
+        aff = a.result
+        aff_msg = a.findings[0].business_message if a.findings else None
+
+    label = f"{cfg.manufacturer} {cfg.model}".strip()
+    flows = {op["scenario"]: op.get("q_m3h") for op in er.get("operating_points", [])}
+    parts = [f"{label}: {verdict} — {_PLAIN.get(verdict, 'see findings')}."]
+    if flows:
+        parts.append("Operating flow by scenario: " + "; ".join(
+            f"{k} {'no valid operating point' if v is None else f'{v:.2f} m3/h'}" for k, v in flows.items()) + ".")
+    fails = [f"{c['requirement_key']}{' [' + c['scenario'] + ']' if c.get('scenario') else ''}"
+             for c in er.get("checks", []) if c["status"] == "FAIL" and c["mandatory"]]
+    unknown = [f"{c['requirement_key']}{' [' + c['scenario'] + ']' if c.get('scenario') else ''}"
+               for c in er.get("checks", []) if c["status"] == "UNKNOWN" and c["mandatory"]
+               and c["category"] != "unsupported"]
+    if fails:
+        parts.append("Fails: " + ", ".join(fails) + ".")
+    if unknown:
+        parts.append("Cannot be checked yet: " + ", ".join(unknown) + ".")
+        need = [m for m in dict.fromkeys(ver.missing_information) if m][:4]
+        if need:
+            parts.append("Needed: " + "; ".join(need) + ".")
+    if sub_result and sub_result.get("undeclared_deviations"):
+        parts.append(f"{len(sub_result['undeclared_deviations'])} deviation(s) from the spec were not declared by "
+                     "the supplier.")
+    if aff and aff.get("clarification_questions"):
+        parts.append("Estimate (not evidence): " + aff["clarification_questions"][0])
+    elif aff_msg:
+        parts.append("Speed/impeller change: " + aff_msg)
+    parts.append(engineering_svc.SCREENING_NOTE)
+    modes = {s["mode"] for s in steps if s["tool"] in ("extract_requirements", "review_submittal")}
+    findings = [Finding(severity="info" if verdict == "DIRECT_EQUIVALENT" else "warning",
+                        message=f"Verdict: {verdict}", business_message=" ".join(parts))] + list(ver.findings)
+    return done(
+        ToolStatus.OK if verdict == "DIRECT_EQUIVALENT" else ToolStatus.NEEDS_HUMAN,
+        {"verdict": verdict, "plain_summary": " ".join(parts), "steps": steps,
+         "system_model": system.model_dump(mode="json"), "configuration": cfg.model_dump(mode="json"),
+         "engineering_result": er, "submittal": sub_result, "speed_or_impeller": aff, "warnings": warnings},
+        findings, candidate_id=cfg.id, configuration_revision=cfg.revision,
+        calculated_values=ver.calculated_values, evidence=ver.evidence, confidence_score=ver.confidence_score,
+        assumptions=list(ver.assumptions) + [f"Language steps ran in mode(s): {', '.join(sorted(m for m in modes if m))}"
+                                             if modes else "No language steps were needed"],
+        missing_information=list(ver.missing_information),
+        model_used=next((s["model_used"] for s in steps if s["model_used"]), None))

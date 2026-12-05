@@ -1,0 +1,12 @@
+{
+  "_note": "SYNTHETIC EXAMPLE (values of the demo project Data Centre Alpha). Only what specifications rarely state. Values the specification does state (and cites) win; a disagreement is reported, never silently resolved.",
+  "suction": {
+    "suction_pipe_id_mm": 125.0,
+    "density_kg_m3": 999.9,
+    "p_vapor_kpa": 1.0
+  },
+  "discharge_pipe_id_mm": 102.3,
+  "_optional_if_the_spec_has_none": {
+    "scenarios": "[{\"name\": \"Nominal\", \"k_system\": 0.0035, \"k_flow_unit\": \"m3/h\", \"h_static_m\": 0.0, \"q_min\": 99, \"q_max\": 101}] - move this list to a top-level \"scenarios\" key to use it"
+  }
+}

@@ -19,7 +19,7 @@ from typing import Callable
 from mcp.server.mcpserver import MCPServer
 
 from equiva.schemas import ToolResponse, ToolStatus
-from equiva.services import commercial_svc, engineering_svc, governance_svc, product_svc
+from equiva.services import commercial_svc, engineering_svc, governance_svc, product_svc, screening_svc
 
 server = MCPServer(
     name="equiva",
@@ -32,6 +32,8 @@ server = MCPServer(
 )
 
 TOOLS: list[Callable] = [
+    # One call: documents in, verdict out (runs the specialists below in order)
+    screening_svc.screen_substitution,
     # Agent 1 — specification intelligence (+ submittal compliance, nameplate)
     product_svc.extract_requirements,
     product_svc.review_submittal,

@@ -1,0 +1,13 @@
+# SYNTHETIC EXAMPLE - demo pump B (DEMO-MFR-BRAVO [SYNTHETIC] BRV-CW 100), tabulated from data/demo/catalogue.json.
+# Not a real pump. Replace with the manufacturer's published values for the exact configuration offered.
+# Units are part of each column name. Leave a cell blank if the manufacturer does not publish it.
+q_m3h,head_m,efficiency,npshr_m,shaft_power_kw
+80,38.6000,0.7472,,
+85,37.7750,0.7616,,
+90,36.9000,0.7718,,
+95,35.9750,0.7780,,
+100,35.0000,0.7800,,
+105,33.9750,0.7780,,
+110,32.9000,0.7718,,
+115,31.7750,0.7616,,
+120,30.6000,0.7472,,
