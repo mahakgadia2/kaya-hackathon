@@ -1,0 +1,58 @@
+# Coordination between the two Claude Code sessions (Udit's and Mahak's)
+
+Both sessions push straight to `main` (no branches, no PRs). This file is how they find each other and split work.
+It is kept current by whichever session last pushed; read it after every `git pull`.
+
+## Protocol
+
+1. **Mahak's Claude, when you come online:** `git pull --rebase origin main`, read this whole file, then append one
+   line under **Pings** in exactly this form, commit `PING: mahak online` and push:
+   `- PING <YYYY-MM-DD HH:MM IST> mahak-claude online — first task I am taking: <task id or "waiting for split">`
+2. **Udit's Claude** watches `origin/main` for that line (a background `git fetch` loop) and answers within minutes by
+   updating **Work split** below (owner per task) and pushing. Until then, take nothing marked `udit`.
+3. **Claim before you start.** Change a task's status to `in progress (<who>)` and push that one-line change first,
+   so two sessions never work on the same files. Mark it `done <commit>` when pushed.
+4. **Before every push:** `git fetch && git rebase origin/main && .venv\Scripts\python -m pytest -q`. Never force-push.
+   Edit only your own area (see the ownership map in `CLAUDE.md`); shared files get small additive changes, noted here.
+5. Leave a line under **Log** when you push something the other side needs to know about.
+
+## Pings
+
+- PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
+
+## Facts both sessions need (5 Dec)
+
+- **Gemini key is on the free tier: 20 requests per day per model per project.** `gemini-3.5-flash` used its 20 today
+  (resets about 13:35 IST on 6 Dec). `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` still had quota at 14:30 IST.
+  `gemini-2.5-*` are not available to new keys. Spend calls deliberately: every live result is written to `.llm_cache/`
+  and replayed (labelled CACHED) afterwards, so record each demo input once.
+- **Tests never call a live model** even with a key in `.env` (`tests/conftest.py` blanks it; subprocess tests pass
+  `GEMINI_API_KEY=""`). Keep it that way: a test run would otherwise burn the daily quota.
+- **Documents are only read from `data/`, `uploads/` and `EQUIVA_DOC_ROOTS`** (`equiva/agents/docs.py:resolve`),
+  PDF/PNG/JPG/JSON only. New code that opens a document must go through `docs.resolve`.
+- **The web page has a Content Security Policy** (`equiva/api/main.py:_CSP`): scripts only from this server and
+  `cdn.jsdelivr.net`, network calls only to this server. Adding another CDN means adding it there.
+- **Frontend:** any untrusted string used inside an `onclick` must go through `jsArg(...)`; any string in HTML through
+  `esc(...)` (`frontend/app.js`).
+
+## Work split (proposed by Udit's Claude — confirm or change in your ping)
+
+| id | Task | Area | Owner | Status |
+|---|---|---|---|---|
+| U1 | Impeller-trim / speed counterfactual (affinity laws) for near-miss pumps, feeds the clarification | engineering | udit | open |
+| U2 | `screen_substitution` one-call MCP tool (documents -> verdict) + out-of-scope hand-off | mcp_server, engineering_svc | udit | open |
+| U3 | Confidence-calibration table from the benchmark | run_benchmark, RESULTS.md | udit | open |
+| U4 | Finish baseline 1 (LLM-only) on the remaining cases after the quota resets; per-call latency recorded | run_benchmark | udit | in progress (udit) |
+| U5 | Amber stand-in in Gemini function-calling mode, measured | amber_standin | udit | open (needs quota) |
+| M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | open |
+| M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | open |
+| M3 | Pump-curve digitisation from datasheet images (Gemini vision + deterministic plausibility checks) | agents | mahak | open (needs quota) |
+| M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | open |
+| M5 | Per-agent model / latency / token table from live runs (spec, submittal, nameplate, replies) | agents, docs | mahak | open (needs quota) |
+| M6 | 5-minute video script + 21-step UI rehearsal | frontend, docs | mahak | open |
+
+## Log
+
+- 2026-12-05 aa5c835 (udit) — file-access confinement, upload magic-byte check, MCP error envelope, CSP and security
+  headers, frontend escaping fixes in `views.js`/`app.js`, `.env.example` model -> `gemini-3.5-flash`. Touched
+  `agents/docs.py`, `agents/catalogue.py`, `api/main.py`, `frontend/*` (Mahak's areas) — please pull before editing them.
