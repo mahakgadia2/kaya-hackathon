@@ -76,6 +76,12 @@ class Workspace:
         self.candidates = list(load_catalogue())
         self.inst = proj["commercial_inputs"]["installation_and_commissioning_inr"]
         self.commercial = proj["commercial_inputs"]
+        # Project cost inputs, by reference, so an agent can compute a complete installed cost without retyping them
+        self.objects["installation_and_commissioning_inr"] = self.inst
+        for k in ("electricity_inr_per_kwh", "discount_rate", "evaluation_years"):
+            self.objects[k] = self.commercial[k]
+        self.objects["annual_hours_by_scenario"] = {sc["name"]: sc.get("annual_hours")
+                                                    for sc in self.objects["system"]["scenarios"]}
 
     def resolve(self, v: Any) -> Any:
         if isinstance(v, str) and v.startswith("$ref:"):
@@ -330,8 +336,10 @@ Work through the case like this:
    candidate_id, engineering_result = the stored verify result). If the supplier replies, the reply arrives in that
    tool's response as a new configuration revision reference: reverify that revision (with evaluate_modification if
    a modification was needed) before you rank it. Never treat the question itself as evidence.
-5. level_bids, calculate_installed_cost, forecast_readiness (target day {target}) for the viable candidates, then
-   rank_substitutions.
+5. level_bids, then for each viable candidate calculate_installed_cost (pass installation_and_commissioning_inr =
+   $ref:installation_and_commissioning_inr, and the modification if one is needed) and forecast_readiness (target day
+   {target}), then rank_substitutions. Quote totals and differences as the tools give them; do not add or subtract
+   prices or days yourself.
 Finish with a short answer: the recommended substitute, why (quoting tool numbers), and what must happen before
 ordering. Use only words the tools support (do not call a single viable option a "Pareto front"). Say explicitly
 when a tool returned STUB. The stand-in itself runs the release check on the top-ranked option after your answer."""
@@ -401,13 +409,17 @@ class AgentState:
         self.delivered: dict[str, str] = {}      # cid -> $ref name of the revision the simulated reply supports
         self.reverified: set[str] = set()
         self.ranked: Optional[dict] = None
+        self.installed: dict[str, Optional[float]] = {}   # cid -> installed_total_inr from calculate_installed_cost
 
     def observe(self, tool: str, args: dict, out: dict) -> None:
         res = out.get("result") if isinstance(out.get("result"), dict) else {}
         cfg = args.get("configuration") if isinstance(args.get("configuration"), dict) else None
         cid = (cfg or {}).get("id") or args.get("candidate_id")
         if tool == "verify_candidate" and cfg and res.get("classification"):
-            self._record(cid, cfg, res, None, "as offered")
+            mod = args.get("modification") if isinstance(args.get("modification"), dict) else None
+            self._record(cid, cfg, res, mod, "with modification" if mod else "as offered")
+        elif tool == "calculate_installed_cost" and isinstance(args.get("quote"), dict):
+            self.installed[args["quote"].get("candidate_id")] = res.get("installed_total_inr")
         elif tool == "evaluate_modification" and cfg and isinstance(res.get("after"), dict):
             self._record(cid, cfg, res["after"], args.get("modification"), "with modification")
         elif tool == "generate_technical_clarification" and cid and out.get("status") != "ERROR":
@@ -464,6 +476,12 @@ def missing_steps(state: AgentState) -> list[str]:
     for cid, ref in state.delivered.items():
         if cid not in state.reverified:
             gaps.append(f"reverify the supplier's revision $ref:{ref}")
+    for cid, x in state.latest.items():
+        if x["classification"] in ("DIRECT_EQUIVALENT", "CONDITIONAL_EQUIVALENT")                 and state.installed.get(cid) is None:
+            gaps.append(f"calculate_installed_cost for {cid} with installation_and_commissioning_inr="
+                        "$ref:installation_and_commissioning_inr" + (" and its modification" if x["modification"]
+                                                                     else "")
+                        + " (its installed total is still unknown)")
     if state.ranked is None:
         gaps.append("rank_substitutions (after installed cost and forecast for the viable candidates)")
     return gaps
@@ -543,7 +561,9 @@ def footer(state: AgentState, gaps: list[str], bad: list[str], top: Optional[str
             L.append(f"- {cid}: not verified")
             continue
         rev = f" rev {x['revision']}" if x.get("revision") and x["revision"] > (state._base_revision(cid) or 0) else ""
-        L.append(f"- {cid}{rev} ({x['how']}): {x['classification']}")
+        cost = state.installed.get(cid)
+        L.append(f"- {cid}{rev} ({x['how']}): {x['classification']}"
+                 + (f"; installed total INR {cost:,.0f} (calculate_installed_cost)" if cost is not None else ""))
     for cid in sorted(state.clarified):
         got = state.delivered.get(cid)
         L.append(f"- Clarification asked of {cid}'s supplier; "
@@ -560,6 +580,23 @@ def footer(state: AgentState, gaps: list[str], bad: list[str], top: Optional[str
         L += [f"    * {r}" for r in reasons[:8]]
     L.append("- Nothing was approved, sent or ordered by the stand-in.")
     return "\n".join(L)
+
+
+RETRY_WAITS_S = (20, 45, 90)
+
+
+def with_retry(fn, waits=RETRY_WAITS_S, sleep=time.sleep):
+    """Retry a model call on a transient server error (HTTP 429/500/503: overload, rate limit). Any other error,
+    or the last failure, is raised. The waits are printed, so a slow run is visible, never silent."""
+    for i in range(len(waits) + 1):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001
+            code = getattr(e, "code", None) or getattr(e, "status_code", None)
+            if code not in (429, 500, 503) or i == len(waits):
+                raise
+            print(f"   model call failed with HTTP {code} (transient); retrying in {waits[i]} s")
+            sleep(waits[i])
 
 
 class Turn:
@@ -583,7 +620,8 @@ def gemini_turns(session_tools, ws: Workspace):
 
     def turn(contents: list) -> Turn:
         t0 = time.perf_counter()
-        resp = client.models.generate_content(model=config.GEMINI_MODEL, contents=contents, config=cfg)
+        resp = with_retry(lambda: client.models.generate_content(model=config.GEMINI_MODEL, contents=contents,
+                                                                 config=cfg))
         um = getattr(resp, "usage_metadata", None)
         calls = [(c.name, dict(c.args or {})) for c in (resp.function_calls or [])]
         return Turn(calls, "" if calls else (resp.text or ""), resp.candidates[0].content,

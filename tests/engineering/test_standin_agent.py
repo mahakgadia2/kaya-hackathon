@@ -80,7 +80,11 @@ SCRIPT = [
                                            "engineering_result": "$ref:verify_candidate_3"})],
     [("evaluate_modification", {"configuration": "$ref:cfg_C_rev2", "system": "$ref:system",
                                 "modification": "$ref:spool_plan_cfg_C"})],
-    "Recommend cfg_C; installed INR 3,47,215.",                       # skips ranking and invents a number
+    "Recommend cfg_C; installed INR 3,47,215.",                       # skips cost + ranking, invents a number
+    [("calculate_installed_cost", {"quote": "$ref:quote_cfg_A",
+                                   "installation_and_commissioning_inr": "$ref:installation_and_commissioning_inr"}),
+     ("calculate_installed_cost", {"quote": "$ref:quote_cfg_C", "modification": "$ref:spool_plan_cfg_C",
+                                   "installation_and_commissioning_inr": "$ref:installation_and_commissioning_inr"})],
     [("rank_substitutions", {"candidates": json.dumps(ROWS)})],
     "Recommend cfg_C with the discharge spool: CONDITIONAL_EQUIVALENT, installed INR 290,000, ready day 18.",
 ]
@@ -137,6 +141,9 @@ def test_agent_reaches_c_through_the_clarification_loop(loop_run):
     assert em["status"] != "ERROR"
     assert "cfg_C rev 2 (with modification): CONDITIONAL_EQUIVALENT" in answer
     assert "SIMULATED reply received ($ref:cfg_C_rev2), reverified" in answer
+    # spec §15: A INR 2.80 L installed; C INR 2.30 L + 0.20 L install + 0.40 L spool = 2.90 L
+    assert "cfg_A (as offered): DIRECT_EQUIVALENT; installed total INR 280,000" in answer
+    assert "installed total INR 290,000" in answer
     assert all(e.get("model_used") in ("fake-model", None) for e in log.entries)
 
 
@@ -145,6 +152,7 @@ def test_incomplete_answer_with_an_invented_number_is_sent_back(loop_run):
     back = [e for e in log.entries if e["tool"] == "(stand-in check)"]
     assert len(back) == 1
     assert "rank_substitutions" in back[0]["note"] and "3,47,215" in back[0]["note"]
+    assert "calculate_installed_cost for cfg_A" in back[0]["note"] and "calculate_installed_cost for cfg_C" in back[0]["note"]
     assert "ready day 18" in answer and "3,47,215" not in answer.split("-" * 100)[0]
     assert "Numbers in the answer: all found in tool outputs" in answer
     assert "Steps the model did not complete" not in answer
@@ -156,3 +164,43 @@ def test_stand_in_runs_the_release_check_and_never_orders(loop_run):
     assert len(rel) == 1 and rel[0]["model_used"] is None and rel[0]["note"].startswith("run by the stand-in")
     assert "Release check on the top-ranked option cfg_C" in answer and "nozzle" in answer.lower()
     assert "Nothing was approved, sent or ordered by the stand-in." in answer
+
+
+def test_model_call_retries_transient_server_errors_only():
+    class E(Exception):
+        def __init__(self, code):
+            self.code = code
+    waits, calls = [], []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise E(503)
+        return "ok"
+    assert st.with_retry(flaky, waits=(1, 2, 3), sleep=waits.append) == "ok" and waits == [1, 2]
+
+    def bad_request():
+        raise E(400)
+    with pytest.raises(E):
+        st.with_retry(bad_request, waits=(1,), sleep=waits.append)
+
+    def always_503():
+        raise E(503)
+    with pytest.raises(E):
+        st.with_retry(always_503, waits=(1, 1), sleep=lambda s: None)
+
+
+def test_reverify_through_verify_candidate_with_a_modification_is_tracked_as_modified():
+    """Live run 2: the model reverified C rev 2 with verify_candidate(..., modification=spool). That result is the
+    post-modification one, so the release check must carry the modification."""
+    from equiva.engineering.fixtures import demo_clarified_config, demo_spool_plan
+    ws, system = st.Workspace(), load_system()
+    state = st.AgentState(ws.candidates)
+    c2, plan = demo_clarified_config("cfg_C"), demo_spool_plan("cfg_C")
+    args = {"configuration": c2.model_dump(mode="json"), "system": ws.objects["system"],
+            "modification": plan.model_dump(mode="json")}
+    state.observe("verify_candidate", args, _out(engineering_svc.verify_candidate(c2, system, plan)))
+    x = state.latest["cfg_C"]
+    assert x["how"] == "with modification" and x["modification"]["type_id"] == plan.type_id
+    assert x["classification"] == "CONDITIONAL_EQUIVALENT"
+    assert any("calculate_installed_cost for cfg_C" in g and "its modification" in g for g in st.missing_steps(state))
