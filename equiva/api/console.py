@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import queue
 import sys
 import tempfile
@@ -90,8 +91,49 @@ def rank_rows(outputs: list[tuple[str, dict, dict]]) -> list[dict]:
     return rows
 
 
-async def run2(emit: Callable[[dict], None], params=None) -> str:
-    """Replay run 2's model turns through the stand-in's agent loop; every tool call goes over MCP now."""
+MODES = ("recorded", "scripted", "live")
+
+
+def live_enabled() -> bool:
+    """Live mode lets a real Gemini model choose the tools. Off unless the server was started with
+    EQUIVA_CONSOLE_LIVE=1 *and* a model key is configured (project rule: no live model calls without Mahak's OK)."""
+    from equiva import config
+    return os.environ.get("EQUIVA_CONSOLE_LIVE", "").strip() == "1" and config.llm_available()
+
+
+def _day(iso: str) -> str:
+    from datetime import date
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d:%b %Y}"
+
+
+def modes() -> list[dict]:
+    from equiva import config
+    rec = json.loads(RUN2.read_text(encoding="utf-8"))
+    return [
+        {"id": "recorded", "label": "Gemini, recorded run 2", "model": rec["model"], "available": True,
+         "detail": f"Replays the tool choices {rec['model']} made live on {_day(rec['recorded_on'])}. Every tool runs again "
+                   "now, over MCP."},
+        {"id": "scripted", "label": "Fixed script", "model": None, "available": True,
+         "detail": "No model at all: a fixed plan calls the tools in a set order. Shows the tools alone."},
+        {"id": "live", "label": "Gemini, live", "model": config.GEMINI_MODEL or None, "available": live_enabled(),
+         "detail": "A real model picks the tools for your own task. Off unless the server is started with "
+                   "EQUIVA_CONSOLE_LIVE=1 and a key."},
+    ]
+
+
+async def run_agent(emit: Callable[[dict], None], mode: str = "recorded", prompt: Optional[str] = None,
+                    params=None) -> str:
+    """Run the stand-in agent over MCP and report every step to the page.
+
+    recorded: run 2's model turns are replayed through the stand-in's own agent loop (guardrails, simulated mailbox,
+              release check); every tool call executes again now.
+    scripted: the stand-in's fixed plan (no model).
+    live:     the stand-in's Gemini loop on the given task; only when live_enabled()."""
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r}")
+    if mode == "live" and not live_enabled():
+        raise PermissionError("Live mode is off on this server.")
     st = _standin()
     from google.genai import types
     from mcp import ClientSession
@@ -101,10 +143,10 @@ async def run2(emit: Callable[[dict], None], params=None) -> str:
     turns = iter(rec["turns"])
     answer_turn = next(t for t in rec["turns"] if t.get("answer"))
     ws = st.Workspace()
-    log = st.CallLog(write_db=False, mode="console-replay")
+    log = st.CallLog(write_db=False, mode=f"console-{mode}")
     outputs: list[tuple[str, dict, dict]] = []
     pending: list[dict] = []                 # the model's raw calls of the current turn, waiting to run
-    state = {"step": 0, "turn": 0, "log_seen": 0, "turn_steps": []}
+    state: dict[str, Any] = {"step": 0, "turn": 0, "log_seen": 0, "turn_steps": [], "answer": None}
 
     class Proxy:
         """Stands in for the MCP ClientSession: same call, but every call is reported to the page."""
@@ -116,9 +158,13 @@ async def run2(emit: Callable[[dict], None], params=None) -> str:
             state["step"] += 1
             step = state["step"]
             i = next((k for k, p in enumerate(pending) if p["tool"] == name), None)
-            meta = pending.pop(i) if i is not None else {
-                "by": "stand-in", "raw_args": {"snapshot": "built by the stand-in from the top-ranked option's "
-                                                           "tool outputs (not chosen by the model)"}}
+            if i is not None:
+                meta = pending.pop(i)
+            elif mode == "scripted":
+                meta = {"by": "script", "raw_args": None}
+            else:
+                meta = {"by": "stand-in", "raw_args": {"snapshot": "built by the stand-in from the top-ranked "
+                                                                   "option's tool outputs (not chosen by the model)"}}
             state["turn_steps"].append(step)
             emit({"type": "call_start", "step": step, "tool": name, "by": meta.get("by", "model"),
                   "raw_args": meta.get("raw_args"), "reconstructed": meta.get("reconstructed"), "args": args})
@@ -150,12 +196,13 @@ async def run2(emit: Callable[[dict], None], params=None) -> str:
         if seen:
             emit({"type": "model_saw", "steps": state["turn_steps"][-len(seen):], "items": seen})
 
-    def turn(contents: list):
+    def recorded_turn(contents: list):
         relay(contents)
         state["turn"] += 1
         t = next(turns, None) or answer_turn
         tokens = (t.get("tokens_in"), t.get("tokens_out"))
         if t.get("answer"):
+            state["answer"] = rec["answer"]
             emit({"type": "model_answer", "turn": state["turn"], "model_ms": t["model_ms"], "tokens": tokens,
                   "repeat": state["turn"] > len(rec["turns"]), "text": rec["answer"]})
             return st.Turn([], rec["answer"], types.Content(role="model", parts=[types.Part(text=rec["answer"])]),
@@ -176,35 +223,75 @@ async def run2(emit: Callable[[dict], None], params=None) -> str:
         return st.Turn(calls, "", types.Content(role="model", parts=[types.Part(text="(tool calls)")]),
                        t["model_ms"], tokens)
 
-    emit({"type": "start", "prompt": st.PROMPT, "model": rec["model"], "recorded_on": rec["recorded_on"],
-          "source": rec["source"]})
-    async with stdio_client(params or server_params(_temp_db("equiva_console_run_"))) as (r, w):
-        async with ClientSession(r, w) as session:
-            await session.initialize()
-            tools = (await session.list_tools()).tools
-            emit({"type": "connected", "transport": "MCP over stdio", "tools": len(tools),
-                  "names": [t.name for t in tools]})
-            final = await st.agent_loop(Proxy(session), ws, log, 12, turn, f"{rec['model']} (recorded)")
+    def live_turn_factory(inner):
+        def turn(contents: list):
+            relay(contents)
+            state["turn"] += 1
+            t = inner(contents)
+            if not t.calls:
+                emit({"type": "model_answer", "turn": state["turn"], "model_ms": round(t.ms), "tokens": t.tokens,
+                      "repeat": state["answer"] is not None, "text": t.text})
+                state["answer"] = t.text
+                return t
+            for name, raw in t.calls:
+                pending.append({"tool": name, "by": "model", "raw_args": raw})
+            state["turn_steps"] = []
+            emit({"type": "model_turn", "turn": state["turn"], "model_ms": round(t.ms), "tokens": t.tokens,
+                  "calls": [c[0] for c in t.calls]})
+            return t
+        return turn
+
+    from equiva import config
+    task = st.PROMPT if mode != "live" else (prompt or "").strip() or st.PROMPT
+    model = {"recorded": rec["model"], "scripted": None, "live": config.GEMINI_MODEL}[mode]
+    emit({"type": "start", "mode": mode, "prompt": task, "model": model,
+          "recorded_on": rec["recorded_on"] if mode == "recorded" else None,
+          "source": rec["source"] if mode == "recorded" else None})
+    saved_prompt = st.PROMPT
+    try:
+        st.PROMPT = task                      # agent_loop reads the module's PROMPT; restored below
+        async with stdio_client(params or server_params(_temp_db(f"equiva_console_{mode}_"))) as (r, w):
+            async with ClientSession(r, w) as session:
+                await session.initialize()
+                tools = (await session.list_tools()).tools
+                emit({"type": "connected", "transport": "MCP over stdio", "tools": len(tools),
+                      "names": [t.name for t in tools]})
+                if mode == "scripted":
+                    final = await st.scripted(Proxy(session), ws, log)
+                elif mode == "recorded":
+                    final = await st.agent_loop(Proxy(session), ws, log, 12, recorded_turn, f"{rec['model']} (recorded)")
+                else:
+                    llm_tools = [t for t in tools if t.name not in st._EXCLUDE_FROM_LLM]
+                    final = await st.agent_loop(Proxy(session), ws, log, 12,
+                                                live_turn_factory(st.gemini_turns(llm_tools, ws)), config.GEMINI_MODEL)
+    finally:
+        st.PROMPT = saved_prompt
     relay([])
-    footer = final.split(rec["answer"], 1)[-1].strip("\n")
-    emit({"type": "done", "footer": footer, "calls": state["step"]})
+    if mode == "scripted":
+        emit({"type": "done", "summary": final, "footer": None, "calls": state["step"]})
+    else:
+        ans = state["answer"] or ""
+        footer = final.split(ans, 1)[-1].strip("\n") if ans else final
+        emit({"type": "done", "footer": footer, "calls": state["step"]})
     return final
+
+
+async def run2(emit: Callable[[dict], None], params=None) -> str:
+    """Recorded run 2 (kept for the tests and the old page)."""
+    return await run_agent(emit, "recorded", None, params)
 
 
 _run_lock = threading.Lock()
 
 
-@router.get("/run2/stream")
-def run2_stream() -> StreamingResponse:
-    """Server-sent events, one JSON object per line: start, connected, model_turn, call_start, call_end, model_saw,
-    mailbox, sendback, model_answer, done, error, end."""
+def _stream(coro_fn) -> StreamingResponse:
     if not _run_lock.acquire(blocking=False):
-        raise HTTPException(409, "A replay is already running.")
+        raise HTTPException(409, "A run is already in progress.")
     q: queue.Queue = queue.Queue()
 
     def worker() -> None:
         try:
-            asyncio.run(run2(q.put))
+            asyncio.run(coro_fn(q.put))
         except Exception as e:  # noqa: BLE001 - reported to the page, never a stack trace
             q.put({"type": "error", "message": f"{type(e).__name__}: {e}"})
         finally:
@@ -212,12 +299,36 @@ def run2_stream() -> StreamingResponse:
             q.put(None)
             _run_lock.release()
 
-    threading.Thread(target=worker, daemon=True, name="console-run2").start()
+    threading.Thread(target=worker, daemon=True, name="console-run").start()
 
     def gen():
         while (ev := q.get()) is not None:
             yield f"data: {json.dumps(ev, default=str, ensure_ascii=False)}\n\n"
     return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/run2/stream")
+def run2_stream() -> StreamingResponse:
+    """Server-sent events, one JSON object per line: start, connected, model_turn, call_start, call_end, model_saw,
+    mailbox, sendback, model_answer, done, error, end."""
+    return _stream(run2)
+
+
+@router.get("/modes")
+def list_modes() -> list[dict]:
+    return modes()
+
+
+@router.get("/run/stream")
+def run_stream(mode: str = "recorded", prompt: str = "") -> StreamingResponse:
+    """Same events as /run2/stream, for any mode. Live mode is refused (403) unless enabled on the server."""
+    if mode not in MODES:
+        raise HTTPException(400, f"mode must be one of {', '.join(MODES)}")
+    if mode == "live" and not live_enabled():
+        raise HTTPException(403, "Live mode is off on this server (start it with EQUIVA_CONSOLE_LIVE=1 and a key).")
+    if len(prompt) > 2000:
+        raise HTTPException(400, "Task is too long (2000 characters max).")
+    return _stream(lambda emit: run_agent(emit, mode, prompt))
 
 
 # ----------------------------------------------------------------------------------------------- playground

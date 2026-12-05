@@ -11,7 +11,7 @@ import re
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlmodel import select
@@ -558,5 +558,26 @@ def notif_read(nid: str):
 
 from equiva.api import console  # noqa: E402  (MCP console, board L33)
 app.include_router(console.router)
+
+# The judges' front door: a built React app (web/ -> frontend/app/) with the landing page and the MCP console.
+# The review dashboard stays at /index.html. Client-side routes under /app/ fall back to the app's index.html.
+_SPA = REPO_ROOT / "frontend" / "app"
+
+
+@app.get("/", include_in_schema=False)
+def front_door():
+    if (_SPA / "index.html").is_file():
+        return RedirectResponse("/app/", status_code=307)
+    return FileResponse(REPO_ROOT / "frontend" / "index.html")
+
+
+@app.get("/app/{path:path}", include_in_schema=False)
+def spa(path: str):
+    target = (_SPA / path).resolve()
+    if path and target.is_file() and target.is_relative_to(_SPA.resolve()):
+        return FileResponse(target)
+    if (_SPA / "index.html").is_file():
+        return FileResponse(_SPA / "index.html", headers={"Cache-Control": "no-cache"})
+    raise HTTPException(404, "The web app is not built (cd web && npm run build).")
 
 app.mount("/", StaticFiles(directory=REPO_ROOT / "frontend", html=True), name="frontend")

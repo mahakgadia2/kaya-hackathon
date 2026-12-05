@@ -92,3 +92,41 @@ def test_console_page_escapes_server_text():
     # every server value goes through esc() or textContent; no raw innerHTML of response text
     assert "const esc = " in js and "textContent = firstFinding" in js
     assert "innerHTML = ev." not in js and "innerHTML = r." not in js
+
+
+def test_fixed_script_mode_runs_over_mcp_without_a_model():
+    events: list[dict] = []
+    asyncio.run(console.run_agent(events.append, "scripted"))
+    starts = _of(events, "call_start")
+    assert starts and all(e["by"] == "script" and e["raw_args"] is None for e in starts)
+    assert not _of(events, "model_turn") and not _of(events, "model_answer")
+    done = _of(events, "done")[0]
+    assert done["calls"] == len(starts) and "cfg_B: INCOMPATIBLE" in done["summary"]
+
+
+def test_live_mode_is_locked_unless_the_server_opts_in(monkeypatch):
+    monkeypatch.delenv("EQUIVA_CONSOLE_LIVE", raising=False)
+    assert console.live_enabled() is False
+    from equiva.api.main import app
+    c = TestClient(app)
+    modes = {m["id"]: m for m in c.get("/api/console/modes").json()}
+    assert modes["recorded"]["available"] and modes["scripted"]["available"] and not modes["live"]["available"]
+    assert c.get("/api/console/run/stream", params={"mode": "live", "prompt": "hi"}).status_code == 403
+    assert c.get("/api/console/run/stream", params={"mode": "nope"}).status_code == 400
+    with pytest.raises(PermissionError):
+        asyncio.run(console.run_agent(lambda e: None, "live", "hi"))
+
+
+def test_web_app_routes_fall_back_to_its_index_and_never_leave_its_folder():
+    from equiva.api.main import app
+    c = TestClient(app)
+    if not (REPO_ROOT / "frontend" / "app" / "index.html").is_file():
+        pytest.skip("web app not built")
+    r = c.get("/", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/app/"
+    page = c.get("/app/console")
+    assert page.status_code == 200 and '<div id="root">' in page.text
+    assert "connect-src 'self'" in page.headers["content-security-policy"]
+    sneaky = c.get("/app/..%2F..%2Fequiva%2Fconfig.py")
+    assert "GEMINI_API_KEY" not in sneaky.text
+    assert c.get("/index.html").status_code == 200        # the review dashboard stays where it was

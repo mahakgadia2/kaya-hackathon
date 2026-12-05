@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Equiva tokens: the same palette as the review dashboard (frontend/style.css), so the two read as one product. */
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+    --color-ink: #101418;
+    --color-ink2: #3a434d;
+    --color-slate: #66717d;
+    --color-line: #e3e6ea;
+    --color-line2: #eef0f2;
+    --color-surface: #f6f7f8;
+    --color-mark: #ffd84a;
+    --color-mark-bg: #fff6cf;
+    --color-pass: #12773d;
+    --color-pass-bg: #e9f5ee;
+    --color-fail: #bf2b1d;
+    --color-fail-bg: #fcecea;
+    --color-unk: #9a5b00;
+    --color-unk-bg: #fdf3e2;
+    --color-info: #1f4fb0;
+    --color-info-bg: #ecf1fb;
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+:root {
+    --background: #ffffff;
+    --foreground: #101418;
+    --card: #ffffff;
+    --card-foreground: #101418;
+    --popover: #ffffff;
+    --popover-foreground: #101418;
+    --primary: #101418;
+    --primary-foreground: #ffffff;
+    --secondary: #f1f3f5;
+    --secondary-foreground: #101418;
+    --muted: #f6f7f8;
+    --muted-foreground: #5c6670;
+    --accent: #fff6cf;
+    --accent-foreground: #101418;
+    --destructive: #bf2b1d;
+    --border: #e3e6ea;
+    --input: #d5dade;
+    --ring: #1f4fb0;
+    --radius: 0.5rem;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; -webkit-font-smoothing: antialiased; }
+  body { @apply bg-background text-foreground; font-feature-settings: "ss01" on; }
+  ::selection { background: var(--color-mark); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
+}
+
+/* A yellow highlighter stroke under key phrases: Equiva's one decorative device, used sparingly. */
+.hl { background: linear-gradient(transparent 58%, var(--color-mark) 58%, var(--color-mark) 92%, transparent 92%); padding: 0 .08em; }
+
+/* Long JSON and tool output */
+.prose-answer h4 { font-size: 1.05rem; font-weight: 700; margin: 1.1rem 0 .4rem; }
+.prose-answer p { margin: .5rem 0; }
+.prose-answer ul, .prose-answer ol { padding-left: 1.4rem; margin: .4rem 0; }
+.prose-answer ul { list-style: disc; } .prose-answer ol { list-style: decimal; }
+.prose-answer li { margin: .2rem 0; }
+.prose-answer hr { border: 0; border-top: 1px solid var(--color-line); margin: 1rem 0; }
+.prose-answer code { font-family: var(--font-mono); font-size: .85em; background: var(--color-surface); padding: 0 .3em; border-radius: 4px; }
+.prose-answer .flag { background: var(--color-fail-bg); color: var(--color-fail); border-radius: 3px; padding: 0 .15em; box-shadow: inset 0 -1px 0 var(--color-fail); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
