@@ -3,55 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Equiva — Proof Before Procurement</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Equiva · Review dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
+  <link rel="stylesheet" href="style.css?v=37">
   <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
-    <a class="brand" href="/app/" style="color:inherit;text-decoration:none" title="Equiva home"><b>equiva.</b><div>Proof before procurement</div></a>
-    <h4>Projects</h4>
-    <div id="projects"></div>
-    <h4>Demo controls</h4>
-    <div class="ctl">
-      <div class="small" style="color:#9fb1c2;margin-bottom:4px">Simulated project day: <b id="simday" style="color:#fff">–</b></div>
-      <button class="btn small" id="btnAdvance" title="Moves the simulated clock; supplier replies and follow-ups are processed">Advance clock +1 day</button>
-      <button class="btn small" id="btnReset">Reset demo data</button>
+<header class="gbar">
+  <div class="gbar-in">
+    <a class="brand" href="/app/" title="Equiva home">equiva<span>.</span></a>
+    <span class="gbar-sep" aria-hidden="true"></span>
+    <nav class="projects" id="projects" aria-label="Cases"></nav>
+    <div class="gbar-right">
+      <div class="simday" title="Simulated project day">Day <b id="simday">–</b></div>
+      <button class="btn small" id="btnAdvance" title="Moves the simulated clock; supplier replies and follow-ups are processed">Advance +1 day</button>
+      <button class="btn small ghost" id="btnReset" title="Reload the synthetic demo case">Reset demo</button>
+      <a class="btn small primary" href="/app/chat" title="Chat with the procurement agent that calls Equiva over MCP">Agent demo</a>
     </div>
-    <div class="foot">
-      <div>AI: <span id="llmMode">…</span></div>
-      <div style="margin-top:6px">All manufacturers, products, vendors, prices and e-mails are <b>synthetic</b>. Supplier e-mail is <b>simulated</b>. Screening results require responsible engineering review.</div>
-      <div style="margin-top:8px"><a href="/app/chat">Agent demo</a> and <a href="/docs">REST API</a></div>
+  </div>
+</header>
+
+<main class="main">
+  <section class="casehead">
+    <div class="casehead-l">
+      <div class="eyebrow" id="caseSub"></div>
+      <h1 class="title"><b id="caseTitle">No case selected</b></h1>
+      <div class="casemeta"><span id="caseState"></span></div>
     </div>
-  </aside>
-  <main class="main">
-    <div class="top">
-      <div class="title"><b id="caseTitle">No case selected</b><div id="caseSub"></div></div>
-      <span id="caseState"></span>
+    <div class="casehead-r">
       <div class="rolebox">
-        <div class="roles" id="roles">
+        <div class="roles" id="roles" role="group" aria-label="View as">
           <button data-role="ENGINEER">Engineer</button><button data-role="MANAGER">Manager</button><button data-role="PROCUREMENT">Procurement</button>
         </div>
         <div class="rolenote">Demo role switcher, not authentication</div>
       </div>
-      <div class="bell" id="bell" title="Notifications">Notifications<span id="bellCount" hidden>0</span></div>
+      <button class="bell" id="bell" title="Notifications">Notifications<span id="bellCount" hidden>0</span></button>
     </div>
-    <div class="tabrow">
-      <nav class="tabs" id="tabs"></nav>
-      <div class="doclinks">
-        <a class="btn small" id="memoLink" target="_blank" title="One-page decision memo">Memo</a>
-        <a class="btn small" id="xlsxLink" title="Compliance matrix and bid leveling as Excel">Excel</a>
-        <a class="btn small" id="dossierLink" target="_blank">Dossier</a>
-        <a class="btn small" href="/app/chat" title="Chat with the procurement agent that calls Equiva over MCP">Agent demo</a>
-      </div>
+  </section>
+  <div class="tabrow">
+    <nav class="tabs" id="tabs"></nav>
+    <div class="doclinks">
+      <a class="btn small" id="memoLink" target="_blank" title="One-page decision memo">Memo</a>
+      <a class="btn small" id="xlsxLink" title="Compliance matrix and bid leveling as Excel">Excel</a>
+      <a class="btn small" id="dossierLink" target="_blank">Dossier</a>
     </div>
-    <section class="content" id="content"><div class="empty">Loading…</div></section>
-  </main>
-</div>
+  </div>
+  <section class="content" id="content"><div class="empty">Loading…</div></section>
+</main>
+
+<footer class="gfoot">
+  <div class="gfoot-in">
+    <div>
+      <a class="brand" href="/app/">equiva<span>.</span></a>
+      <p>All manufacturers, products, vendors, prices and e-mails are synthetic. Supplier e-mail is simulated. Screening results require responsible engineering review.</p>
+    </div>
+    <div>
+      <h3>AI mode</h3>
+      <p id="llmMode">…</p>
+    </div>
+    <div>
+      <h3>More</h3>
+      <p><a href="/app/">Overview</a> · <a href="/app/chat">Agent demo</a> · <a href="/docs">REST API</a></p>
+    </div>
+  </div>
+</footer>
 <div id="drawer" class="drawer" hidden></div>
 <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
-<script src="app.js"></script>
-<script src="views.js"></script>
+<script src="app.js?v=37"></script>
+<script src="views.js?v=37"></script>
 </body>
 </html>

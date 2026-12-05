@@ -87,9 +87,9 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeMo
 async function loadProjects() {
   const ps = await api('/api/projects');
   if (!S.caseId && ps.length && ps[0].cases.length) S.caseId = ps[0].cases[0].id;
-  $('projects').innerHTML = ps.map(p => `<div class="small" style="padding:2px 18px;color:#9fb1c2">${esc(p.name)}${p.synthetic ? ' <span class="tag syn">synthetic</span>' : ''}</div>` +
-    p.cases.map(c => `<a class="case-link ${c.id === S.caseId ? 'active' : ''}" onclick="selectCase('${c.id}')">${esc(c.tag)} <small>${esc(c.state.replaceAll('_',' '))}</small></a>`).join('')).join('')
-    || '<div class="small" style="padding:4px 18px">No projects. Use “Reset demo data”.</div>';
+  $('projects').innerHTML = ps.map(p => `<span class="proj">${esc(p.name.replace(/\s*\[SYNTHETIC[^\]]*\]/i, ''))}${p.synthetic ? ' <span class="tag syn">synthetic</span>' : ''}</span>` +
+    p.cases.map(c => `<a class="case-link ${c.id === S.caseId ? 'active' : ''}" href="#" onclick="selectCase('${c.id}');return false" title="${esc(c.state.replaceAll('_',' '))}">${esc(c.tag)}</a>`).join('')).join('')
+    || '<span class="proj">No projects. Use “Reset demo”.</span>';
 }
 
 function selectCase(id){ S.caseId = id; localSet('equiva.case', id); S.ui = {}; refresh(); }
@@ -102,7 +102,7 @@ async function refresh() {
     S.data = c; S.docs = docs;
   } catch (e) { S.caseId = null; localSet('equiva.case',''); return refresh(); }
   const c = S.data;
-  $('caseTitle').textContent = `${c.equipment_tag} — ${c.title}`;
+  $('caseTitle').textContent = c.title.includes(c.equipment_tag) ? c.title : `${c.equipment_tag} — ${c.title}`;
   $('caseSub').textContent = `${c.project.name} · budget ${inr(c.budget_inr)} · equipment needed in service by day ${c.target_ready_day ?? '—'} · requirements rev ${c.requirements_revision}`;
   $('caseState').innerHTML = pill('state', c.state.replaceAll('_',' '));
   $('simday').textContent = c.project.sim_day;
