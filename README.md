@@ -290,6 +290,6 @@ form, never from the function under test. Each case in spec §20 has a named tes
 | Name | Affiliation | Role |
 |---|---|---|
 | Mahak Gadia | IIT Hyderabad | AI + product: language agents, sourcing loop, orchestrator, API, review console, dossier |
-| Udit (full name TBD) | TBD | Engineering core: solver, checks, modifications, commercial, governance, MCP server, stand-in, benchmark |
+| Udit Maini | IIT Hyderabad, Mechanical and Aerospace Engineering | Engineering core: solver, checks, modifications, commercial, governance, MCP server, stand-in, benchmark |
 
 Track 03 (Vertical Agents), Student division. Built during the hackathon period with Claude Code.
