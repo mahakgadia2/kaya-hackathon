@@ -216,6 +216,15 @@ of Equiva's code.
   perturbations, verdicts scored ≥ 0.70 flip 2.1 % of the time against 9.1 % for lower-scored decided verdicts. The
   first measurement showed the opposite (all accept ↔ reject flips were in the high band); we fixed the scoring
   and kept both measurements in the report.
+- **Blind hold-out test** ([`docs/BLIND_TEST.md`](docs/BLIND_TEST.md)). "Hospital Beta" is a synthetic package in a
+  style the code was never developed against: US units, a CSI-layout spec, curve tables, and a chiller that must be
+  handed off. Its answer key was computed in closed form and sealed by SHA-256 before the run. The single frozen run
+  (commit `8ac7c42`, live `gemini-3.8-flash`) got **4 of 5 verdicts right with 0 unsafe acceptances**. 11 of 12
+  operating points were within 0.03 m³/h of the closed form; the 12th was correctly reported as outside the
+  published curve. The miss was conservative: P1 came out CONDITIONAL instead of DIRECT, because of two generic
+  defects (ASME flange classes, and a footprint limit given in inches). Both are fixed. A labelled post-fix replay
+  of the recorded model outputs gets 5/5, but the headline stays 4/5. Caveat: a teammate built the package, not an
+  outside party.
 - **Integration test:** all 21 steps of the demo pass end to end through the REST API (`tests/integration/`).
 
 ## 9. Models, cost and latency
@@ -227,6 +236,7 @@ of Equiva's code.
 | LLM-only baseline (benchmark) | gemini-3.5-flash | 15.6 s mean per case | free tier, $0 measured |
 | Engineering, commercial, governance, ranking | none (deterministic) | ~57 ms per candidate verification (three runs: as documented, head −3 %, head +3 %) | $0 |
 | Amber stand-in, scripted (21 MCP calls over stdio) | none | 4.6 s total | $0 |
+| Amber stand-in, Gemini function calling: the model picks the tools ([`docs/STANDIN_GEMINI.md`](docs/STANDIN_GEMINI.md)) | gemini-3.8-flash | one run: 7 model turns, 14 MCP calls, 54 s total; ends at A (no clarification round in this mode) | free tier, $0 measured |
 
 - **Full per-agent table:** [`docs/AGENT_PROFILE.md`](docs/AGENT_PROFILE.md), from `scripts/agent_profile.py`. One pass of the
   demo makes 12 model calls (spec 1, nameplate 1, submittal 5, replies 4, clarification wording 1), about 8–12k
