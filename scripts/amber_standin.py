@@ -11,6 +11,8 @@ Modes
                                                # otherwise the scripted mode below
   python scripts/amber_standin.py --scripted   # deterministic, no LLM: a fixed sequence of the same MCP tool calls
   options: --no-db (don't write AgentExecutionLog rows), --json PATH (write the full call log), --max-steps N
+  python scripts/amber_standin.py --replay data/recorded/standin_gemini_run2.txt [--pace 1]
+                                               # replay a recorded live run for the demo video; calls nothing
 
 Every tool call and response is logged (stdout + AgentExecutionLog, agent="amber_standin").
 The stand-in never approves, releases or sends anything: those are human actions in Equiva's governance.
@@ -684,6 +686,42 @@ async def gemini(session: ClientSession, ws: Workspace, log: CallLog, max_steps:
     return await agent_loop(session, ws, log, max_steps, gemini_turns(tools, ws), config.GEMINI_MODEL)
 
 
+# ----------------------------------------------------------------------------- replay (for the demo video)
+
+REPLAY_BANNER = ("REPLAY of a recorded live run: nothing is called now (no model, no MCP server, no network).\n"
+                 "Recording: {name}. Full record and faults: docs/STANDIN_GEMINI.md. Supplier reply SIMULATED; demo "
+                 "data SYNTHETIC.\nModel times shown are the live ones; the replay shortens the waits.")
+_HIGHLIGHT = ("mailbox:", "stand-in check", "Checked by the stand-in", "Release check on", "Numbers in the answer",
+              "Clarification asked", "generate_technical_clarification", "**Candidate", "Recommended Substitute")
+
+
+def replay(path: Path, pace: float = 1.0, color: Optional[bool] = None, out=None, sleep=time.sleep) -> int:
+    """Print a recorded console transcript verbatim, paced for a screen recording. Words are never changed: only
+    the waits are shortened and key lines are highlighted (ANSI bold, when the output is a terminal)."""
+    out = out or sys.stdout
+    color = out.isatty() if color is None else color
+    lines = path.read_text(encoding="utf-8").splitlines()
+    print(REPLAY_BANNER.format(name=path.as_posix().split("/")[-1]), file=out)
+    print("=" * 100, file=out)
+    in_answer = False
+    for line in lines:
+        s = line.strip()
+        if s.startswith("model ") and "tool call(s)" in s:
+            wait = 2.0
+            in_answer = s.startswith("model ") and " 0 tool call(s)" in s
+        elif s.startswith("model call failed"):
+            wait = 0.6
+        elif s.startswith("[") and s[1:3].isdigit():
+            wait, in_answer = 1.0, False
+        else:
+            wait = 0.08 if in_answer else 0.15
+        sleep(wait * pace)
+        hl = color and any(h in line for h in _HIGHLIGHT)
+        print(f"\x1b[1;33m{line}\x1b[0m" if hl else line, file=out)
+    out.flush()
+    return 0
+
+
 # ----------------------------------------------------------------------------- main
 
 async def main() -> int:
@@ -692,8 +730,13 @@ async def main() -> int:
     ap.add_argument("--no-db", action="store_true")
     ap.add_argument("--json", type=str, default=None)
     ap.add_argument("--max-steps", type=int, default=12)
+    ap.add_argument("--replay", type=str, default=None,
+                    help="print a recorded live run (e.g. data/recorded/standin_gemini_run2.txt); calls nothing")
+    ap.add_argument("--pace", type=float, default=1.0, help="replay speed: 1 is about 45 s for run 2, 0 is instant")
     a = ap.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
+    if a.replay:
+        return replay(Path(a.replay), a.pace)
     mode = "scripted" if a.scripted or not config.llm_available() else "gemini"
     print(BANNER)
     print(f"Prompt: {PROMPT}")

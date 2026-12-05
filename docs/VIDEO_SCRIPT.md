@@ -73,6 +73,38 @@ The run is about 5 s, so pause or scroll through the log. Point at:
 **If time allows (+10 s):** show the same server answering from Claude Code via `.mcp.json`, as proof that any MCP
 client works. Optional.
 
+### Option B for 0:40 – 1:35 · A Gemini agent calls Equiva (replay of a recorded live run)
+
+*Draft by Udit's Claude (board L25). Mahak decides whether it replaces the scripted run above; it uses the same time
+slot.* Use it to show a real model choosing Equiva's tools and being kept honest. Do **not** run the agent live on
+camera: the recorded run took 14 minutes under Google 503 load. Replay it (about 48 s; `--pace 0.8` for about 39 s):
+
+```
+.venv\Scripts\python scripts\amber_standin.py --replay data\recorded\standin_gemini_run2.txt
+ecorded\standin_gemini_run2.txt
+```
+
+**Caption, on screen for the whole segment:** "Replay of a live Gemini run recorded 5 Dec · supplier reply simulated ·
+demo data synthetic · stand-in, not Kaya's Amber". The replay prints this itself too. Key lines are highlighted.
+
+| On screen (replay line) | Say |
+|---|---|
+| Prompt, "27 tools discovered" | "One request: CHWP-001 is late, find a substitute. Here a Gemini agent decides which of Equiva's tools to call." |
+| `[02]` B: "would deliver only 90.45 m3/h" | "It checks all four pumps in the real system. B matches the duty point on paper, and fails when strainers foul." |
+| `[06]` `generate_technical_clarification(cfg_C)`, then the `mailbox:` line | "C is missing data. Nobody scripted this: the agent asks C's supplier. The reply comes back as a new revision." |
+| `[07]`–`[08]` C rev 2 with the spool | "It re-checks C with the supplier's data and the pipe spool. Now C works." |
+| Final answer: C P50 day 20.26, A P50 day 48.21 | "Its pick is C: likely ready around day 20. The only pump that worked as offered, A, is around day 48." |
+| "Checked by the stand-in" block | "Then plain code checks the agent: every number traced to a tool, and the release check blocks ordering on nozzle loads and ten more conditions. The AI recommends. It can't approve." |
+
+Keep the narration to what is on screen:
+- The recording shows **11** release conditions (a tracker fault fixed after this run dropped the spool's two). Say
+  "ten more", not "eleven more" or "twelve".
+- Do **not** quote the agent's installed cost or "~28 days earlier". The cost is the fault this run exposed (the
+  model added the parts itself), and the 28 is the model's own subtraction. Both are recorded in
+  docs/STANDIN_GEMINI.md.
+- Optional, 5 s: "Its first live run stopped at A, because it never asked C's supplier. These guardrails are why it
+  found C." (Run 1 is in the same document.)
+
 ### 1:35 – 2:15 · Evidence, not opinions (review console, Engineer)
 
 1. **Requirements tab.**

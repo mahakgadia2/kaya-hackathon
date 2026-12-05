@@ -204,3 +204,23 @@ def test_reverify_through_verify_candidate_with_a_modification_is_tracked_as_mod
     assert x["how"] == "with modification" and x["modification"]["type_id"] == plan.type_id
     assert x["classification"] == "CONDITIONAL_EQUIVALENT"
     assert any("calculate_installed_cost for cfg_C" in g and "its modification" in g for g in st.missing_steps(state))
+
+
+def test_replay_prints_the_recording_verbatim_labelled_and_calls_nothing(monkeypatch):
+    """The demo video replays recorded live run 2. It must say it is a replay, change no words, and open no
+    connection (the MCP client and the model client are made to fail if touched)."""
+    import io
+    rec = ROOT / "data" / "recorded" / "standin_gemini_run2.txt"
+    monkeypatch.setattr(st, "stdio_client", lambda *a, **k: (_ for _ in ()).throw(AssertionError("MCP touched")))
+    buf, waits = io.StringIO(), []
+    assert st.replay(rec, pace=1.0, color=False, out=buf, sleep=waits.append) == 0
+    text = buf.getvalue()
+    assert text.startswith("REPLAY of a recorded live run: nothing is called now")
+    assert "Supplier reply SIMULATED" in text and "standin_gemini_run2.txt" in text
+    body = text.split("=" * 100 + "\n", 1)[1]
+    assert body.splitlines() == rec.read_text(encoding="utf-8").splitlines()       # verbatim
+    assert "generate_technical_clarification(candidate_id=cfg_C" in body and "Checked by the stand-in" in body
+    assert 30 <= sum(waits) <= 75                                                    # fits a ~55 s video segment
+    hl = io.StringIO()
+    st.replay(rec, pace=0, color=True, out=hl, sleep=lambda s: None)
+    assert "\x1b[1;33m" in hl.getvalue()
