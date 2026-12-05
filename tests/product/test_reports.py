@@ -24,8 +24,9 @@ def test_memo_states_recommendation_cost_and_readiness(demo_case):
     cid, _ = _walk(demo_case)
     html = memo.render_memo(cid)
     assert "Engineering recommendation" in html and "CONDITIONAL EQUIVALENT" in html
-    assert "₹290,000" in html and "day 18" in html          # C installed cost and point ready day
-    assert "20 days earlier for ₹10,000 more" in html      # vs originally specified A (day 38, ₹280,000)
+    # PO released no earlier than simulated day 3 (L27): C max(3+14, 15)+3 = 20, A 3+35+3 = 41
+    assert "₹290,000" in html and "day 20" in html          # C installed cost and point ready day
+    assert "21 days earlier for ₹10,000 more" in html      # vs originally specified A (day 41, ₹280,000)
     assert "not viable" in html                             # B
     assert "SCREENING REPORT" in html                       # banner
 
@@ -96,7 +97,7 @@ def test_l8_substitution_request_compares_and_lists_coordination(demo_case):
     assert perf["High resistance"]["original"] == 91.99 and perf["High resistance"]["substitute"] == 92.48
     trades = {(x["trade"], x["item"]) for x in r["coordination"]}
     assert ("Mechanical (piping)", "discharge_orientation") in trades and ("Mechanical (piping)", "discharge_spool") in trades
-    assert r["schedule"]["original"] == 38 and r["schedule"]["substitute"] == 18
+    assert r["schedule"]["original"] == 3 + 35 + 3 and r["schedule"]["substitute"] == max(3 + 14, 15) + 3
     assert r["cost"]["original"] == 280000 and r["cost"]["substitute"] == 290000
     html = submittal_docs.render_substitution_request(cid, C)
     assert "Section 01 25 00" in html and "+₹10,000" in html and "does not sign" in html

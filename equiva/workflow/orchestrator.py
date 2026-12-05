@@ -792,13 +792,18 @@ def push_supplier_event(case_id: str, rfq_id: str, trigger: str = "post_approval
 
 # =============================================================================================== step 11 commercial
 
-def _activities(case: db.ProcurementCase, cand: db.Candidate, quote: Optional[QuoteRevision]) -> list[ScheduleActivity]:
+def _activities(case: db.ProcurementCase, cand: db.Candidate, quote: Optional[QuoteRevision],
+                release_day: float = 0.0) -> list[ScheduleActivity]:
+    """Schedule for one candidate. Supply starts at the PO release milestone (`po_release`, board L27): the order
+    cannot start before it is released, so readiness is computed from the real release day, not from day 0."""
     sched = case.extras.get("schedule", {})
-    acts: list[ScheduleActivity] = []
+    acts: list[ScheduleActivity] = [ScheduleActivity(id="po_release", name="PO release", duration_days=0,
+                                                     fixed_finish_day=float(release_day))]
     if quote and quote.lead_time_days_min is not None:
         lo, hi = quote.lead_time_days_min, quote.lead_time_days_max or quote.lead_time_days_min
         acts.append(ScheduleActivity(id="delivery", name=f"Supply & delivery ({quote.availability.value})",
-                                     duration_days=(lo + hi) / 2, duration_min=lo, duration_max=hi))
+                                     duration_days=(lo + hi) / 2, duration_min=lo, duration_max=hi,
+                                     predecessors=["po_release"]))
     infra_day = sched.get("infrastructure_ready_day", {}).get(cand.configuration_id)
     if infra_day is not None:
         acts.append(ScheduleActivity(id="infrastructure", name="Infrastructure / modification ready", duration_days=0,
@@ -831,6 +836,11 @@ def run_commercial(case_id: str) -> dict:
                 tech[c.id] = Classification(c.classification)
         day = s.get(db.Project, case.project_id).sim_day
         target = case.target_ready_day
+        released = s.exec(select(db.PurchaseOrder).where(db.PurchaseOrder.case_id == case_id,
+                                                         db.PurchaseOrder.status != "VOIDED")).all()
+        rel_days = [p.payload.get("released_day") for p in released if p.payload.get("released_day") is not None]
+        # the PO cannot go out before today; once released, the real release day is used
+        release_day = float(min(rel_days)) if rel_days else float(day)
     for c, q, mod, res in rows:
         entry: dict = {"label": c.label, "classification": c.classification}
         if q:
@@ -842,7 +852,7 @@ def run_commercial(case_id: str) -> dict:
                 electrical_kw_by_scenario=kw or None, annual_hours_by_scenario=hours or None,
                 electricity_inr_per_kwh=ci.get("electricity_inr_per_kwh"), discount_rate=ci.get("discount_rate"),
                 evaluation_years=ci.get("evaluation_years"))
-            acts = _activities(case, c, q)
+            acts = _activities(case, c, q, release_day)
             ready = commercial_svc.calculate_commissioning_readiness(c.id, acts, target)
             fc = commercial_svc.forecast_readiness(c.id, acts, q, target)
             entry.update({"installed_cost": cost.model_dump(mode="json"), "readiness": ready.model_dump(mode="json"),
@@ -868,6 +878,8 @@ def run_commercial(case_id: str) -> dict:
         if r.status == ToolStatus.STUB:
             out["pending"].append(r.tool_name)
     out["pending"] = sorted(set(out["pending"]))
+    out["release_day_assumed"] = release_day
+    out["release_day_basis"] = "actual PO release day" if rel_days else "today (simulated day); the PO cannot be released earlier"
     with db.session() as s:
         case = s.get(db.ProcurementCase, case_id)
         case.extras = {**case.extras, "commercial": out}

@@ -67,7 +67,7 @@ copy .env.example .env                                   # add GEMINI_API_KEY + 
 | Low (100–115) | 0.0025 | 110.55 | 113.39 | 108.71 | 107.74 |
 | Nominal (99–101) | 0.0035 | 100.00 | 100.00 | 100.00 | 99.24 |
 | High (91–105) | 0.0045 | 91.99 | **90.45 FAIL** | 93.09 | 92.48 |
-Commercial: A ₹2.80 L installed, delivery d35 → ready d38. B ₹1.80 L, d10, incompatible. C ₹2.30 L equipment + ₹0.20 L install/commissioning + ₹0.40 L spool = ₹2.90 L, delivery d14, spool/infra ready d15 → ready max(14,15)+2+1 = **d18** (also as a P10/P50/P90 range). Target day 21. "C ≈ 20 days earlier for ₹10,000 more — equipment readiness only."
+Commercial: A ₹2.80 L installed, 35-day delivery. B ₹1.80 L, 10 days, incompatible. C ₹2.30 L equipment + ₹0.20 L install/commissioning + ₹0.40 L spool = ₹2.90 L, 14-day delivery, spool/infra ready d15. Target day 21. Spec §15 counts from a PO released on day 0 (A d38, C max(14,15)+2+1 = d18). **Since L27 the app counts from the real release day** (a `po_release` milestone; default = today's simulated day): with the decision on day 3, A = 3+35+3 = **d41**, C = max(3+14, 15)+3 = **d20**, and C's chance of day 21 is about 20 %. "C ≈ 21 days earlier for ₹10,000 more — equipment readiness only."
 Story beats: submittal review catches C's **undeclared** side-horizontal discharge (spec wants top-vertical) and **missing NPSHr** → clarification e-mail → simulated vendor reply gives NPSHr + GA rev 2 → old results invalidated, reverified → nozzle-load check stays UNKNOWN → release blocked until engineer records clearance → manager approves spend → procurement drafts & releases simulated PO → vendor later swaps the motor to 18.5 kW → approvals voided, case reopens.
 
 ## Testing rules

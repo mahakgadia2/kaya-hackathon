@@ -156,8 +156,9 @@ at −3 % head the nominal flow drops to 98.41, below 99 m³/h (`verdict_stable_
 
 1. **Manager → Decision overview → Run cost & readiness analysis.**
 
-> "The manager sees cost and when the equipment can actually run. Pump A arrives on day 35 and runs on day 38.
-> C runs on day 18, for ten thousand rupees more. B arrives first but never runs."
+> "The manager sees cost and when the equipment can actually run, counted from today, the day the order can go out.
+> Pump A runs around day 41. C runs around day 20, for ten thousand rupees more, but only a one-in-five chance of
+> making day 21. B arrives first but never runs."
 
 2. Click **Try approving B (cheapest, incompatible)** and show the refusal toast with its reasons.
 

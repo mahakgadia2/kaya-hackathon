@@ -123,7 +123,7 @@ alternatives all deliver 100 m³/h at 35 m on paper. All data in this case is sy
 | Submittal review | complies | complies | **undeclared** side discharge; NPSHr **missing** |
 | Equiva's verdict | DIRECT_EQUIVALENT | **INCOMPATIBLE** | CONDITIONAL_EQUIVALENT (with a discharge spool) |
 | Installed cost | ₹2,80,000 | not viable | ₹2,90,000 |
-| Ready for service | day 38 (P50 ≈ 48) | never | day 18 (P50 ≈ 20, 58 % by day 21) |
+| Ready for service (PO released on day 3, when the decision is made) | day 41 (P50 ≈ 51) | never | day 20 (P50 ≈ 23, **20 %** by day 21) |
 
 To get there, Equiva:
 

@@ -81,13 +81,16 @@ def test_demo_21_steps(client):
     assert c["configuration_revision"] == 2 and c["classification"].endswith("CONDITIONAL_EQUIVALENT")
     assert qc["Nominal"] == pytest.approx(Q(65, 0.003, 0.0036), abs=0.01)          # 99.24 with spool
     assert qc["Low resistance"] == pytest.approx(Q(65, 0.003, 0.0026), abs=0.01)
-    # 14. cost and readiness: C ready day 18 vs A day 38; C installed 290,000 vs A 280,000
+    # 14. cost and readiness, from the real PO release day (L27): decisions happen on simulated day 3, so the PO
+    # cannot go out before day 3. A: 3 + 35 (quoted 33-37) + 2 install + 1 test = 41.
+    # C: max(3 + 14 (quoted 12-16), spool ready day 15) + 3 = 20. Installed C 290,000 vs A 280,000.
     cm = client.post(f"/api/cases/{cid}/commercial").json()
     assert cm["pending"] == []
     ca, cc = cm["candidates"][A], cm["candidates"][C]
     assert ca["installed_cost"]["result"]["installed_total_inr"] == 280000
     assert cc["installed_cost"]["result"]["installed_total_inr"] == 290000
-    assert ca["readiness"]["result"]["ready_day"] == 38 and cc["readiness"]["result"]["ready_day"] == 18
+    assert cm["release_day_assumed"] == 3
+    assert ca["readiness"]["result"]["ready_day"] == 3 + 35 + 3 and cc["readiness"]["result"]["ready_day"] == max(3 + 14, 15) + 3
     assert cm["leveling"]["result"]["award"]["candidate_id"] == C
     # 15. engineer recommends C (conditional: unsupported analyses still open)
     t = client.post(f"/api/cases/{cid}/approvals", headers=h("ENGINEER"),

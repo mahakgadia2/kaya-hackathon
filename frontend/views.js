@@ -307,7 +307,8 @@ VIEWS.overview = async el => {
       <td class="num">${viable ? (rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) : '—') + (fc.p50_ready_day != null ? `<div class="small muted">P10–P90: ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)}</div>` : '') + slowDriver(fc) : '<span class="muted">never (not viable)</span>'}</td>
       <td class="num">${viable && fc.prob_ready_by_target != null ? Math.round(fc.prob_ready_by_target * 100) + '%' : '—'}</td>
       <td class="num">${viable ? inr(ic.lifecycle_undiscounted_inr) : ''}</td></tr>`; }).join('')}</table>
-    <div class="small muted" style="margin-top:6px">Ready for service = max(delivery, site/modification readiness) + installation + testing. Ranges come from quoted lead times plus stated slip assumptions — a quoted lead time is a supplier assertion, not a guarantee. This is equipment readiness, not a whole-project schedule claim.</div>
+    ${cm && cm.release_day_assumed != null ? `<div class="small" style="margin-top:6px"><b>Counted from a PO release on day ${num(cm.release_day_assumed, 0)}</b> (${esc(cm.release_day_basis || '')}). Every day of delay before release moves these dates.</div>` : ''}
+    <div class="small muted" style="margin-top:6px">Ready for service = max(PO release + delivery, site/modification readiness) + installation + testing. Ranges come from quoted lead times plus stated slip assumptions — a quoted lead time is a supplier assertion, not a guarantee. This is equipment readiness, not a whole-project schedule claim.</div>
   </div>
   ${rec ? `<div class="card"><h3>What the engineers found — ${esc(rec.label)}</h3>
     ${risks.length ? '<ul>' + risks.map(f => `<li>${esc(f.business_message || f.message)}</li>`).join('') + '</ul>' : '<div class="muted">No open findings.</div>'}
