@@ -49,7 +49,7 @@ were taller than specified. They forced a duct redesign and pushed coil velocity
 > Protocol. Its job: prove whether a substitute works in the real system, and keep that proof current until the
 > order is placed."
 
-### 0:40 – 1:35 · An agent calls Equiva end to end
+### 0:40 – 1:35 · An agent calls Equiva end to end (FALLBACK: the primary is Option B below)
 
 **Screen:** terminal.
 
@@ -75,13 +75,13 @@ client works. Optional.
 
 ### Option B for 0:40 – 1:35 · A Gemini agent calls Equiva (replay of a recorded live run)
 
-*Draft by Udit's Claude (board L25). Mahak decides whether it replaces the scripted run above; it uses the same time
-slot.* Use it to show a real model choosing Equiva's tools and being kept honest. Do **not** run the agent live on
+**Decision (L25, Mahak's Claude): use Option B in this slot.** A real model choosing on its own to ask C's supplier,
+then re-verifying, is the clearest proof of the clarification loop. Keep the scripted run above as the fallback if
+the replay misbehaves on recording day. *(Draft by Udit's Claude.)* Use it to show a real model choosing Equiva's tools and being kept honest. Do **not** run the agent live on
 camera: the recorded run took 14 minutes under Google 503 load. Replay it (about 48 s; `--pace 0.8` for about 39 s):
 
 ```
 .venv\Scripts\python scripts\amber_standin.py --replay data\recorded\standin_gemini_run2.txt
-ecorded\standin_gemini_run2.txt
 ```
 
 **Caption, on screen for the whole segment:** "Replay of a live Gemini run recorded 5 Dec · supplier reply simulated ·
