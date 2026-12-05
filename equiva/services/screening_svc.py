@@ -63,11 +63,71 @@ def _scope(spec_path: str, equipment_type: Optional[str]) -> Optional[str]:
     return None
 
 
+class InputProblem(ValueError):
+    """An input the caller must fix (missing/unreadable file, unknown id, malformed project data). Reported as an
+    ERROR response with the reason, never raised to the caller and never guessed around."""
+
+
+_PROJECT_KEYS = ("suction", "scenarios", "static_pressure_kpa", "discharge_pipe_id_mm")
+_SUCTION_KEYS = tuple(k for k in SuctionConditions.model_fields if k != "evidence")
+
+
+def _check_document(label: str, path: str) -> None:
+    """The file is in an allowed folder, has an allowed type, exists, and (for a PDF) opens."""
+    try:
+        p = docs.resolve(path)
+    except docs.DocumentAccessDenied as e:
+        raise InputProblem(f"{label}: {e}") from None
+    if not p.is_file():
+        raise InputProblem(f"{label}: file not found ({path})")
+    if p.suffix.lower() == ".pdf":
+        try:
+            docs.page_texts(path)
+        except Exception as e:   # PyMuPDF raises several types for a damaged or non-PDF file
+            raise InputProblem(f"{label}: not a readable PDF ({type(e).__name__})") from None
+
+
+def _number(label: str, v) -> None:
+    if v is not None and (isinstance(v, bool) or not isinstance(v, (int, float))):
+        raise InputProblem(f"project data: {label} must be a number, got {v!r}")
+
+
 def _project_data(path: Optional[str]) -> dict:
     if not path:
         return {}
-    raw = json.loads(docs.resolve(path).read_text(encoding="utf-8"))
-    return raw.get("system_model", raw)       # accepts data/demo/project_alpha.json or a flat file
+    try:
+        raw = json.loads(docs.resolve(path).read_text(encoding="utf-8-sig"))
+    except docs.DocumentAccessDenied as e:
+        raise InputProblem(f"project_data_path: {e}") from None
+    except FileNotFoundError:
+        raise InputProblem(f"project_data_path: file not found ({path})") from None
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise InputProblem(f"project_data_path: not valid JSON ({e})") from None
+    if not isinstance(raw, dict):
+        raise InputProblem("project data must be a JSON object (see data/screen_your_own/project_data.example.json)")
+    raw = raw.get("system_model", raw)       # accepts data/demo/project_alpha.json or a flat file
+    if not isinstance(raw, dict):
+        raise InputProblem("project data: 'system_model' must be a JSON object")
+    unknown = [k for k in raw if not k.startswith("_") and k not in _PROJECT_KEYS]
+    if unknown:   # a misplaced key would otherwise be ignored without a word
+        hint = " (suction values go under \"suction\")" if set(unknown) & set(_SUCTION_KEYS) else ""
+        raise InputProblem(f"project data: unknown key(s) {', '.join(unknown)}{hint}; allowed: "
+                           f"{', '.join(_PROJECT_KEYS)}")
+    suction = raw.get("suction") or {}
+    if not isinstance(suction, dict):
+        raise InputProblem("project data: 'suction' must be a JSON object")
+    bad = [k for k in suction if not k.startswith("_") and k not in _SUCTION_KEYS]
+    if bad:
+        raise InputProblem(f"project data: unknown suction key(s) {', '.join(bad)}; allowed: {', '.join(_SUCTION_KEYS)}")
+    for k, v in suction.items():
+        if not k.startswith("_"):
+            _number(f"suction.{k}", v)
+    for k in ("static_pressure_kpa", "discharge_pipe_id_mm"):
+        _number(k, raw.get(k))
+    sc = raw.get("scenarios")
+    if sc is not None and not (isinstance(sc, list) and all(isinstance(s, dict) for s in sc)):
+        raise InputProblem("project data: 'scenarios' must be a list of objects")
+    return raw
 
 
 def _system(extracted: dict, project: dict, warnings: list[str], project_path: Optional[str]) -> ProjectSystemModel:
@@ -100,8 +160,13 @@ def _system(extracted: dict, project: dict, warnings: list[str], project_path: O
 
 def _base_configuration(configuration_id: Optional[str], datasheet: Optional[str]) -> PumpConfiguration:
     if configuration_id:
-        from equiva.agents.catalogue import get_entry, to_configuration
-        return to_configuration(get_entry(configuration_id))
+        from equiva.agents.catalogue import get_entry, load_catalogue, to_configuration
+        try:
+            return to_configuration(get_entry(configuration_id))
+        except KeyError:
+            known = ", ".join(e["id"] for e in load_catalogue())
+            raise InputProblem(f"configuration_id '{configuration_id}' is not in the catalogue (known: {known})") \
+                from None
     stem = Path(datasheet).stem if datasheet else "candidate"
     cid = "ds_" + re.sub(r"[^A-Za-z0-9]+", "_", stem).strip("_")
     return PumpConfiguration(id=cid, manufacturer="(as stated in the datasheet)", model=stem,
@@ -145,6 +210,19 @@ def screen_substitution(spec_path: str, datasheet_path: Optional[str] = None, cu
                             requires_human_review=True,
                             execution_time_ms=round((time.perf_counter() - t0) * 1000, 2), **kw)
 
+    def refuse(msg: str) -> ToolResponse:
+        return done(ToolStatus.ERROR, {"verdict": None, "plain_summary": msg, "steps": steps},
+                    [Finding(severity="blocking", message=msg, business_message=msg)], errors=[msg],
+                    missing_information=[f"corrected input: {msg}"])
+
+    try:   # inputs first: a bad file is reported plainly, before any specialist runs
+        _check_document("spec_path", spec_path)
+        for ds in [d.strip() for d in (datasheet_path or "").split(";") if d.strip()]:
+            _check_document("datasheet_path", ds)
+        project = _project_data(project_data_path)
+    except InputProblem as e:
+        return refuse(str(e))
+
     reason = _scope(spec_path, equipment_type)
     if reason:
         msg = (f"Out of scope: {reason}. Equiva verifies centrifugal pumps only; this request needs a human engineer "
@@ -157,16 +235,20 @@ def screen_substitution(spec_path: str, datasheet_path: Optional[str] = None, cu
     _step(steps, "extract_requirements", ext, (ext.result or {}).get("extraction_mode"))
     if ext.status == ToolStatus.ERROR:
         return done(ToolStatus.ERROR, {"verdict": None, "steps": steps}, [], errors=ext.errors)
-    system = _system(ext.result, _project_data(project_data_path), warnings, project_data_path)
-
-    cfg = _base_configuration(configuration_id, datasheet_path)
+    try:
+        system = _system(ext.result, project, warnings, project_data_path)
+        cfg = _base_configuration(configuration_id, datasheet_path)
+    except InputProblem as e:
+        return refuse(str(e))
+    except (TypeError, ValueError) as e:   # e.g. a project-data scenario missing a field
+        return refuse(f"project data could not be applied: {type(e).__name__}: {e}")
     if curve_table_path:
         try:
             curves, w = curve_table.load(curve_table_path, cfg.id)
+        except UnicodeDecodeError:
+            return refuse("Curve table not usable: not a UTF-8 text CSV")
         except (curve_table.CurveTableError, PermissionError, OSError) as e:
-            msg = f"Curve table not usable: {e}"
-            return done(ToolStatus.ERROR, {"verdict": None, "plain_summary": msg, "steps": steps},
-                        [Finding(severity="blocking", message=msg, business_message=msg)], errors=[msg])
+            return refuse(f"Curve table not usable: {e}")
         kinds = {c.kind for c in curves}
         replaced = sorted(kinds & {c.kind for c in cfg.curves})
         if replaced:
