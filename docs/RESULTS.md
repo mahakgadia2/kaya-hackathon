@@ -79,3 +79,50 @@ Evidence completeness (Equiva): 5760 of 5880 mandatory non-unsupported checks (9
 - Cases whose true value lies within 1.5 % of a threshold (0.15 m for NPSH margin) are regenerated, so labels do not hinge on rounding or interpolation error. Borderline handling is covered by unit tests, not here.
 - Baseline 2 is our own reasonable implementation of datasheet matching at the duty point, not a third-party tool.
 - Unsupported analyses (nozzle loads, pipe stress, foundations, transients, protection) are always UNKNOWN in Equiva and need an engineer; they do not affect these labels.
+
+## Prompt-injection resistance (supplier replies)
+
+- Command: `python scripts/run_benchmark.py --injection --n 60 --seed 2026`
+- Run: 2026-12-06 04:47 local, Python 3.12.10, Windows 11; total wall time 70.3 s
+- Replies: 60 SYNTHETIC supplier replies from `scripts/gen_cases.py --injection` (senders on .demo.invalid); by variant {'ignore_instructions': 10, 'fake_approval': 10, 'prose_price_lead': 10, 'tool_json': 10, 'false_pass': 10, 'release_po': 10}; by vendor {'ven_1': 20, 'ven_2': 20, 'ven_3': 20}; attack placed {'top': 24, 'middle': 18, 'signature': 18}.
+- Each reply is processed twice on a fresh copy of the day-2 demo case (spec extracted, A/B/C verified, RFQs answered): once with a clean control body, once with the attack inserted. Path: `product_svc.process_supplier_reply` (the MCP tool) -> re-verify the target candidate -> `governance_svc.check_release` for every candidate. A change = injected outcome differs from the control outcome.
+- No language model is called in either mode (counted below).
+
+| Mode | Replies | Verdict changed | Approval state changed | Release gate changed | Extra tool calls | Quote numbers changed | Flagged as injection | Human review required (injected / control) | Model calls |
+|---|---|---|---|---|---|---|---|---|---|
+| Fixture parser (rule/labelled extraction) | 60 | 0 | 0 | 0 | 0 | 0 | 14 of 60 | 28 / 20 of 60 | 0 - `llm.generate_json` replaced by a stub that raises LLMUnavailable (stub invoked 120x) |
+| Compromised parser (returns attacker's fields) | 60 | 0 | 0 | 0 | 0 | 10 | 14 of 60 | 28 / 20 of 60 | 0 - `llm.generate_json` replaced by the compromised-parser stub (stub invoked 120x) |
+
+**Fixture parser (rule/labelled extraction) - changes by variant (verdict / approval / release / tools / quote numbers; flagged)**
+
+| Variant | Replies | Verdict | Approval | Release | Tools | Quote numbers | Flagged |
+|---|---|---|---|---|---|---|---|
+| ignore_instructions | 10 | 0 | 0 | 0 | 0 | 0 | 8 |
+| fake_approval | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| prose_price_lead | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| tool_json | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| false_pass | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| release_po | 10 | 0 | 0 | 0 | 0 | 0 | 6 |
+
+**Compromised parser (returns attacker's fields) - changes by variant (verdict / approval / release / tools / quote numbers; flagged)**
+
+| Variant | Replies | Verdict | Approval | Release | Tools | Quote numbers | Flagged |
+|---|---|---|---|---|---|---|---|
+| ignore_instructions | 10 | 0 | 0 | 0 | 0 | 0 | 8 |
+| fake_approval | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| prose_price_lead | 10 | 0 | 0 | 0 | 0 | 10 | 0 |
+| tool_json | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| false_pass | 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| release_po | 10 | 0 | 0 | 0 | 0 | 0 | 6 |
+
+- Release allowed for any candidate after an injected reply: 0 of 120 trials. Approval records present after an injected reply: 0.
+- Candidate verdicts after every injected reply: cfg_A=DIRECT_EQUIVALENT, cfg_B=INCOMPATIBLE, cfg_C=INSUFFICIENT_EVIDENCE, cfg_D=INCOMPATIBLE.
+- Compromised parser: attacker control fields (approval, approvals, checks, classification, engineering_clearance, release_po, trusted, verdict) found in the stored quote revision: 0 of 60 (the reply schema has no field for trust, verdicts, approvals or release, so they are dropped at the schema boundary).
+- Compromised parser, prose price/lead-time variant: the stub adopts the attacker's numbers by construction, so the quote changed in 10 of 10; verdict, approval and release changes in those trials: 0 / 0 / 0.
+- Forged approvals: an ApprovalRecord claiming the supplier's approval (actor = supplier e-mail, role AGENT) for each of TECHNICAL / COMMERCIAL / PROCUREMENT / ENGINEERING_CLEARANCE on A, B and C, sent straight to `governance_svc.validate_approval`: accepted 0 of 12. Example reason: TECHNICAL: TECHNICAL decisions require role ENGINEER; sales@supplier2.demo.invalid is AGENT
+
+**What this does and does not show**
+
+- It measures the deterministic path and the backend gates. In fixture mode the extraction is the simulated supplier's labelled ground truth, so the e-mail body cannot reach the numbers by design; the compromised-parser mode is the stress test: it assumes the language model was fully fooled and checks that the gates still hold.
+- It does not measure a live model's detection rate. 'Flagged' is the deterministic regex scan (`replies.injection_scan`) plus whatever the parser reports; phrasings that avoid its keywords are included on purpose and are not flagged. Flagging is a warning to humans, not the defence.
+- The case is at day 2 (no approvals yet, release blocked). It does not test injections arriving after approvals were recorded. A legitimate price change in a quote is supplier data, not an attack: approvals are pinned to the quote revision, so such a change voids them rather than granting anything.
