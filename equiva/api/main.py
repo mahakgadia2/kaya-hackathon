@@ -19,7 +19,7 @@ from sqlmodel import select
 from equiva import db
 from equiva.agents import docs
 from equiva.config import GEMINI_MODEL, REPO_ROOT, llm_available
-from equiva.reports import dossier, memo
+from equiva.reports import dossier, memo, submittal_docs
 from equiva.schemas import (ApprovalDecision, ApprovalKind, EngineeringResult, ModificationPlan, OriginalEquipment,
                             PumpConfiguration, Role)
 from equiva.services import engineering_svc, governance_svc
@@ -457,6 +457,24 @@ def dossier_html(case_id: str, candidate_id: Optional[str] = None):
 def memo_html(case_id: str, candidate_id: Optional[str] = None):
     """One-page manager memo built from stored records (printable)."""
     return memo.render_memo(case_id, candidate_id)
+
+
+@app.get("/api/cases/{case_id}/deviation-notice.html", response_class=HTMLResponse)
+def deviation_notice(case_id: str, candidate_id: Optional[str] = None):
+    """Draft written notice of deviations (AIA A201 3.12.8 / EJCDC C-700 7.16.A.3 style), from stored records."""
+    try:
+        return submittal_docs.render_deviation_notice(case_id, candidate_id)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/api/cases/{case_id}/substitution-request.html", response_class=HTMLResponse)
+def substitution_request(case_id: str, candidate_id: Optional[str] = None):
+    """Draft substitution request in the shape of a Section 01 25 00 request, from stored records."""
+    try:
+        return submittal_docs.render_substitution_request(case_id, candidate_id)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
 
 
 @app.get("/api/cases/{case_id}/export.xlsx")

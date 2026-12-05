@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Substitution request {{ d.case.tag }}</title>
+<style>
+ @page { size: A4; margin: 14mm; }
+ body{font:12px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18232f;max-width:880px;margin:18px auto;padding:0 14px}
+ h1{font-size:18px;margin:6px 0 2px} h2{font-size:12.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#4a5a6a}
+ .banner{border:1px solid #e7c27a;background:#fffaf0;padding:6px 9px;border-radius:4px;font-size:10.5px;color:#6a4b00}
+ .draft{display:inline-block;border:2px solid #b42318;color:#b42318;font-weight:700;padding:1px 8px;border-radius:3px;font-size:11px}
+ table{border-collapse:collapse;width:100%;font-size:11.5px} th,td{border:1px solid #dde3e9;padding:4px 6px;text-align:left;vertical-align:top}
+ th{background:#f2f5f8;font-size:10.5px;text-transform:uppercase;color:#4a5a6a}
+ .kv td:first-child{width:200px;color:#4a5a6a} .ok{color:#17794a;font-weight:600} .bad{color:#b42318;font-weight:600} .unk{color:#946200;font-weight:600}
+ .muted{color:#5b6b7b} .sign td{height:34px}
+</style></head><body>
+<div class="banner">{{ banner }}</div>
+<p><span class="draft">DRAFT · SIMULATED</span> substitution request prepared by Equiva from stored evidence, in the shape of a standard Section 01 25 00 request. For the contractor to review, complete and sign. Not submitted.</p>
+<h1>Substitution request — {{ d.case.tag }}</h1>
+<div class="muted">{{ d.project.name }} · case {{ d.case.id }} · simulated project day {{ d.project.sim_day }}</div>
+
+<h2>1. Request</h2>
+<table class="kv">
+<tr><td>Specified product</td><td>{% if orig %}{{ orig.configuration.manufacturer }} {{ orig.configuration.model }} <span class="muted">({{ orig.configuration.configuration_code }})</span>{% else %}—{% endif %}</td></tr>
+<tr><td>Proposed substitution</td><td>{{ sub.configuration.manufacturer }} {{ sub.configuration.model }} <span class="muted">({{ sub.configuration.configuration_code }}, configuration rev {{ sub.configuration_revision }})</span>{% if sub.modification %} with {{ sub.modification.type_id|replace('_',' ') }}{% endif %}</td></tr>
+<tr><td>Reason the specified product cannot be provided</td><td>{{ d.case.reason }}{% if lead.original %} Specified product quoted {{ lead.original }}{% if schedule.original is not none %}; equipment ready for service day {{ '%.0f'|format(schedule.original) }}{% endif %} against the required day {{ schedule.target }}.{% endif %}</td></tr>
+<tr><td>Engineering screening</td><td><b>{{ (sub.classification or '')|replace('Classification.','')|replace('_',' ') }}</b> — see sections 3–4 and the substitution dossier.</td></tr>
+</table>
+
+<h2>2. Comparison of significant qualities</h2>
+<table><tr><th>Quality</th><th>Specified product</th><th>Proposed substitution</th></tr>
+{% for q in qualities %}<tr><td>{{ q.label }}</td><td>{{ q.original }}</td><td>{{ q.substitute }}{% if q.original != q.substitute and q.label not in ('Manufacturer','Model','Configuration') %} <span class="unk">(differs)</span>{% endif %}</td></tr>{% endfor %}
+<tr><td>Warranty</td><td>{{ warranty.original or 'not stated' }}</td><td>{{ warranty.substitute or 'not stated' }}</td></tr>
+<tr><td>Quoted lead time</td><td>{{ lead.original or '—' }}</td><td>{{ lead.substitute or '—' }}</td></tr>
+</table>
+<p style="margin:8px 0 4px"><b>Performance in the project system</b> (operating flow where the pump curve meets each system curve; deterministic, verified curve range only):</p>
+<table><tr><th>Case</th><th>Allowed flow</th><th>Specified product</th><th>Proposed substitution</th></tr>
+{% for p in performance %}<tr><td>{{ p.scenario }}</td><td>{{ p.allowed }}</td>
+<td class="{{ 'ok' if p.original_status=='PASS' else ('bad' if p.original_status=='FAIL' else 'unk') }}">{{ '%.2f'|format(p.original) if p.original is not none else '—' }} {{ p.original_status }}</td>
+<td class="{{ 'ok' if p.substitute_status=='PASS' else ('bad' if p.substitute_status=='FAIL' else 'unk') }}">{{ '%.2f'|format(p.substitute) if p.substitute is not none else '—' }} {{ p.substitute_status }}</td></tr>{% endfor %}
+</table>
+
+<h2>3. Deviations from the contract documents</h2>
+{% if dv.deviations or dv.performance %}
+<ul>{% for x in dv.deviations %}<li>{{ x.item|replace('_',' ') }}: specified {{ x.specified }}, submitted {{ x.submitted }} ({{ x.spec_source }} / {{ x.submittal_source }}){% if x.declared is sameas false %} — <span class="bad">not declared by the supplier</span>{% endif %}{% if x.fixable_by %}; proposed remedy: {{ x.fixable_by|replace('_',' ') }}{% endif %}</li>{% endfor %}
+{% for x in dv.performance %}<li>{{ x.item|replace('_',' ') }}{% if x.scenario %} ({{ x.scenario }}){% endif %}: specified {{ x.specified }}, calculated {{ x.calculated }}</li>{% endfor %}</ul>
+{% else %}<p class="muted">None found.</p>{% endif %}
+{% if dv.missing %}<p class="muted">Information still to be supplied: {% for x in dv.missing %}{{ x.item|replace('_',' ') }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+
+<h2>4. Changes needed to other parts of the work (coordination)</h2>
+{% if coordination %}<table><tr><th>Trade</th><th>Item</th><th>Specified</th><th>Substitute</th><th>Action</th></tr>
+{% for x in coordination %}<tr><td>{{ x.trade }}</td><td>{{ (x.item or '')|replace('_',' ') }}</td><td>{{ x.original if x.original is not none else '—' }}</td><td>{{ x.substitute if x.substitute is not none else '—' }}</td><td>{{ x.action }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No differences that affect other trades were found in the stated data.</p>{% endif %}
+
+<h2>5. Effect on schedule and cost</h2>
+<table class="kv">
+<tr><td>Ready for service (equipment)</td><td>{% if schedule.substitute is not none %}day {{ '%.0f'|format(schedule.substitute) }}{% if schedule.p50 is not none %} (P10–P90 {{ '%.0f'|format(schedule.p10) }}–{{ '%.0f'|format(schedule.p90) }}; {{ '%.0f'|format((schedule.prob or 0)*100) }}% chance by day {{ schedule.target }}){% endif %}{% else %}not computed{% endif %}{% if schedule.original is not none %} · specified product: day {{ '%.0f'|format(schedule.original) }}{% endif %}. Equipment readiness only, not a whole-project schedule claim.</td></tr>
+<tr><td>Installed cost</td><td>{% if cost.substitute is not none %}₹{{ "{:,}".format(cost.substitute) }}{% else %}unknown{% endif %}{% if cost.original is not none %} · specified product ₹{{ "{:,}".format(cost.original) }}{% if cost.substitute is not none %} · difference {{ '+' if cost.substitute >= cost.original else '−' }}₹{{ "{:,}".format((cost.substitute - cost.original)|abs) }}{% endif %}{% endif %}{% if cost.modification %} (includes modification ₹{{ "{:,}".format(cost.modification) }}){% endif %}{% if cost.unknown %}; unknown items: {{ cost.unknown|join(', ') }}{% endif %}</td></tr>
+</table>
+
+<h2>6. Attachments</h2>
+<ul><li>Substitution dossier with calculations and citations: /api/cases/{{ d.case.id }}/dossier.html</li>
+<li>Deviation notice: /api/cases/{{ d.case.id }}/deviation-notice.html?candidate_id={{ sub.id }}</li>
+<li>Supplier submittal documents as listed in the dossier.</li></ul>
+
+<h2>7. Contractor's representation (to be completed and signed by a person)</h2>
+<p class="muted">The undersigned has reviewed this request and the attached evidence and accepts responsibility for the statements made. Equiva prepared this draft; it does not sign or certify it.</p>
+<table class="sign"><tr><th>Name</th><th>Company / role</th><th>Signature</th><th>Date</th></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+</body></html>

@@ -60,3 +60,43 @@ def test_excel_never_stores_untrusted_text_as_a_formula(demo_case, monkeypatch):
     cells = [c for r in wb["Requirements"].iter_rows(min_row=2) for c in r
              if isinstance(c.value, str) and c.value[:1] in ("=", "+")]
     assert cells and all(c.data_type == "s" for c in cells)
+
+
+def test_l9_deviation_notice_cites_both_documents_and_flags_undeclared(demo_case):
+    """Before the clarification, C's side discharge is an UNDECLARED deviation ("No deviations" in the offer);
+    after the supplier's clarification reply it is declared."""
+    from equiva.reports import dossier, submittal_docs
+    cid = demo_case["case_id"]
+    C = f"{cid}_cfg_C"
+    dv = submittal_docs.deviations(next(c for c in dossier.build(cid)["candidates"] if c["id"] == C))
+    d = next(x for x in dv["deviations"] if x["item"] == "discharge_orientation")
+    assert d["declared"] is False and "p.2" in d["spec_source"] and "p.1" in d["submittal_source"]
+    assert any(m["item"] == "npshr_curve" for m in dv["missing"])
+    html = submittal_docs.render_deviation_notice(cid, C)
+    assert "NO, not declared" in html and "DRAFT" in html and "AIA A201" in html
+    cid, C = _walk(demo_case)
+    dv2 = submittal_docs.deviations(next(c for c in dossier.build(cid)["candidates"] if c["id"] == C))
+    assert next(x for x in dv2["deviations"] if x["item"] == "discharge_orientation")["declared"] is True
+
+
+def test_l9_performance_failure_listed_for_incompatible_pump(demo_case):
+    from equiva.reports import submittal_docs
+    cid, _ = _walk(demo_case)
+    html = submittal_docs.render_deviation_notice(cid, f"{cid}_cfg_B")
+    assert "operating flow" in html and "90.45" in html          # B below the 91 m3/h high-resistance minimum
+
+
+def test_l8_substitution_request_compares_and_lists_coordination(demo_case):
+    from equiva.reports import submittal_docs
+    cid, C = _walk(demo_case)
+    r = submittal_docs.substitution_request(cid, C)
+    q = {x["label"]: x for x in r["qualities"]}
+    assert q["Discharge orientation"]["original"] == "top-vertical" and q["Discharge orientation"]["substitute"] == "side-horizontal"
+    perf = {p["scenario"]: p for p in r["performance"]}
+    assert perf["High resistance"]["original"] == 91.99 and perf["High resistance"]["substitute"] == 92.48
+    trades = {(x["trade"], x["item"]) for x in r["coordination"]}
+    assert ("Mechanical (piping)", "discharge_orientation") in trades and ("Mechanical (piping)", "discharge_spool") in trades
+    assert r["schedule"]["original"] == 38 and r["schedule"]["substitute"] == 18
+    assert r["cost"]["original"] == 280000 and r["cost"]["substitute"] == 290000
+    html = submittal_docs.render_substitution_request(cid, C)
+    assert "Section 01 25 00" in html and "+₹10,000" in html and "does not sign" in html

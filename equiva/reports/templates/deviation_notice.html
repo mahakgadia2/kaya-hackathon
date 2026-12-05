@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Deviation notice {{ d.case.tag }} {{ c.label }}</title>
+<style>
+ @page { size: A4; margin: 14mm; }
+ body{font:12px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#18232f;max-width:860px;margin:18px auto;padding:0 14px}
+ h1{font-size:18px;margin:6px 0 2px} h2{font-size:12.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em;color:#4a5a6a}
+ .banner{border:1px solid #e7c27a;background:#fffaf0;padding:6px 9px;border-radius:4px;font-size:10.5px;color:#6a4b00}
+ .draft{display:inline-block;border:2px solid #b42318;color:#b42318;font-weight:700;padding:1px 8px;border-radius:3px;font-size:11px}
+ table{border-collapse:collapse;width:100%;font-size:11.5px} th,td{border:1px solid #dde3e9;padding:4px 6px;text-align:left;vertical-align:top}
+ th{background:#f2f5f8;font-size:10.5px;text-transform:uppercase;color:#4a5a6a}
+ .kv td:first-child{width:180px;color:#4a5a6a} .no{color:#b42318;font-weight:700} .muted{color:#5b6b7b}
+ .sign td{height:34px}
+</style></head><body>
+<div class="banner">{{ banner }}</div>
+<p><span class="draft">DRAFT · SIMULATED</span> prepared by Equiva from the submittal review, for the contractor to check and issue. Not issued, not signed.</p>
+<h1>Notice of deviations from the contract documents</h1>
+<div class="muted">{{ citation_note }}</div>
+
+<h2>Submittal</h2>
+<table class="kv">
+<tr><td>Project</td><td>{{ d.project.name }}</td></tr>
+<tr><td>Equipment</td><td>{{ d.case.tag }} — {{ d.case.title }}</td></tr>
+<tr><td>Proposed product</td><td>{{ c.configuration.manufacturer }} {{ c.configuration.model }} <span class="muted">({{ c.configuration.configuration_code }}, configuration rev {{ c.configuration_revision }})</span></td></tr>
+<tr><td>Supplier / quote</td><td>{{ quote.vendor_id or '—' }}{% if quote.quote_id %} · quote {{ quote.quote_id }} rev {{ quote.revision }}{% endif %}</td></tr>
+<tr><td>Specification</td><td>{% for r in d.requirements[:1] %}{% for e in r.evidence[:1] %}{{ e.document_title }}{% if e.document_revision %}, rev {{ e.document_revision }}{% endif %}{% endfor %}{% endfor %}</td></tr>
+</table>
+
+<h2>1. Deviations shown by the submittal</h2>
+{% if dv.deviations %}
+<table><tr><th>#</th><th>Item</th><th>Specified</th><th>Submitted</th><th>Specification source</th><th>Submittal source</th><th>Declared by supplier?</th></tr>
+{% for x in dv.deviations %}<tr><td>D{{ loop.index }}</td><td>{{ x.item|replace('_',' ') }}</td><td>{{ x.specified }}</td><td>{{ x.submitted }}</td><td>{{ x.spec_source }}</td><td>{{ x.submittal_source }}</td>
+<td>{% if x.declared is none %}—{% elif x.declared %}yes{% else %}<span class="no">NO, not declared</span>{% endif %}{% if x.fixable_by %}<div class="muted">possible remedy: {{ x.fixable_by|replace('_',' ') }} (subject to approval)</div>{% endif %}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">None found by the submittal review.</p>{% endif %}
+
+<h2>2. Performance not meeting a specified requirement (engineering verification)</h2>
+{% if dv.performance %}
+<table><tr><th>#</th><th>Requirement</th><th>Case</th><th>Specified</th><th>Calculated in the project system</th><th>Specification source</th><th>Basis</th></tr>
+{% for x in dv.performance %}<tr><td>P{{ loop.index }}</td><td>{{ x.item|replace('_',' ') }}</td><td>{{ x.scenario or '—' }}</td><td>{{ x.specified }}</td><td>{{ x.calculated }}</td><td>{{ x.spec_source }}</td><td class="muted">{{ x.calc or x.message }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">None: every mandatory engineering check that could be evaluated passed.</p>{% endif %}
+
+<h2>3. Information the submittal does not provide</h2>
+{% if dv.missing %}<table><tr><th>#</th><th>Item</th><th>Required by</th><th>Specification source</th></tr>
+{% for x in dv.missing %}<tr><td>M{{ loop.index }}</td><td>{{ x.item|replace('_',' ') }}</td><td>{{ x.specified }}</td><td>{{ x.spec_source }}</td></tr>{% endfor %}</table>
+<p class="muted">Missing information is not a deviation, but the submittal cannot be accepted as compliant until it is supplied.</p>
+{% else %}<p class="muted">None.</p>{% endif %}
+
+<h2>Issued by (to be completed by a person)</h2>
+<table class="sign"><tr><th>Name</th><th>Company / role</th><th>Signature</th><th>Date</th></tr><tr><td></td><td></td><td></td><td></td></tr></table>
+<p class="muted" style="font-size:10.5px">Generated from stored records of case {{ d.case.id }}. Citations point to the specification and the supplier's submittal pages; calculations are deterministic and listed in the substitution dossier.</p>
+</body></html>
