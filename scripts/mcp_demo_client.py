@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from equiva.mcp_server import stdio_server_params  # noqa: E402
 
-from equiva.engineering.fixtures import (demo_activities, demo_quotes, demo_spool_plan, load_catalogue,  # noqa: E402
+from equiva.engineering.fixtures import (DEMO_RELEASE_DAY, demo_activities, demo_quotes, demo_spool_plan, load_catalogue,  # noqa: E402
                                          load_system)
 
 
@@ -37,7 +37,7 @@ def demo_args(tool: str, cfg_id: str = "cfg_C") -> dict:
     quotes = demo_quotes()
     tech = {"cfg_A": "DIRECT_EQUIVALENT", "cfg_B": "INCOMPATIBLE", "cfg_C": "CONDITIONAL_EQUIVALENT"}
     q = quotes.get(cfg_id, quotes["cfg_C"])
-    acts = [a.model_dump(mode="json") for a in demo_activities(q.candidate_id, q)]
+    acts = [a.model_dump(mode="json") for a in demo_activities(q.candidate_id, q, release_day=DEMO_RELEASE_DAY)]
     if tool in ("level_bids", "compare_quotations"):
         return {"quotes": [x.model_dump(mode="json") for x in quotes.values()], "technical_status": tech,
                 "current_day": 3}

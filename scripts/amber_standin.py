@@ -50,7 +50,7 @@ sys.path.insert(0, str(ROOT))
 
 from equiva import config  # noqa: E402
 from equiva.mcp_server import stdio_server_params  # noqa: E402
-from equiva.engineering.fixtures import (demo_activities, demo_clarified_config, demo_quotes,  # noqa: E402
+from equiva.engineering.fixtures import (DEMO_RELEASE_DAY, demo_activities, demo_clarified_config, demo_quotes,  # noqa: E402
                                          demo_spool_plan, load_catalogue, load_project, load_system)
 
 BANNER = "Amber STAND-IN (not Kaya's Amber) — calls Equiva only through MCP. Demo data is SYNTHETIC."
@@ -74,7 +74,9 @@ class Workspace:
             self.objects[cid] = cfg.model_dump(mode="json")
         for cid, q in demo_quotes().items():
             self.objects[f"quote_{cid}"] = q.model_dump(mode="json")
-            self.objects[f"activities_{cid}"] = [a.model_dump(mode="json") for a in demo_activities(cid, q)]
+            # PO released on the demo decision day, as the app counts it (board L32)
+            self.objects[f"activities_{cid}"] = [a.model_dump(mode="json")
+                                                 for a in demo_activities(cid, q, release_day=DEMO_RELEASE_DAY)]
         self.objects["quotes"] = [self.objects[k] for k in sorted(self.objects) if k.startswith("quote_")]
         self.objects["spool_plan_cfg_C"] = demo_spool_plan("cfg_C").model_dump(mode="json")
         self.candidates = list(load_catalogue())

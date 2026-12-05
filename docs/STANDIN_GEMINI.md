@@ -186,6 +186,12 @@ tool's 107.74 / 99.24 / 92.48 m³/h. The process check had nothing to send back 
 number check found every number in some tool output, and the release check listed 11 blocking conditions led by
 nozzle loads and pipe stress. Nothing was approved, sent or ordered.
 
+> **Readiness numbers since board L32.** Runs 1 and 2 used schedule fixtures that release the PO on day 0 (spec §15).
+> The app counts from the real release day since L27, so the stand-in's workspace now releases on the demo decision
+> day 3 (`fixtures.DEMO_RELEASE_DAY`): A ready day 41, P50 51.21, 0 % by day 21; C + spool ready day 20, P10/P50/P90
+> 20.28 / 23.26 / 28.17, **20.2 %** by day 21. The recorded runs above stay as recorded. Replayed through the MCP
+> console, the tools now return the day-3 numbers, so the number check sends back the recorded answer's 20.26 / 58 %.
+
 Faults seen in this run, reported as is (the first two are fixed in the same commit, the third later; all tested offline):
 - **Installed cost was PARTIAL.** The model had no reference for the project's installation-and-commissioning cost,
   so it left it out and then added the parts itself: "INR 230,000 + INR 40,000 = INR 270,000" for C and "INR 260,000"

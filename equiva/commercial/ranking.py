@@ -44,12 +44,23 @@ def rank(candidates: list[dict]) -> dict:
     front = [c for c in viable if not any(_dominates(o, c) for o in viable if o is not c)]
     front_ids = {c["candidate_id"] for c in front}
 
+    inf = float("inf")
+
     def key(c: dict):
         m = _meets_target(c)
+        cost = c.get("installed_total_inr") if c.get("installed_total_inr") is not None else inf
+        p50 = c.get("p50_ready_day") if c.get("p50_ready_day") is not None else inf
+        if m is False:
+            # Nobody here is likely to make the target: the better chance of making it, then the earlier P50, comes
+            # before cost. A binary 50 % cut would otherwise let a small saving outrank weeks of schedule (board L32:
+            # from the day-3 release, A 0 % / P50 51 vs C 20 % / P50 23).
+            p = c.get("prob_ready_by_target")
+            sched = (-p if p is not None else 0.0, p50, cost)
+        else:
+            sched = (cost, p50, 0.0)
         return (0 if c["candidate_id"] in front_ids else 1,
                 0 if m else (1 if m is None else 2),
-                c.get("installed_total_inr") if c.get("installed_total_inr") is not None else float("inf"),
-                c.get("p50_ready_day") if c.get("p50_ready_day") is not None else float("inf"),
+                *sched,
                 0 if _cls(c) == Classification.DIRECT_EQUIVALENT.value else 1)
 
     ordered = sorted(viable, key=key)
@@ -83,5 +94,6 @@ def rank(candidates: list[dict]) -> dict:
                 a["reasons"].append(f"vs {b['candidate_id']}: ~{dd:.0f} days earlier (P50) for INR {dc:,} more — "
                                     "equipment readiness only")
     return {"ranked": ranked, "pareto_front": sorted(front_ids), "excluded": excluded,
-            "tie_break": "Pareto front first, then likely-by-target, then installed cost, then P50 ready day, "
-                         "then DIRECT before CONDITIONAL"}
+            "tie_break": "Pareto front first, then likely-by-target (P >= 50 %). Among those likely by the target: "
+                         "installed cost, then P50 ready day. Among those unlikely: higher chance of the target, "
+                         "then earlier P50, then installed cost. Then DIRECT before CONDITIONAL"}

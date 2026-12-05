@@ -89,11 +89,19 @@ def compute_schedule(activities: list[ScheduleActivity], target_day: Optional[fl
 
 def candidate_activities(delivery_days: Optional[float], infra_ready_day: Optional[float],
                          common: list[dict], delivery_min: Optional[float] = None,
-                         delivery_max: Optional[float] = None) -> list[ScheduleActivity]:
-    """Standard substitution DAG: delivery ‖ infrastructure → installation → testing & commissioning.
-    The delivery activity always has id 'delivery' (forecast_readiness replaces its duration distribution)."""
-    acts = [ScheduleActivity(id="delivery", name="Equipment delivery to site", duration_days=delivery_days or 0.0,
-                             duration_min=delivery_min, duration_max=delivery_max)]
+                         delivery_max: Optional[float] = None,
+                         release_day: Optional[float] = None) -> list[ScheduleActivity]:
+    """Standard substitution DAG: [PO release →] delivery ‖ infrastructure → installation → testing & commissioning.
+    The delivery activity always has id 'delivery' (forecast_readiness replaces its duration distribution).
+    release_day: the day the PO goes out (milestone 'po_release', as the app's orchestrator builds it since board
+    L27). None keeps spec §15's convention that the PO is released on day 0."""
+    acts: list[ScheduleActivity] = []
+    if release_day is not None:
+        acts.append(ScheduleActivity(id="po_release", name="PO release", duration_days=0.0,
+                                     fixed_finish_day=float(release_day)))
+    acts.append(ScheduleActivity(id="delivery", name="Equipment delivery to site", duration_days=delivery_days or 0.0,
+                                 duration_min=delivery_min, duration_max=delivery_max,
+                                 predecessors=["po_release"] if release_day is not None else []))
     preds = ["delivery"]
     if infra_ready_day is not None:
         acts.append(ScheduleActivity(id="infrastructure", name="Infrastructure / modification ready",

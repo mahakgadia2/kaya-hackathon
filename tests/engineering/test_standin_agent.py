@@ -249,3 +249,17 @@ def test_the_stand_ins_own_sendback_is_not_evidence():
     log.entries.append({"step": None, "tool": "(stand-in check)", "status": "SENT_BACK",
                         "note": st.sendback([], first)})
     assert st.check_numbers(answer, ws, log) == first
+
+
+def test_standin_workspace_counts_from_the_demo_release_day():
+    """Board L32: the stand-in (and the MCP console built on its workspace) schedules from the day-3 decision, so its
+    readiness answers match the app's (A ready day 3+35+3 = 41, C max(3+14, 15)+3 = 20), not spec §15's day 0."""
+    from equiva.engineering.fixtures import DEMO_RELEASE_DAY
+    from equiva.services import commercial_svc
+    ws = st.Workspace()
+    for cid, expected in (("cfg_A", 3 + 35 + 3), ("cfg_C", max(3 + 14, 15) + 3)):
+        acts = ws.objects[f"activities_{cid}"]
+        assert acts[0]["id"] == "po_release" and acts[0]["fixed_finish_day"] == DEMO_RELEASE_DAY == 3
+        from equiva.schemas import ScheduleActivity
+        r = commercial_svc.calculate_commissioning_readiness(cid, [ScheduleActivity.model_validate(x) for x in acts], 21)
+        assert r.result["ready_day"] == expected

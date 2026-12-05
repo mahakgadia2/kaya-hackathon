@@ -7,7 +7,7 @@ from equiva.commercial.leveling import level
 from equiva.commercial.lifecycle import lifecycle_cost
 from equiva.commercial.ranking import rank
 from equiva.commercial.schedule import ScheduleError, compute_schedule
-from equiva.engineering.fixtures import demo_activities, demo_quotes, demo_spool_plan
+from equiva.engineering.fixtures import DEMO_RELEASE_DAY, demo_activities, demo_quotes, demo_spool_plan
 from equiva.schemas import Classification, ScheduleActivity, ToolStatus
 from equiva.services import commercial_svc as svc
 
@@ -83,6 +83,35 @@ def test_schedule_ready_days(quotes):
     assert c.float_days["delivery"] == pytest.approx(1.0)
 
 
+
+def test_schedule_counts_from_the_po_release_day(quotes):
+    """Board L32: the stand-in's fixtures count from the day-3 decision, as the app does since L27.
+    A: 3 + 35 (quoted 33-37) + 2 install + 1 test = 41. C: max(3 + 14, spool ready day 15) + 3 = 20."""
+    a = compute_schedule(demo_activities("cfg_A", quotes["cfg_A"], release_day=3), 21)
+    c = compute_schedule(demo_activities("cfg_C", quotes["cfg_C"], release_day=3), 21)
+    assert a.ready_day == 3 + 35 + 2 + 1 == 41
+    assert c.ready_day == max(3 + 14, 15) + 2 + 1 == 20
+    assert c.critical_path == ["po_release", "delivery", "install", "test"]   # delivery (17) now beats the spool (15)
+    acts = {x.id: x for x in demo_activities("cfg_C", quotes["cfg_C"], release_day=DEMO_RELEASE_DAY)}
+    assert acts["po_release"].fixed_finish_day == 3 and acts["delivery"].predecessors == ["po_release"]
+    assert "po_release" not in {x.id for x in demo_activities("cfg_C", quotes["cfg_C"])}   # spec §15: day 0
+
+
+def test_forecast_shifts_with_the_release_day(quotes):
+    """A's delivery (33-37 d) always ends after its infrastructure day (5), so releasing on day 3 moves every
+    sample, and so every percentile, by exactly 3 days for the same seed. C's spool day 15 absorbs part of the
+    shift, so its chance of day 21 can only fall."""
+    q = quotes["cfg_A"]
+    f0 = forecast("cfg_A", demo_activities("cfg_A", q), q, target_day=21, seed=7)
+    f3 = forecast("cfg_A", demo_activities("cfg_A", q, release_day=3), q, target_day=21, seed=7)
+    for k in ("p10_ready_day", "p50_ready_day", "p90_ready_day"):
+        assert getattr(f3, k) == pytest.approx(getattr(f0, k) + 3, abs=1e-9)
+    qc = quotes["cfg_C"]
+    c0 = forecast("cfg_C", demo_activities("cfg_C", qc), qc, target_day=21, seed=7)
+    c3 = forecast("cfg_C", demo_activities("cfg_C", qc, release_day=3), qc, target_day=21, seed=7)
+    assert c3.prob_ready_by_target < c0.prob_ready_by_target
+    assert c0.p50_ready_day < c3.p50_ready_day <= c0.p50_ready_day + 3
+
 def test_schedule_rejects_cycles():
     acts = [ScheduleActivity(id="x", name="x", duration_days=1, predecessors=["y"]),
             ScheduleActivity(id="y", name="y", duration_days=1, predecessors=["x"])]
@@ -134,6 +163,23 @@ def test_lifecycle_hand_calc():
     missing = lifecycle_cost({"Low": None}, {"Low": 1500}, 9.0, 0.1, 10)
     assert missing.annual_energy_kwh is None and missing.missing
 
+
+
+def test_ranking_when_no_one_is_likely_by_target_prefers_the_better_chance():
+    """Board L32 numbers (release on day 3): A is cheaper but P50 day 51 and 0 % by day 21; C costs 10,000 more,
+    P50 day 23, 20 % by day 21. Both are on the Pareto front (cost vs time) and neither is likely by the target, so
+    the better chance (then the earlier P50) ranks first, not the saving. When both are likely, cost still wins."""
+    a = {"candidate_id": "cfg_A", "classification": "DIRECT_EQUIVALENT", "installed_total_inr": 280000,
+         "lifecycle_inr": 900000, "p50_ready_day": 51.21, "open_risks": 1, "prob_ready_by_target": 0.0}
+    c = {"candidate_id": "cfg_C", "classification": "CONDITIONAL_EQUIVALENT", "installed_total_inr": 290000,
+         "lifecycle_inr": 900000, "p50_ready_day": 23.26, "open_risks": 2, "prob_ready_by_target": 0.202}
+    r = rank([a, c])
+    assert set(r["pareto_front"]) == {"cfg_A", "cfg_C"}
+    assert [x["candidate_id"] for x in r["ranked"]] == ["cfg_C", "cfg_A"]
+    both_likely = rank([{**a, "prob_ready_by_target": 0.9}, {**c, "prob_ready_by_target": 0.95}])
+    assert [x["candidate_id"] for x in both_likely["ranked"]] == ["cfg_A", "cfg_C"]   # both likely: cheaper first
+    same_chance = rank([{**a, "prob_ready_by_target": 0.1}, {**c, "prob_ready_by_target": 0.1}])
+    assert [x["candidate_id"] for x in same_chance["ranked"]] == ["cfg_C", "cfg_A"]   # then the earlier P50
 
 def test_ranking_constraints_first_then_pareto():
     cands = [

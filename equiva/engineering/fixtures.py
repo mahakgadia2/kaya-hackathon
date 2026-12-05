@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Optional
 
 from equiva.schemas import (DataProvenance, EvidenceReference, ExtractionMethod, ModificationPlan,
                             ProjectSystemModel, PumpConfiguration, Requirement)
@@ -92,13 +93,21 @@ def demo_quotes() -> dict[str, "QuoteRevision"]:
     return out
 
 
-def demo_activities(candidate_id: str, quote) -> list:
+# The demo walk (tests/integration/test_demo_21_steps.py) reaches the purchase decision on simulated day 3, and since
+# board L27 the app counts readiness from that release day. Callers that should show the app's numbers (the Amber
+# stand-in, its console, the MCP demo client) pass this; spec §15's own figures (A d38, C d18) assume day 0.
+DEMO_RELEASE_DAY = 3
+
+
+def demo_activities(candidate_id: str, quote, release_day: Optional[float] = None) -> list:
+    """Schedule activities for one demo candidate. release_day=None: PO released on day 0 (spec §15).
+    release_day=DEMO_RELEASE_DAY: the same schedule the app computes at the day-3 decision."""
     from equiva.commercial.schedule import candidate_activities
     sched = load_project()["schedule"]
     lo, hi = quote.lead_time_days_min, quote.lead_time_days_max
     mid = None if lo is None and hi is None else ((lo if lo is not None else hi) + (hi if hi is not None else lo)) / 2
     return candidate_activities(mid, sched["infrastructure_ready_day"].get(candidate_id), sched["common"],
-                                delivery_min=lo, delivery_max=hi)
+                                delivery_min=lo, delivery_max=hi, release_day=release_day)
 
 
 def demo_clarified_config(candidate_id: str = "cfg_C") -> PumpConfiguration:
