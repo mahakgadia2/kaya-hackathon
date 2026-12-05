@@ -150,7 +150,7 @@ All 26 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 | **Spec & submittal compliance** | `review_submittal` | Line by line: COMPLIES / DEVIATES / MISSING, citing the spec page **and** the datasheet page. Undeclared deviations are flagged. |
 | **Nameplate reader (photo)** | `read_nameplate` | Vision model plus deterministic plausibility checks. Blurred or implausible fields go to a person. |
 | **Product discovery** | `discover_candidates` | Returns match reasons **and** shortfalls; never silently drops an option. |
-| **Engineering verification** | `verify_operating_envelope`, `check_equipment_interfaces`, `verify_candidate` | Operating point in every scenario, NPSH, motor loading across the envelope, electrical / mechanical / material interfaces. Analyses not implemented are reported as UNKNOWN. |
+| **Engineering verification** | `verify_operating_envelope`, `check_equipment_interfaces`, `verify_candidate` | Operating point in every scenario, NPSH, motor loading across the envelope, electrical / mechanical / material interfaces. Analyses not implemented are reported as UNKNOWN. Every verdict is re-checked with the head curve at ±3 %; one that changes is flagged as fragile and sent to a person. |
 | **Counterfactual repair** | `evaluate_modification`, `screen_speed_or_impeller_change`, `list_modification_types` | Bounded library. The spool is implemented in full, including new failures it causes. The affinity-law window gives the speed or impeller size to ask the manufacturer about. |
 | **Supplier sourcing** | `discover_vendors`, `generate_rfq`, `process_supplier_reply`, `generate_technical_clarification` | Human approval before anything is sent, with idempotency keys. Replies are treated as untrusted: injection attempts are flagged, duplicates ignored. Questions come from engineering findings. |
 | **Bid leveling** | `level_bids`, `compare_quotations` | Common scope matrix. Excluded scope gets plug costs, labelled as assumptions. Condition flags. Award goes only to technically viable bids. |
@@ -207,7 +207,11 @@ of Equiva's code.
 - **Nominal-duty matching is the risk Equiva removes.** It is how substitutes are commonly screened, and it accepts
   about 1 in 5 incompatible pumps.
 - **The LLM-only baseline is cautious but slow.** It abstains on nearly half the cases, at about 15.6 s per case
-  against about 31 ms for Equiva.
+  against about 57 ms for Equiva.
+- **Confidence is measured, not asserted.** [`docs/CALIBRATION.md`](docs/CALIBRATION.md): under random ±5 % input
+  perturbations, verdicts scored ≥ 0.70 flip 2.1 % of the time against 9.1 % for lower-scored decided verdicts. The
+  first measurement showed the opposite (all accept ↔ reject flips were in the high band); we fixed the scoring
+  and kept both measurements in the report.
 - **Integration test:** all 21 steps of the demo pass end to end through the REST API (`tests/integration/`).
 
 ## 9. Models, cost and latency
@@ -217,7 +221,7 @@ of Equiva's code.
 | Spec extraction (4-page spec) | gemini-2.5-flash | 7.1 s, 1,226 input / 2,728 output tokens | free tier, $0 measured |
 | Nameplate reading (photo) | gemini-2.5-flash (vision) | 5.6 s, 1,329 / 702 tokens | free tier, $0 measured |
 | LLM-only baseline (benchmark) | gemini-3.5-flash | 15.6 s mean per case | free tier, $0 measured |
-| Engineering, commercial, governance, ranking | none (deterministic) | ~31 ms per candidate verification | $0 |
+| Engineering, commercial, governance, ranking | none (deterministic) | ~57 ms per candidate verification (three runs: as documented, head −3 %, head +3 %) | $0 |
 | Amber stand-in, scripted (21 MCP calls over stdio) | none | 4.6 s total | $0 |
 
 - Every model call is logged with model, tokens, latency and a cost note (agent activity tab; `AgentExecutionLog`).

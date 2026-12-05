@@ -100,15 +100,16 @@ def _near(x: float, thr: float, rel: float = GUARD) -> bool:
     return abs(x - thr) <= rel * max(abs(thr), 1e-9)
 
 
-def ground_truth(p: dict) -> Truth:
-    """Label from closed form. Raises _Borderline when any decisive quantity is within GUARD of a threshold."""
+def ground_truth(p: dict, guard: float = GUARD, npsh_guard: float = NPSH_GUARD_M) -> Truth:
+    """Label from closed form. Raises _Borderline when any decisive quantity is within `guard` (relative) /
+    `npsh_guard` (m) of a threshold. guard=0 keeps borderline cases (used by the calibration study)."""
     lo, hi = p["q_min_valid"], p["q_max_valid"]
     fails, unknown_critical, reasons = [], [], []
     q: dict[str, Optional[float]] = {}
     for name, k, (qmin, qmax) in zip(SCEN, p["K"], p["ranges"]):
         qs = math.sqrt((p["H0"] - p["hs"]) / (p["a"] + k))
         for edge in (lo, hi, qmin, qmax):
-            if _near(qs, edge):
+            if _near(qs, edge, guard):
                 raise _Borderline(f"{name}: Q {qs:.2f} near {edge}")
         if not lo <= qs <= hi:
             q[name] = None
@@ -123,7 +124,7 @@ def ground_truth(p: dict) -> Truth:
             unknown_critical.append(f"npsh[{name}]")
         else:
             margin = _npsha(p["p_abs"], qs) - _poly(p["npshr"], qs)
-            if abs(margin - p["npsh_margin"]) <= NPSH_GUARD_M:
+            if abs(margin - p["npsh_margin"]) <= npsh_guard and npsh_guard > 0:
                 raise _Borderline(f"{name}: NPSH margin {margin:.2f} near {p['npsh_margin']}")
             if margin < p["npsh_margin"]:
                 fails.append(f"npsh[{name}]")
@@ -136,7 +137,7 @@ def ground_truth(p: dict) -> Truth:
         n = 2001
         pmax = max(_shaft_kw(p, a + (b - a) * i / (n - 1)) for i in range(n))
         limit = p["motor_kw"] * p["sf"]
-        if _near(pmax, limit):
+        if guard > 0 and _near(pmax, limit, guard):
             raise _Borderline(f"shaft {pmax:.2f} near {limit}")
         if pmax > limit:
             fails.append("motor")
@@ -253,8 +254,10 @@ def build(cid: str, p: dict, head_form: str) -> tuple[PumpConfiguration, Project
     return cfg, sysm.model_copy(update={"scenarios": scen, "suction": suction, "requirements": reqs})
 
 
-def generate(n: int = 100, seed: int = 2026, kinds: Optional[list[str]] = None) -> list[Case]:
-    """n cases cycling through the trap kinds; head curves alternate polynomial / tabulated (1 in 3)."""
+def generate(n: int = 100, seed: int = 2026, kinds: Optional[list[str]] = None, guard: float = GUARD,
+             npsh_guard: float = NPSH_GUARD_M) -> list[Case]:
+    """n cases cycling through the trap kinds; head curves alternate polynomial / tabulated (1 in 3).
+    guard=0, npsh_guard=0 keep cases that sit right at a threshold (calibration study)."""
     rng = random.Random(seed)
     kinds = kinds or KINDS
     out: list[Case] = []
@@ -263,7 +266,7 @@ def generate(n: int = 100, seed: int = 2026, kinds: Optional[list[str]] = None) 
         kind = kinds[len(out) % len(kinds)]
         p = _params(rng, kind)
         try:
-            truth = ground_truth(p)
+            truth = ground_truth(p, guard, npsh_guard)
         except _Borderline:
             continue
         cid = f"gen_{seed}_{len(out):04d}"

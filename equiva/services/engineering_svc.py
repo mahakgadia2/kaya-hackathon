@@ -10,7 +10,7 @@ from typing import Optional
 
 import numpy as np
 
-from equiva.engineering import affinity, confidence
+from equiva.engineering import affinity, confidence, stability
 from equiva.engineering.curves import get_curve
 from equiva.engineering.interfaces import check_interfaces
 from equiva.engineering.modifications import LIBRARY, ModificationNotImplemented, evaluate_spool, get_type
@@ -47,7 +47,8 @@ def _label(cfg: PumpConfiguration) -> str:
 # ----------------------------------------------------------------------------- shared helpers
 
 def _quality(config: PumpConfiguration, system: ProjectSystemModel, ops: list[OperatingPoint],
-             checks: list[Check], not_specified: list[str]) -> confidence.EvidenceQuality:
+             checks: list[Check], not_specified: list[str],
+             stab: Optional[stability.Stability] = None) -> confidence.EvidenceQuality:
     prov = config.provenance
     authority = {DataProvenance.REAL_SOURCE: 1.0, DataProvenance.USER_PROVIDED: 1.0}.get(prov, 0.5)
     mand = [c for c in checks if c.mandatory and c.category != "unsupported"]
@@ -83,11 +84,17 @@ def _quality(config: PumpConfiguration, system: ProjectSystemModel, ops: list[Op
             sc = next((s for s in system.scenarios if s.name == c.scenario), None)
             if sc and (confidence.near(q, sc.q_min) or confidence.near(q, sc.q_max)):
                 near = True
-    uncertainty = 0.5 if near else 1.0
+        # rubric: "within 2 % of a threshold" applies to every mandatory numeric limit, not only flow
+        if c.category == "motor" and c.mandatory and c.margin is not None and c.required:
+            limit = _first_number(c.required)
+            if limit and abs(c.margin) < 0.02 * limit:
+                near = True
+    spans = stab is not None and not stab.stable
+    uncertainty = 0.0 if spans else (0.5 if near else 1.0)
     return confidence.score({"source_authority": authority, "completeness": completeness,
                              "extraction_verification": extraction, "configuration_consistency": consistency,
                              "model_applicability": applic, "known_uncertainty": uncertainty},
-                            provenance=prov, near_threshold=near)
+                            provenance=prov, near_threshold=near or spans)
 
 
 def _findings(config: PumpConfiguration, checks: list[Check]) -> list[Finding]:
@@ -194,9 +201,20 @@ def check_equipment_interfaces(configuration: PumpConfiguration, system: Project
         execution_time_ms=t["ms"], model_used=None)
 
 
+def _first_number(text: str) -> Optional[float]:
+    import re
+    m = re.search(r"[-+]?\d+(?:\.\d+)?", text)
+    return float(m.group()) if m else None
+
+
 def _verify_response(tool: str, configuration: PumpConfiguration, system: ProjectSystemModel,
-                     result: EngineeringResult, assumptions: list[str], ns: list[str], ms: float) -> ToolResponse:
-    q = _quality(configuration, system, result.operating_points, result.checks, ns)
+                     result: EngineeringResult, assumptions: list[str], ns: list[str], ms: float,
+                     stab: Optional[stability.Stability] = None) -> ToolResponse:
+    q = _quality(configuration, system, result.operating_points, result.checks, ns, stab)
+    if stab is not None:
+        result.calculated_values["verdict_stable_head_pm3pct"] = stab.stable
+        assumptions = assumptions + [f"Sensitivity: {stab.reason()} (ENGINEERING_ASSUMPTION ±"
+                                     f"{stab.tolerance:.0%} head)"]
     findings = _findings(configuration, result.checks)
     cls = result.classification
     biz = {
@@ -234,8 +252,10 @@ def verify_candidate(configuration: PumpConfiguration, system: ProjectSystemMode
     t: dict = {}
     with timed(t):
         v = verify(configuration, system)
+        stab = stability.check(lambda cfg: verify(cfg, system).result.classification, configuration,
+                               v.result.classification)
     return _verify_response("verify_candidate", configuration, system, v.result, v.assumptions, v.not_specified,
-                            t["ms"])
+                            t["ms"], stab)
 
 
 def evaluate_modification(configuration: PumpConfiguration, system: ProjectSystemModel,
@@ -260,6 +280,8 @@ def evaluate_modification(configuration: PumpConfiguration, system: ProjectSyste
     try:
         with timed(t):
             e = evaluate_spool(configuration, system, modification)
+            stab = stability.check(lambda cfg: evaluate_spool(cfg, system, modification).after.classification,
+                                   configuration, e.after.classification)
     except (ModificationNotImplemented, ValueError) as exc:
         return ToolResponse(tool_name="evaluate_modification", candidate_id=configuration.id,
                             configuration_revision=configuration.revision, status=ToolStatus.ERROR,
@@ -273,7 +295,7 @@ def evaluate_modification(configuration: PumpConfiguration, system: ProjectSyste
     head, _ = get_curve(configuration, "head")
     ops_plot = _plot(configuration, system, e.after.operating_points,
                      k_to_m3h(e.delta_k, e.k_flow_unit)) if head else {}
-    resp = _verify_response("evaluate_modification", configuration, system, e.after, e.assumptions, [], t["ms"])
+    resp = _verify_response("evaluate_modification", configuration, system, e.after, e.assumptions, [], t["ms"], stab)
     findings = list(resp.findings)
     for nf in e.new_failures:
         findings.append(Finding(severity="blocking", message=f"New failure caused by the modification: {nf}",
