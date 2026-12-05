@@ -664,6 +664,24 @@ def process_message(case_id: str, message_id: str, force_fixture: bool = False) 
             verify_candidates(case_id, reason="quotations received")
         if res.get("quote_changes"):
             summary["quote_changes"] = res["quote_changes"]
+    # Living case: once cost/readiness has been computed, any new supplier information refreshes it, so nobody
+    # decides on stale numbers (e.g. a motor swap that pushes the installed cost over budget).
+    with db.session() as s:
+        had_commercial = bool(s.get(db.ProcurementCase, case_id).extras.get("commercial"))
+    if had_commercial and (res.get("quote") is not None or summary.get("config_change")
+                           or summary.get("configuration_updated")):
+        cm = run_commercial(case_id)
+        c = (cm.get("candidates") or {}).get(cand_id) or {}
+        ic = ((c.get("installed_cost") or {}).get("result") or {})
+        summary["commercial_refreshed"] = {"installed_total_inr": ic.get("installed_total_inr")}
+        with db.session() as s:
+            case = s.get(db.ProcurementCase, case_id)
+            tot = ic.get("installed_total_inr")
+            if tot is not None and case.budget_inr is not None and tot > case.budget_inr:
+                for rl in ("MANAGER", "PROCUREMENT"):
+                    _notify(s, case_id, rl, f"{label}: installed cost now INR {tot:,} after the supplier's change - "
+                                            f"over the INR {case.budget_inr:,} budget.")
+                s.commit()
     return _jsonable(summary)
 
 

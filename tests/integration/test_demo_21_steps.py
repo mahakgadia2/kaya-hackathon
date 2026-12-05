@@ -130,5 +130,11 @@ def test_demo_21_steps(client):
     case = client.get(f"/api/cases/{cid}").json()
     assert case["state"] in ("ENGINEERING_REVIEW", "MANAGER_APPROVAL_PENDING")
     assert ops(case, C)[1]["configuration_revision"] == 3
+    # cost refreshes automatically: 242,000 equipment + 20,000 install/commissioning + 40,000 spool = 302,000,
+    # now over the 300,000 budget -> the manager is told, nobody decides on stale numbers
+    assert ev[0]["commercial_refreshed"]["installed_total_inr"] == 302000
+    assert case["commercial"]["candidates"][C]["installed_cost"]["result"]["installed_total_inr"] == 302000
+    notes = client.get(f"/api/notifications?role=MANAGER&case_id={cid}").json()
+    assert any("over the INR 300,000 budget" in n["message"] for n in notes)
     # the dossier renders from persisted records
     assert client.get(f"/api/cases/{cid}/dossier.html").status_code == 200

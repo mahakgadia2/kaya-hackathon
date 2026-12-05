@@ -148,6 +148,10 @@ The state moves back to review, and C is now at **config rev 3**.
 > "After the order, the supplier swaps in a bigger motor. The approvals were for the old configuration, so they're
 > void and the case reopens. An approval never carries over to equipment nobody checked."
 
+Then switch to **Manager**. Cost and readiness refreshed on their own. C's installed cost is now **₹3,02,000, over
+the ₹3,00,000 budget**, and the bell shows the over-budget notice.
+> "And the new price is already in the manager's numbers. It just went over budget, so it comes back to them."
+
 ### 4:35 – 5:00 · Why you can trust it
 
 **Screen:** `docs/RESULTS.md` table, then README §9–10.
@@ -174,7 +178,7 @@ The state moves back to review, and C is now at **config rev 3**.
 | 12–13 Clarification | Engineering analysis › C | **Draft clarification request** → **Approve & send** → sidebar **Advance clock +1 day** |
 | 14 Cost & readiness | Manager › Decision overview | **Run cost & readiness analysis** |
 | 15 Recommend | Engineer › Recommendation (C) | **Recommend (technical approval)** |
-| 16 Manager approves | Manager › Decision overview | (show **Try approving B** refused) → **Approve expenditure for C** |
+| 16 Manager approves | Manager › Decision overview | **Try approving B** (refused; visible before or after the recommendation) → **Approve expenditure for C** |
 | 17 Release blocked | Procurement › Purchase order | **Verify quote & terms** → **Draft PO** → **Authorise release** (blocked) |
 | 18 Clearances | Engineer › Engineering analysis › C | **Record clearance for all open UNKNOWN items**; Recommendation › **Approve modification** |
 | 19–20 Release | Procurement › Purchase order | **Authorise release** → simulated PO released |

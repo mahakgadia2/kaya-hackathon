@@ -318,8 +318,10 @@ VIEWS.overview = async el => {
     <div class="actions" style="margin-top:8px"><button class="btn primary" onclick="approval('COMMERCIAL','APPROVED','${rec.id}', this)">Approve expenditure for ${esc(rec.label)}</button>
     <button class="btn danger" onclick="approval('COMMERCIAL','REJECTED','${rec.id}', this)">Reject</button>
     <button class="btn" onclick="approval('COMMERCIAL','RETURNED_FOR_REVISION','${rec.id}', this)">Request engineering revision</button></div>
-    <div class="actions">${cands().filter(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote).map(x => `<button class="btn small" onclick="approval('COMMERCIAL','APPROVED','${x.id}', this)">Try approving ${esc(x.label)} (cheapest, incompatible)</button>`).join('')}</div>
   </div>` : '<div class="card"><div class="empty">Waiting for the engineering recommendation.</div></div>'}
+  ${cands().some(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote) ? `<div class="card"><h3>Approve a different option?</h3>
+    <div class="small muted">Spend on an option engineering found incompatible is refused by the backend, whatever its price.</div>
+    <div class="actions" style="margin-top:8px">${cands().filter(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote).map(x => `<button class="btn small" onclick="approval('COMMERCIAL','APPROVED',${jsArg(x.id)}, this)">Try approving ${esc(x.label)} (cheapest, incompatible)</button>`).join('')}</div></div>` : ''}
   ${approvalsTable()}`;
 };
 
