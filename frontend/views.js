@@ -412,6 +412,7 @@ VIEWS.po = async el => {
   let gate = null; try { gate = await api(`/api/cases/${c.id}/release-gate`); } catch (e) {}
   const rfqs = await api(`/api/cases/${c.id}/rfqs`);
   const selRfq = sel && rfqs.find(r => r.candidate_id === sel.id && r.kind === 'rfq');
+  let ho = null; try { ho = await api(`/api/cases/${c.id}/order-handoff`); } catch (e) {}
   el.innerHTML = stepsBar() + `<div class="card"><h3>Purchase order <span class="tag sim">simulated — never sent</span></h3>
     ${sel ? `<div class="kv"><div>Selected configuration</div><div>${esc(sel.label)} · <span class="mono">${esc(sel.configuration.configuration_code)}</span> (rev ${sel.configuration_revision})</div>
       <div>Quote</div><div>${sel.quote ? `${inr(sel.quote.unit_price_inr)} · rev ${sel.quote.revision} · valid to day ${sel.quote.validity_until_day ?? '—'} (today: day ${c.project.sim_day})` : '—'}</div>
@@ -428,6 +429,7 @@ VIEWS.po = async el => {
       `<div class="callout ${gate.result.allowed ? 'good' : 'bad'}">${gate.result.allowed ? 'All release conditions met.' : '<b>Release blocked by backend gate:</b>'}<ul>${(gate.result.blocking_reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`) : ''}
     ${c.purchase_orders.map(p => `<div class="card" style="padding:8px 10px">${pill(p.status)} <b class="mono">${esc(p.id)}</b> · ${esc(p.configuration_code)} · ${inr(p.unit_price_inr)} × ${p.quantity} <div class="small muted">${esc(p.note || '')} ${p.voided_reason ? '· voided: ' + esc(p.voided_reason) : ''}</div></div>`).join('')}
   </div>
+  ${ho ? handoffCard(ho) : ''}
   ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status)) ? receiptCard(c) : ''}
   <div class="card"><h3>Delivery commitments & supplier changes</h3><div class="small muted">Demo control: make the simulated supplier of the selected candidate send an unsolicited change (e.g. a different motor). Equiva detects the material change, voids affected approvals and reopens the case.</div>
     <div class="actions" style="margin-top:8px">${selRfq ? `<button class="btn danger" onclick="act(this, () => api('/api/cases/${c.id}/supplier-event', {method:'POST', body:{rfq_id:'${selRfq.id}', trigger:'post_approval_change'}}), r => 'Supplier change processed: ' + ((r[0] && r[0].impact && r[0].impact.voided.length) || 0) + ' approval(s) voided')">Simulate supplier configuration change</button>` : '<span class="muted small">Needs a selected candidate with an RFQ.</span>'}</div></div>
@@ -487,6 +489,39 @@ function receiptCard(c) {
     ${last ? `<div class="callout ${last.result === 'CONFORMS' ? 'good' : last.result === 'NONCONFORMING' ? 'bad' : 'warn'}"><b>${esc(last.result)}</b> · checked by ${esc(last.by)} (${esc(last.mode)})</div>
       <table><tr><th>Field</th><th>Approved</th><th>Delivered</th><th>Status</th><th>Note</th></tr>${last.lines.map(l => `<tr><td>${esc(l.field)}${l.critical ? '' : ' <span class="muted small">(non-critical)</span>'}</td><td>${esc(l.approved ?? '—')}</td><td>${esc(l.delivered ?? '—')}</td><td>${pill(l.status)}</td><td class="small">${esc(l.note)}</td></tr>`).join('')}</table>` : ''}
   </div>`;
+}
+/* L35: what the buying agent (e.g. Amber) gets from Equiva: the exact order, or why nothing may be ordered yet. */
+const HO_PILL = {READY: ['PASS', 'ready to order'], BLOCKED: ['FAIL', 'blocked'], ALREADY_ORDERED: ['PASS', 'already ordered'],
+  CHANGED_AFTER_ORDER: ['FAIL', 'changed after order']};
+function handoffCard(h) {
+  const [cls, label] = HO_PILL[h.status] || ['UNKNOWN', h.status];
+  const o = h.order, d = h.deadlines;
+  const li = xs => `<ul class="small">${xs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  let body = '';
+  if (h.status === 'BLOCKED' || h.status === 'CHANGED_AFTER_ORDER') {
+    body = (h.changes_since_order ? `<table><tr><th>Field</th><th>Ordered</th><th>Now offered</th></tr>${Object.entries(h.changes_since_order).map(([k, v]) =>
+        `<tr><td>${esc(k)}</td><td>${esc(v.ordered)}</td><td>${pill('FAIL', esc(v.now_offered))}</td></tr>`).join('')}</table>` : '')
+      + `<div class="small"><b>${h.status === 'BLOCKED' ? 'Nothing to order yet.' : 'The supplier changed the unit after the order.'}</b> The handoff carries no order lines until every gate passes. Who has to act:</div>`
+      + (h.next_steps || []).map(s => `<div class="small" style="margin-top:6px"><b>${esc(s.role.toLowerCase())}</b>${li(s.must_resolve)}</div>`).join('');
+  }
+  if (o) {
+    body += `${h.note ? `<div class="callout">${esc(h.note)}</div>` : ''}
+      <div class="kv"><div>Supplier</div><div>${esc(o.supplier.name)} <span class="small mono">${esc(o.supplier.contact_email || '')}</span></div>
+        <div>Quote</div><div class="small">${esc(o.quote.quote_id)} rev ${o.quote.revision} · valid to day ${o.quote.valid_until_day ?? '—'}</div>
+        <div>Item</div><div class="small">${o.item.quantity} × <span class="mono">${esc(o.item.configuration_code)}</span> (rev ${o.item.configuration_revision})<br>${esc(o.item.description)}</div>
+        <div>Price</div><div class="small">${inr(o.price.unit_price_inr)} ${esc(o.price.tax_basis || '')}</div>
+        <div>Reservation</div><div class="small">${esc(reservationText(o.reservation, d.today))}</div>
+        <div>Decide by</div><div>${d.decide_by_day != null ? `<b>day ${d.decide_by_day}</b> <span class="small muted">(${esc(d.decide_by_basis)}; today day ${d.today})</span>` : '—'}</div></div>
+      ${d.warnings.length ? `<div class="callout warn small">${d.warnings.map(esc).join('<br>')}</div>` : ''}
+      <h3 style="margin-top:10px">Clauses for the purchase order</h3>${li(h.po_clauses)}
+      ${h.open_points_before_signing.length ? `<h3>Open points before signing</h3>${li(h.open_points_before_signing)}` : ''}
+      ${h.internal_conditions.length ? `<details><summary class="small">Buyer-side conditions (${h.internal_conditions.length})</summary>${li(h.internal_conditions)}</details>` : ''}
+      <details><summary class="small">Goods-receipt checklist</summary><div class="small muted">${esc(h.goods_receipt.how)}</div>
+        <table>${Object.entries(h.goods_receipt.approved_configuration).map(([k, v]) => `<tr><td class="small">${esc(k)}</td><td class="small mono">${esc(v ?? '—')}</td></tr>`).join('')}</table></details>`;
+  }
+  return `<div class="card"><h3>Order handoff <small>what the buying agent (e.g. Amber) receives over MCP: prepare_order_handoff</small> ${pill(cls, label)}</h3>
+    <div class="small muted">${esc(h.label)}</div>${body}
+    <div class="actions" style="margin-top:8px"><a class="btn small" href="/api/cases/${esc(h.case_id)}/order-handoff" target="_blank" rel="noopener">Open handoff JSON</a></div></div>`;
 }
 async function checkReceipt(btn) {
   const fields = {};

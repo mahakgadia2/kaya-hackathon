@@ -70,6 +70,8 @@ TOOLS: list[Callable] = [
     governance_svc.diff_quote,
     # Reports
     product_svc.generate_substitution_dossier,
+    # Handoff to the buying agent: what exactly to order, or why not yet (board L35; never places an order)
+    product_svc.prepare_order_handoff,
 ]
 
 def _safe(fn: Callable) -> Callable:

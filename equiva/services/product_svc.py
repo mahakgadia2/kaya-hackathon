@@ -241,6 +241,32 @@ def generate_substitution_dossier(case_id: str, candidate_id: str) -> ToolRespon
                         assumptions=[d["banner"]], requires_human_review=True, execution_time_ms=_ms(t0))
 
 
+# ---- Handoff to the buying agent (board L35) -----------------------------------------------------------
+def prepare_order_handoff(case_id: str, candidate_id: Optional[str] = None) -> ToolResponse:
+    """What exactly to order, from whom, on what terms, and by when - or why nothing may be ordered yet.
+
+    Call this before placing a purchase order for a substitute. status READY carries the order package (supplier,
+    quote revision, exact configuration, PO clauses that lock the configuration, decide-by day, approvals, goods-
+    receipt checklist). BLOCKED carries no order lines, only the blocking reasons and which role must act.
+    ALREADY_ORDERED means do not order again; CHANGED_AFTER_ORDER means the supplier changed the unit after the order.
+    Equiva never places the order itself."""
+    from equiva.reports import handoff
+    t0 = time.perf_counter()
+    try:
+        h = handoff.build(case_id, candidate_id)
+    except KeyError as e:
+        return ToolResponse(tool_name="prepare_order_handoff", status=ToolStatus.ERROR, errors=[str(e)])
+    ready = h["status"] in ("READY", "ALREADY_ORDERED")
+    findings = [Finding(severity="blocking", message=r) for r in h.get("blocking_reasons", [])]
+    findings += [Finding(severity="warning", message=w) for w in ((h.get("deadlines") or {}).get("warnings") or [])]
+    return ToolResponse(tool_name="prepare_order_handoff", candidate_id=h.get("candidate_id"),
+                        configuration_revision=h.get("configuration_revision"),
+                        status=ToolStatus.OK if ready else ToolStatus.NEEDS_HUMAN, result=h, findings=findings,
+                        evidence=[EvidenceReference.model_validate(e) for e in h.get("evidence", [])],
+                        assumptions=[h["label"]], missing_information=list(h.get("blocking_reasons", [])),
+                        requires_human_review=True, execution_time_ms=_ms(t0))
+
+
 # ---- Document understanding: pump-curve charts ------------------------------------------------------
 def digitize_pump_curve(image_path: str, rated_flow: Optional[float] = None, rated_head: Optional[float] = None,
                         shutoff_head: Optional[float] = None) -> ToolResponse:

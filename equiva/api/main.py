@@ -332,6 +332,16 @@ def clarify(case_id: str, cid: str, x_demo_role: Optional[str] = Header(None), x
     return {"rfq_id": r.id, "status": r.status, **r.payload}
 
 
+@app.get("/api/cases/{case_id}/order-handoff")
+def order_handoff(case_id: str, candidate_id: Optional[str] = None):
+    """L35: the package a buying agent (e.g. Amber) needs to place the order - or why nothing may be ordered yet."""
+    from equiva.reports import handoff
+    try:
+        return handoff.build(case_id, candidate_id)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
 @app.post("/api/cases/{case_id}/candidates/{cid}/hold")
 def request_hold(case_id: str, cid: str, x_demo_role: Optional[str] = Header(None),
                  x_demo_user: Optional[str] = Header(None)):
