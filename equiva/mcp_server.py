@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import argparse
 import functools
+import os
+import sys
 from typing import Callable
 
 from mcp.server.mcpserver import MCPServer
@@ -84,6 +86,21 @@ def _safe(fn: Callable) -> Callable:
 
 for fn in TOOLS:
     server.tool()(_safe(fn))
+
+
+def stdio_server_params():
+    """How a local MCP client (the stand-in, the demo client, tests) starts this server over stdio.
+
+    The MCP SDK gives a stdio child process only a minimal default environment, so a parent's GEMINI_*/EQUIVA_*
+    settings would be dropped and the child would read .env on its own. That is how a test that blanked the key
+    could still reach a live model. They are passed through explicitly: what the parent decided, the server uses.
+    """
+    from mcp import StdioServerParameters
+    from mcp.client.stdio import get_default_environment
+
+    from equiva.config import REPO_ROOT
+    env = get_default_environment() | {k: v for k, v in os.environ.items() if k.startswith(("GEMINI_", "EQUIVA_"))}
+    return StdioServerParameters(command=sys.executable, args=["-m", "equiva.mcp_server"], cwd=str(REPO_ROOT), env=env)
 
 
 def main() -> None:

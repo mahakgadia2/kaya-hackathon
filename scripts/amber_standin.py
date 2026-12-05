@@ -28,13 +28,14 @@ import time
 from pathlib import Path
 from typing import Any, Optional
 
-from mcp import ClientSession, StdioServerParameters
+from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from equiva import config  # noqa: E402
+from equiva.mcp_server import stdio_server_params  # noqa: E402
 from equiva.engineering.fixtures import (demo_activities, demo_clarified_config, demo_quotes,  # noqa: E402
                                          demo_spool_plan, load_catalogue, load_project, load_system)
 
@@ -420,7 +421,7 @@ async def main() -> int:
     print(f"Mode: {mode}" + ("" if mode == "gemini" or a.scripted else " (no GEMINI_API_KEY/GEMINI_MODEL — FIXTURE)"))
     ws = Workspace()
     log = CallLog(write_db=not a.no_db, mode=mode)
-    params = StdioServerParameters(command=sys.executable, args=["-m", "equiva.mcp_server"], cwd=str(ROOT))
+    params = stdio_server_params()
     t0 = time.perf_counter()
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:

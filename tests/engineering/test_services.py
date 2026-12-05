@@ -56,14 +56,16 @@ def test_list_modification_types():
 
 
 def test_mcp_stdio_invocation():
-    from mcp import ClientSession, StdioServerParameters
+    from mcp import ClientSession
     from mcp.client.stdio import stdio_client
+
+    from equiva.mcp_server import stdio_server_params
 
     sys.path.insert(0, str(ROOT / "scripts"))
     from mcp_demo_client import _payload, demo_args
 
     async def run():
-        params = StdioServerParameters(command=sys.executable, args=["-m", "equiva.mcp_server"], cwd=str(ROOT))
+        params = stdio_server_params()
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as s:
                 await s.initialize()

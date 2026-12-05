@@ -15,11 +15,12 @@ import json
 import sys
 from pathlib import Path
 
-from mcp import ClientSession, StdioServerParameters
+from mcp import ClientSession
 from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from equiva.mcp_server import stdio_server_params  # noqa: E402
 
 from equiva.engineering.fixtures import (demo_activities, demo_quotes, demo_spool_plan, load_catalogue,  # noqa: E402
                                          load_system)
@@ -82,7 +83,7 @@ async def table(session: ClientSession) -> None:
 
 async def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
-    params = StdioServerParameters(command=sys.executable, args=["-m", "equiva.mcp_server"], cwd=str(ROOT))
+    params = stdio_server_params()
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
