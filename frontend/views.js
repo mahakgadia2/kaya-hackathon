@@ -43,9 +43,9 @@ VIEWS.requirements = async el => {
       <td>${r.mandatory ? 'Mandatory' : '<span class="muted">Preferred</span>'}</td>
       <td>${evLinks(r.evidence)}</td>
       <td>${flag ? `<div class="callout warn small">${esc(r.ambiguity || '')} ${esc(r.conflict || '')}</div>
-          <div class="actions"><input type="text" id="cv_${esc(r.key)}" placeholder="confirmed value" style="width:110px" value="${esc(r.value ?? '')}">
-          <input type="text" id="cu_${esc(r.key)}" placeholder="unit" style="width:60px" value="${esc(r.unit || '')}">
-          <input type="text" id="cn_${esc(r.key)}" placeholder="basis / note" style="width:160px">
+          <div class="actions"><input type="text" id="cv_${esc(r.key)}" aria-label="confirmed value" placeholder="confirmed value" style="width:110px" value="${esc(r.value ?? '')}">
+          <input type="text" id="cu_${esc(r.key)}" aria-label="unit" placeholder="unit" style="width:60px" value="${esc(r.unit || '')}">
+          <input type="text" id="cn_${esc(r.key)}" aria-label="basis / note" placeholder="basis / note" style="width:160px">
           <button class="btn small" onclick="confirmReq(${jsArg(r.key)}, this)">Confirm</button></div>` : pill('PASS', 'clear')}</td></tr>`;
   }).join('');
   const oe = c.original_equipment;
@@ -73,7 +73,7 @@ VIEWS.requirements = async el => {
       ${oe ? `<table><tr><th>Field</th><th>Read</th><th>Confidence</th><th></th></tr>${Object.entries(oe.fields).map(([k, v]) => {
         const conf = oe.field_confidence[k]; const rev = oe.needs_review.includes(k);
         return `<tr><td>${esc(k)}</td><td class="num">${v === null ? '<span class="muted">not legible</span>' : esc(v)}</td><td>${rev ? pill('UNKNOWN', num(conf, 2)) : pill('PASS', num(conf, 2))}</td>
-        <td>${rev ? `<input type="text" id="np_${k}" style="width:90px" placeholder="confirm"> <button class="btn small" onclick="confirmPlate('${k}', this)">Confirm</button>` : ''}</td></tr>`;
+        <td>${rev ? `<input type="text" id="np_${k}" style="width:90px" aria-label="confirm" placeholder="confirm"> <button class="btn small" onclick="confirmPlate('${k}', this)">Confirm</button>` : ''}</td></tr>`;
       }).join('')}</table>${oe.fields.tag && oe.fields.tag !== c.equipment_tag ? `<div class="small muted">Plate photographed on sister unit ${esc(oe.fields.tag)}.</div>` : ''}` : '<div class="empty">No nameplate read yet.</div>'}
     </div>
   </div>`;
@@ -110,11 +110,13 @@ VIEWS.candidates = async el => {
     </div>
     ${cands().length ? `<table><tr><th>Candidate</th><th>Configuration</th><th>Discovery screen</th><th>Submittal</th>${scen.map(s => `<th>${esc(s)}<br><span class="muted">${(c.scenarios.find(x => x.name === s) || {}).q_min}–${(c.scenarios.find(x => x.name === s) || {}).q_max}</span></th>`).join('')}<th>Classification</th><th>Quote</th></tr>
     ${cands().map(x => `<tr class="${x.id === S.ui.cand ? 'sel' : ''}"><td><a onclick="S.ui.cand='${x.id}';S.tab.ENGINEER='analysis';renderTabs()"><b>${esc(x.label)}</b></a></td>
-      <td>${esc(x.configuration.manufacturer)}<br>${esc(x.configuration.model)}<div class="small muted mono">${esc(x.configuration.configuration_code)} · rev ${x.configuration_revision}</div></td>
-      <td class="small">${(x.discovery && x.discovery.match_reasons || []).map(r => '✓ ' + esc(r)).join('<br>')}${(x.discovery && x.discovery.shortfalls || []).map(r => `<div style="color:var(--fail)">✗ ${esc(r)}</div>`).join('')}</td>
-      <td>${x.submittal ? Object.entries(x.submittal.summary).map(([k, v]) => v ? pill(k, `${v} ${k.toLowerCase()}`) : '').join(' ') + (x.submittal.undeclared_deviations.length ? `<div class="small" style="color:var(--fail)">${x.submittal.undeclared_deviations.length} undeclared deviation(s)</div>` : '') : '<span class="muted">—</span>'}</td>
+      <td title="${esc(x.configuration.configuration_code)}">${esc(x.configuration.manufacturer)}<br>${esc(x.configuration.model)}<div class="small muted">revision ${x.configuration_revision}</div></td>
+      <td class="small">${(() => { const ok = (x.discovery && x.discovery.match_reasons) || [], bad = (x.discovery && x.discovery.shortfalls) || [];
+        return (bad.length ? bad.map(r => `<div class="t-fail">✗ ${esc(r)}</div>`).join('') : `<div class="t-pass">${ok.length} criteria met</div>`)
+          + (ok.length ? `<details><summary>${bad.length ? ok.length + ' met' : 'Show'}</summary>${ok.map(r => '✓ ' + esc(r)).join('<br>')}</details>` : ''); })()}</td>
+      <td>${x.submittal ? Object.entries(x.submittal.summary).map(([k, v]) => v ? pill(k, `${v} ${k.toLowerCase()}`) : '').join(' ') + (x.submittal.undeclared_deviations.length ? `<div class="small t-fail">${x.submittal.undeclared_deviations.length} undeclared deviation(s)</div>` : '') : '<span class="muted">—</span>'}</td>
       ${scen.map(s => `<td>${opCell(x, s)}</td>`).join('')}
-      <td>${pill(cleanCls(x.classification))}${x.modification ? '<div class="small muted">with ' + esc(x.modification.type_id) + '</div>' : ''}${!x.engineering_valid && x.invalidated.length ? '<div class="small" style="color:var(--unk)">results invalidated</div>' : ''}</td>
+      <td>${pill(cleanCls(x.classification))}${x.modification ? '<div class="small muted">with ' + esc(x.modification.type_id) + '</div>' : ''}${!x.engineering_valid && x.invalidated.length ? '<div class="small t-unk">results invalidated</div>' : ''}</td>
       <td class="small">${x.quote ? `${inr(x.quote.unit_price_inr)}<br>${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<br><span class="muted">${esc(x.quote.availability)}</span>` : '<span class="muted">—</span>'}</td></tr>`).join('')}</table>` : '<div class="empty">Run discovery after extracting requirements.</div>'}
   </div>`;
 };
@@ -137,7 +139,7 @@ VIEWS.analysis = async el => {
     ${c.invalidated.length ? `<details class="small"><summary>${c.invalidated.length} earlier result(s) invalidated</summary>${c.invalidated.map(i => `<div>${esc(i.reason)}</div>`).join('')}</details>` : ''}
     <div class="actions"><a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/deviation-notice.html?candidate_id=${encodeURIComponent(c.id)}">Deviation notice (draft)</a>
       ${c.is_original ? '' : `<a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/substitution-request.html?candidate_id=${encodeURIComponent(c.id)}">Substitution request (draft)</a>`}</div>
-    <div id="chart" style="height:380px"></div>
+    <div id="chart" style="height:430px"></div>
     <div class="small muted">Operating point = intersection of the pump curve (verified range only, never extrapolated) with each scenario's system curve, solved with a bracketed root finder. Shaded band = allowed flow range of the selected scenario.</div>
     <div class="actions" style="margin-top:6px">Highlight scenario: ${S.data.scenarios.map(s => `<button class="btn small ${S.ui.scn === s.name ? 'primary' : ''}" onclick="S.ui.scn=${jsArg(s.name)};renderTabs()">${esc(s.name)}</button>`).join('')}</div>
     <table><tr><th>Scenario</th><th>Allowed flow</th><th>Operating flow</th><th>Head</th><th>Status</th><th>Note</th></tr>
@@ -151,14 +153,14 @@ VIEWS.analysis = async el => {
       <td>${pill(st)}${k.resolvable_by_modification ? `<div class="small muted">fixable: ${esc(k.resolvable_by_modification)}</div>` : ''}</td>
       <td class="small">${esc(k.message)}<div>${k.spec_evidence.length ? 'Spec: ' + evLinks(k.spec_evidence) : ''}</div><div>${k.submittal_evidence.length ? 'Submittal: ' + evLinks(k.submittal_evidence) : ''}</div>${k.calc_evidence.length ? `<details><summary>calculation</summary>${k.calc_evidence.map(e => esc(e.excerpt)).join('<br>')}</details>` : ''}</td>
       <td>${needsClear ? (cleared.has(cref(k)) ? pill('APPROVED', 'cleared') : `<button class="btn small" onclick="clearance('${c.id}','${esc(cref(k))}', this)">Record clearance</button>`) : ''}</td></tr>`; }).join('')}</table>
-    ${checks.some(k => cleanSt(k.status) === 'UNKNOWN' && !cleared.has(cref(k))) ? `<div class="actions" style="margin-top:8px"><input type="text" id="clrNote" style="flex:1" placeholder="Justification, evidence and authority for the clearance (required)" value="Reviewed by responsible engineer - synthetic demo clearance input">
+    ${checks.some(k => cleanSt(k.status) === 'UNKNOWN' && !cleared.has(cref(k))) ? `<div class="actions" style="margin-top:8px"><input type="text" id="clrNote" style="flex:1" aria-label="Justification, evidence and authority for the clearance (required)" placeholder="Justification, evidence and authority for the clearance (required)" value="Reviewed by responsible engineer - synthetic demo clearance input">
       <button class="btn" onclick="clearAll('${c.id}', this)">Record clearance for all open UNKNOWN items</button></div>` : ''}
     <div class="small muted" style="margin-top:6px">UNKNOWN is never treated as PASS. Unsupported analyses (nozzle loads, pipe stress, foundations, transients, protection coordination) must be cleared by a responsible engineer before release.</div>
   </div>
   ${c.submittal ? `<div class="card"><h3>Submittal compliance <small>vendor datasheet vs specification · ${esc(c.submittal.mode)}</small></h3>
     <table><tr><th>Item</th><th>Specification</th><th>Submittal</th><th>Status</th><th>Declared by vendor?</th><th>Spec source</th><th>Submittal source</th></tr>
     ${c.submittal.lines.map(l => `<tr><td>${esc(l.requirement_key)}</td><td class="small">${esc(l.required)}</td><td class="small">${esc(l.observed || '—')}</td><td>${pill(l.compliance)}</td>
-      <td>${l.deviation_declared_by_vendor === null || l.deviation_declared_by_vendor === undefined ? '' : (l.deviation_declared_by_vendor ? 'yes' : '<b style="color:var(--fail)">NO</b>')}</td><td>${evLinks(l.spec_evidence)}</td><td>${evLinks(l.submittal_evidence)}</td></tr>`).join('')}</table></div>` : ''}
+      <td>${l.deviation_declared_by_vendor === null || l.deviation_declared_by_vendor === undefined ? '' : (l.deviation_declared_by_vendor ? 'yes' : '<b class="t-fail">NO</b>')}</td><td>${evLinks(l.spec_evidence)}</td><td>${evLinks(l.submittal_evidence)}</td></tr>`).join('')}</table></div>` : ''}
   <div class="row">
     <div class="card"><h3>Counterfactual modification</h3>
       <div class="small muted">Bounded library — only implemented types can be evaluated; others are referred to a specialist.</div>
@@ -183,24 +185,46 @@ async function drawChart(c) {
   let env;
   try { env = await api(`/api/cases/${S.caseId}/candidates/${c.id}/envelope`); } catch (e) { $('chart').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
   const r = env.envelope.result || {};
-  const traces = [], shapes = [];
-  const colors = {'Low resistance': '#4b9bb0', 'Nominal': '#1f3b57', 'High resistance': '#c0622b'};
+  const traces = [], shapes = [], notes = [];
+  // Scenarios are ordered (low -> high resistance): one hue, light -> dark (validated ordinal ramp; light end
+  // is under 3:1 on white, so every line is also labelled directly). Status colours stay for the points only.
+  const colors = {'Low resistance': '#5b9be6', 'Nominal': '#2563c4', 'High resistance': '#123a73'};
+  const ink = '#101418', slate = '#66717d', grid = '#eff1f3';
+  const STC = {PASS: '#12773d', FAIL: '#bf2b1d'};
   if (env.baseline && env.baseline.result && env.baseline.result.system_curves) {
     for (const [name, sc] of Object.entries(env.baseline.result.system_curves))
-      traces.push({x: sc.q, y: sc.h, mode: 'lines', name: name + ' (before mod.)', line: {color: colors[name] || '#888', dash: 'dot', width: 1}, opacity: .5, hoverinfo: 'skip'});
+      traces.push({x: sc.q, y: sc.h, mode: 'lines', name: 'Before modification', legendgroup: 'before', showlegend: name.startsWith('Nominal'),
+        line: {color: colors[name] || slate, dash: 'dot', width: 1}, opacity: .45, hoverinfo: 'skip'});
   }
-  if (r.curve_plot) traces.push({x: r.curve_plot.q, y: r.curve_plot.h, mode: 'lines', name: 'Pump curve (verified range)', line: {color: '#0f5f6e', width: 3}});
-  for (const [name, sc] of Object.entries(r.system_curves || {}))
-    traces.push({x: sc.q, y: sc.h, mode: 'lines', name: 'System: ' + name + (env.with_modification ? ' (+spool)' : ''), line: {color: colors[name] || '#888', dash: 'dash'}});
+  if (r.curve_plot) traces.push({x: r.curve_plot.q, y: r.curve_plot.h, mode: 'lines', name: 'Pump curve (verified range)',
+    line: {color: ink, width: 2.5}, hovertemplate: 'Pump: %{x:.1f} m³/h, %{y:.1f} m<extra></extra>'});
+  for (const [name, sc] of Object.entries(r.system_curves || {})) {
+    traces.push({x: sc.q, y: sc.h, mode: 'lines', name: name + (env.with_modification ? ' (with spool)' : ''),
+      line: {color: colors[name] || slate, dash: 'dash', width: 2}, hovertemplate: name + ': %{x:.1f} m³/h, %{y:.1f} m<extra></extra>'});
+    const i = sc.q.length - 1;
+    if (i >= 0) notes.push({x: sc.q[i], y: sc.h[i], xanchor: 'left', yanchor: 'middle', xshift: 6, showarrow: false,
+      text: name.replace(' resistance', ''), font: {color: '#3f4a55', size: 12}});
+  }
   const ops = r.operating_points || [];
-  traces.push({x: ops.map(o => o.q_m3h), y: ops.map(o => o.h_m), mode: 'markers+text', name: 'Operating points',
-    text: ops.map(o => o.q_m3h ? o.q_m3h.toFixed(2) : ''), textposition: 'top left',
-    marker: {size: 11, color: ops.map(o => cleanSt(o.status) === 'PASS' ? '#17794a' : cleanSt(o.status) === 'FAIL' ? '#b42318' : '#946200'), line: {color: '#fff', width: 1}}});
+  traces.push({x: ops.map(o => o.q_m3h), y: ops.map(o => o.h_m), mode: 'markers+text', name: 'Operating points (dot = check status)',
+    text: ops.map(o => o.q_m3h ? o.q_m3h.toFixed(2) : ''), textposition: 'top left', textfont: {color: ink, size: 12},
+    hovertemplate: ops.map(o => `${o.scenario}: %{x:.2f} m³/h at %{y:.2f} m (${cleanSt(o.status)})<extra></extra>`),
+    marker: {size: 10, color: ops.map(o => STC[cleanSt(o.status)] || '#9a5b00'), line: {color: '#fff', width: 2}}});
   const scn = S.data.scenarios.find(s => s.name === S.ui.scn) || S.data.scenarios.find(s => s.name.startsWith('High'));
-  if (scn) shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0: scn.q_min, x1: scn.q_max, y0: 0, y1: 1, fillcolor: colors[scn.name] || '#999', opacity: .1, line: {width: 0}});
-  if (r.curve_plot) shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0: 0, x1: r.curve_plot.q_min_valid, y0: 0, y1: 1, fillcolor: '#888', opacity: .06, line: {width: 0}});
-  Plotly.newPlot('chart', traces, {margin: {l: 50, r: 10, t: 10, b: 40}, xaxis: {title: 'Flow Q (m³/h)', range: [60, 125]}, yaxis: {title: 'Head H (m)', range: [0, 70]},
-    shapes, legend: {orientation: 'h', y: -0.2, font: {size: 11}}, font: {family: 'Inter, system-ui, sans-serif', size: 12}}, {displaylogo: false, responsive: true});
+  if (scn) {
+    shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0: scn.q_min, x1: scn.q_max, y0: 0, y1: 1, fillcolor: '#ffd84a', opacity: .22, line: {width: 0}, layer: 'below'});
+    notes.push({x: (scn.q_min + scn.q_max) / 2, y: 1, yref: 'paper', yanchor: 'bottom', showarrow: false, text: `${scn.name}: allowed ${scn.q_min}–${scn.q_max} m³/h`, font: {color: '#3f4a55', size: 12}});
+  }
+  if (r.curve_plot) {
+    shapes.push({type: 'rect', xref: 'x', yref: 'paper', x0: 0, x1: r.curve_plot.q_min_valid, y0: 0, y1: 1, fillcolor: slate, opacity: .07, line: {width: 0}, layer: 'below'});
+    notes.push({x: 61, y: .97, yref: 'paper', xanchor: 'left', showarrow: false, text: 'outside the curve\'s verified range', font: {color: slate, size: 12}});
+  }
+  const ax = {gridcolor: grid, zeroline: false, linecolor: '#e2e5e9', tickfont: {color: '#3f4a55'}, titlefont: {color: '#3f4a55'}};
+  Plotly.newPlot('chart', traces, {margin: {l: 56, r: 64, t: 28, b: 96}, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    xaxis: {...ax, title: 'Flow Q (m³/h)', range: [60, 125]}, yaxis: {...ax, title: 'Head H (m)', range: [0, 70]},
+    shapes, annotations: notes, hovermode: 'closest',
+    legend: {orientation: 'h', x: 0, y: -0.24, yanchor: 'top', font: {size: 12, color: '#3f4a55'}},
+    font: {family: 'Manrope, "Segoe UI", system-ui, sans-serif', size: 13, color: '#3f4a55'}}, {displaylogo: false, responsive: true});
 }
 
 async function simMod(cid, btn) {
@@ -251,7 +275,7 @@ VIEWS.decision = async el => {
   <div class="card"><h3>Technical recommendation</h3>
     <div class="actions">${viable.map(x => `<button class="btn ${x.id === S.ui.cand ? 'primary' : ''}" onclick="S.ui.cand='${x.id}';renderTabs()">${esc(x.label)} ${pill(cleanCls(x.classification))}</button>`).join('')}</div>
     ${sel ? `<div class="callout">${esc(sel.label)}: <b>${esc(cleanCls(sel.classification))}</b> — ${esc(PLAIN_CLASS[cleanCls(sel.classification)] || '')}</div>
-    <textarea id="engComment" placeholder="Engineer comments / conditions (recorded with the approval)">${sel.modification ? 'Recommended subject to: approved discharge spool, pipe-support review and nozzle-load confirmation.' : ''}</textarea>
+    <textarea id="engComment" aria-label="Engineer comments / conditions (recorded with the approval)" placeholder="Engineer comments / conditions (recorded with the approval)">${sel.modification ? 'Recommended subject to: approved discharge spool, pipe-support review and nozzle-load confirmation.' : ''}</textarea>
     <div class="actions" style="margin-top:8px">
       <button class="btn primary" onclick="approval('TECHNICAL','APPROVED','${sel.id}', this)">Recommend (technical approval)</button>
       <button class="btn danger" onclick="approval('TECHNICAL','REJECTED','${sel.id}', this)">Reject candidate</button>
@@ -286,7 +310,7 @@ VIEWS.overview = async el => {
   const risks = rec ? (eng(rec) && eng(rec)._tool ? eng(rec)._tool.findings || [] : []) : [];
   el.innerHTML = stepsBar() + `
   <div class="actions"><button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/commercial', {method:'POST'}), r => r.pending.length ? 'Computed (pending: ' + r.pending.join(', ') + ')' : 'Cost, readiness and ranking updated')">Run cost & readiness analysis</button>
-    ${cm && cm.pending && cm.pending.length ? `<span class="small" style="color:var(--unk)">Commercial specialist pending: ${cm.pending.map(esc).join(', ')}</span>` : ''}</div>
+    ${cm && cm.pending && cm.pending.length ? `<span class="small t-unk">Commercial specialist pending: ${cm.pending.map(esc).join(', ')}</span>` : ''}</div>
   <div class="row">
     <div class="metric"><div class="lbl">Budget</div><div class="big">${inr(c.budget_inr)}</div></div>
     <div class="metric"><div class="lbl">Needed in service by</div><div class="big">Day ${target ?? '—'}</div></div>
@@ -294,19 +318,23 @@ VIEWS.overview = async el => {
     <div class="metric"><div class="lbl">Case state</div><div class="big" style="font-size:15px">${esc(c.state.replaceAll('_', ' '))}</div></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Options: cost and when the equipment can actually run <small>earlier delivery ≠ earlier commissioning</small></h3>
-    <table><tr><th>Option</th><th>Will it work?</th><th>Quoted price</th><th>Installed cost</th><th>vs budget</th><th>Delivery</th><th>Ready for service</th><th>Chance ready by day ${target}</th><th>Lifecycle (10 y, undiscounted)</th></tr>
-    ${rows.map(x => { const m = commercialOf(x.id) || {}; const ic = res(m.installed_cost) || {}; const rd = res(m.readiness) || {}; const fc = res(m.forecast) || {};
+    <table class="options"><tr><th>Option</th><th>Will it work?</th><th>Installed cost</th><th>Delivery</th><th>Ready for service <span class="muted">(red line: day ${target})</span></th><th>Chance by day ${target}</th></tr>
+    ${(() => { const maxDay = Math.max(target || 0, ...rows.map(x => { const f = res((commercialOf(x.id) || {}).forecast) || {}; return f.p90_ready_day || 0; })) * 1.08 || 60;
+      return rows.map(x => { const m = commercialOf(x.id) || {}; const ic = res(m.installed_cost) || {}; const rd = res(m.readiness) || {}; const fc = res(m.forecast) || {};
       const cls = cleanCls(x.classification); const viable = cls === 'DIRECT_EQUIVALENT' || cls === 'CONDITIONAL_EQUIVALENT';
       const tot = ic.installed_total_inr;
+      const pct = d => Math.max(0, Math.min(100, d / maxDay * 100)).toFixed(1);
+      const bar = viable && fc.p10_ready_day != null ? `<div class="rbar" title="P10 day ${num(fc.p10_ready_day, 0)}, P50 day ${num(fc.p50_ready_day, 0)}, P90 day ${num(fc.p90_ready_day, 0)}"><span class="rng" style="left:${pct(fc.p10_ready_day)}%;width:${(pct(fc.p90_ready_day) - pct(fc.p10_ready_day)).toFixed(1)}%"></span><span class="p50" style="left:${pct(fc.p50_ready_day)}%"></span>${target ? `<span class="tgt" style="left:${pct(target)}%"></span>` : ''}</div>` : '';
       return `<tr class="${rec && rec.id === x.id ? 'sel' : ''}"><td><b>${esc(x.label)}</b><div class="small muted">${esc(x.configuration.model)}</div></td>
       <td>${pill(cls)}<div class="small">${esc(PLAIN_CLASS[cls] || '')}</div></td>
-      <td class="num">${x.quote ? inr(x.quote.unit_price_inr) : '—'}</td>
-      <td class="num">${viable ? inr(tot) : '<span class="muted">n/a — not viable</span>'}${ic.unknown_components && ic.unknown_components.length ? `<div class="small" style="color:var(--unk)">unknown: ${ic.unknown_components.map(esc).join(', ')}</div>` : ''}</td>
-      <td class="num">${viable && tot != null && c.budget_inr ? (tot <= c.budget_inr ? pill('PASS', 'within') : pill('FAIL', '+' + inr(tot - c.budget_inr))) : ''}</td>
-      <td class="num">${x.quote ? `${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<div class="small muted">${esc(x.quote.lead_time_trigger || '')}</div>${x.quote.reservation && x.quote.reservation.status !== 'NONE' ? `<div class="small" style="color:var(--${x.quote.reservation.status === 'HOLD_CONFIRMED' && x.quote.reservation.hold_until_day >= c.project.sim_day ? 'pass' : 'unk'})">${esc(reservationText(x.quote.reservation, c.project.sim_day))}</div>` : ''}` : '—'}</td>
-      <td class="num">${viable ? (rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) : '—') + (fc.p50_ready_day != null ? `<div class="small muted">P10–P90: ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)}</div>` : '') + slowDriver(fc) : '<span class="muted">never (not viable)</span>'}</td>
-      <td class="num">${viable && fc.prob_ready_by_target != null ? Math.round(fc.prob_ready_by_target * 100) + '%' : '—'}</td>
-      <td class="num">${viable ? inr(ic.lifecycle_undiscounted_inr) : ''}</td></tr>`; }).join('')}</table>
+      <td class="num">${viable ? `<b>${inr(tot)}</b>` : '<span class="muted">not viable</span>'}
+        <div class="small muted">${x.quote ? 'quoted ' + inr(x.quote.unit_price_inr) : ''}</div>
+        ${viable && tot != null && c.budget_inr ? `<div class="small">${tot <= c.budget_inr ? pill('PASS', 'within budget') : pill('FAIL', inr(tot - c.budget_inr) + ' over budget')}</div>` : ''}
+        ${ic.unknown_components && ic.unknown_components.length ? `<div class="small t-unk">unknown: ${ic.unknown_components.map(esc).join(', ')}</div>` : ''}
+        ${viable && ic.lifecycle_undiscounted_inr ? `<div class="small muted">10-year lifecycle ${inr(ic.lifecycle_undiscounted_inr)}</div>` : ''}</td>
+      <td class="num">${x.quote ? `${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} days<div class="small muted">${esc(x.quote.lead_time_trigger || '')}</div>${x.quote.reservation && x.quote.reservation.status !== 'NONE' ? `<div class="small t-${x.quote.reservation.status === 'HOLD_CONFIRMED' && x.quote.reservation.hold_until_day >= c.project.sim_day ? 'pass' : 'unk'}">${esc(reservationText(x.quote.reservation, c.project.sim_day))}</div>` : ''}` : '—'}</td>
+      <td>${viable ? `<div class="rday">${rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) + ' <span class="small muted">if quoted lead times hold</span>' : '—'}</div>${bar}${fc.p10_ready_day != null ? `<div class="small">Likely day ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)} <span class="muted">(P10–P90, middle ${num(fc.p50_ready_day, 0)})</span></div>` : ''}${slowDriver(fc)}` : '<span class="muted">never (not viable)</span>'}</td>
+      <td class="num">${viable && fc.prob_ready_by_target != null ? `<span class="big">${Math.round(fc.prob_ready_by_target * 100)}%</span>` : '—'}</td></tr>`; }).join(''); })()}</table>
     ${cm && cm.release_day_assumed != null ? `<div class="small" style="margin-top:6px"><b>Counted from a PO release on day ${num(cm.release_day_assumed, 0)}</b> (${esc(cm.release_day_basis || '')}). Every day of delay before release moves these dates.</div>` : ''}
     <div class="small muted" style="margin-top:6px">Ready for service = max(PO release + delivery, site/modification readiness) + installation + testing. Ranges come from quoted lead times plus stated slip assumptions — a quoted lead time is a supplier assertion, not a guarantee. This is equipment readiness, not a whole-project schedule claim.</div>
   </div>
@@ -317,7 +345,7 @@ VIEWS.overview = async el => {
   </div>
   <div class="card"><h3>Your decision</h3>
     <div class="small muted">You can approve or reject the expenditure. You cannot override a failed mandatory technical requirement — the backend refuses it.</div>
-    <textarea id="mgrComment" placeholder="Comments"></textarea>
+    <textarea id="mgrComment" aria-label="Comments" placeholder="Comments"></textarea>
     <div class="actions" style="margin-top:8px"><button class="btn primary" onclick="approval('COMMERCIAL','APPROVED','${rec.id}', this)">Approve expenditure for ${esc(rec.label)}</button>
     <button class="btn danger" onclick="approval('COMMERCIAL','REJECTED','${rec.id}', this)">Reject</button>
     <button class="btn" onclick="approval('COMMERCIAL','RETURNED_FOR_REVISION','${rec.id}', this)">Request engineering revision</button></div>
@@ -352,7 +380,7 @@ VIEWS.inbox = async el => {
   const m = msgs.find(x => x.id === S.ui.msg);
   el.innerHTML = `<div class="split"><div class="card list" style="padding:0">${msgs.map(x => `<div class="item ${x.id === S.ui.msg ? 'on' : ''}" onclick="S.ui.msg='${x.id}';renderTabs()">
       <div><b>${x.direction === 'inbound' ? '← ' + esc(x.sender) : '→ ' + esc((x.recipients || []).join(', '))}</b></div><div class="small">${esc(x.subject)}</div>
-      <div class="small muted">day ${x.sim_day ?? '—'} · ${x.simulated ? '<span class="tag sim">simulated</span>' : ''} ${x.duplicate_of ? '<span class="tag">duplicate</span>' : ''} ${(x.injection_flags || []).length ? '<span class="tag" style="color:var(--fail)">injection flagged</span>' : ''} ${x.direction === 'inbound' && !x.processed ? '<span class="tag">unprocessed</span>' : ''}</div></div>`).join('') || '<div class="empty">No messages.</div>'}</div>
+      <div class="small muted">day ${x.sim_day ?? '—'} · ${x.simulated ? '<span class="tag sim">simulated</span>' : ''} ${x.duplicate_of ? '<span class="tag">duplicate</span>' : ''} ${(x.injection_flags || []).length ? '<span class="tag t-fail">injection flagged</span>' : ''} ${x.direction === 'inbound' && !x.processed ? '<span class="tag">unprocessed</span>' : ''}</div></div>`).join('') || '<div class="empty">No messages.</div>'}</div>
     <div>${m ? `<div class="card"><h3>${esc(m.subject)}</h3><div class="small muted">${esc(m.direction)} · ${esc(m.sender)} → ${esc((m.recipients || []).join(', '))} · day ${m.sim_day ?? '—'} · generated by ${esc(m.generated_by || '')}${m.extraction_mode ? ' · extraction ' + esc(m.extraction_mode) : ''}</div>
       ${(m.injection_flags || []).length ? `<div class="callout bad small">Text addressed to automated systems was found and ignored: “${esc(m.injection_flags.join(' '))}”</div>` : ''}
       ${m.duplicate_of ? `<div class="callout warn small">Duplicate of ${esc(m.duplicate_of)} — ignored (no new quote revision).</div>` : ''}
@@ -366,7 +394,7 @@ function quotesCard() {
   return `<div class="card"><h3>Extracted quotations <small>current revisions</small></h3><table><tr><th>Candidate</th><th>Config code</th><th>Price</th><th>Tax</th><th>Freight</th><th>Availability</th><th>Reservation</th><th>Lead time</th><th>Valid to day</th><th>Warranty</th><th>Flags</th></tr>
   ${qs.map(x => { const q = x.quote; return `<tr><td>${esc(x.label)}<div class="small muted">rev ${q.revision}</div></td><td class="small mono">${esc(q.configuration_code || '')}</td><td class="num">${inr(q.unit_price_inr)}</td><td class="small">${esc(q.tax_basis || '—')}</td><td class="num">${q.freight_inr === 0 ? 'incl.' : inr(q.freight_inr)}</td>
   <td class="small">${esc(q.availability)}</td><td class="small">${reservationCell(x)}</td><td class="num">${q.lead_time_days_min ?? '—'}–${q.lead_time_days_max ?? '—'} d<div class="small muted">${esc(q.lead_time_trigger || '')}</div></td><td class="num">${q.validity_until_day ?? '—'}</td><td class="small">${esc(q.warranty || '—')}</td>
-  <td class="small">${q.missing_fields.map(f => `<div style="color:var(--unk)">missing: ${esc(f)}</div>`).join('')}${q.contradictions.map(f => `<div style="color:var(--fail)">${esc(f)}</div>`).join('')}</td></tr>`; }).join('')}</table></div>`;
+  <td class="small">${q.missing_fields.map(f => `<div class="t-unk">missing: ${esc(f)}</div>`).join('')}${q.contradictions.map(f => `<div class="t-fail">${esc(f)}</div>`).join('')}</td></tr>`; }).join('')}</table></div>`;
 }
 
 // L29: reported stock is not a reservation. Only a written hold with an expiry counts; anything else can be asked for.
@@ -421,7 +449,7 @@ VIEWS.po = async el => {
       <button class="btn" onclick="approval('PROCUREMENT','APPROVED','${sel ? sel.id : ''}', this)" ${sel ? '' : 'disabled'}>Verify quote & terms (procurement approval)</button>
       <button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/po/draft', {method:'POST'}), 'PO drafted (simulated)')" ${sel ? '' : 'disabled'}>Draft PO</button>
       <button class="btn primary" onclick="releasePO(this)">Authorise release</button></div>
-    <textarea id="procComment" placeholder="Procurement comments"></textarea>
+    <textarea id="procComment" aria-label="Procurement comments" placeholder="Procurement comments"></textarea>
     <div id="relOut"></div>
     ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status))
       ? '<div class="callout">A purchase order has been released (simulated). The backend refuses a second release; any later supplier change is handled below as a change to this order.</div>'
@@ -483,7 +511,7 @@ function receiptCard(c) {
   const plates = (S.docs || []).filter(d => d.kind === 'delivery_nameplate' || d.kind === 'nameplate');
   return `<div class="card"><h3>Goods receipt check <small>delivered unit vs approved configuration ${esc(po.configuration_code || '')} (rev ${esc(po.configuration_revision)})</small></h3>
     <div class="small muted">Type what the delivered nameplate says (typed values win), and/or read a nameplate photo. A field not read stays UNKNOWN; a difference stops installation and reopens engineering review.</div>
-    <div class="actions" style="margin-top:8px">${RC_FIELDS.map(([k, l]) => `<input type="text" id="rc_${k}" placeholder="${esc(l)}" style="width:118px">`).join('')}</div>
+    <div class="actions" style="margin-top:8px">${RC_FIELDS.map(([k, l]) => `<input type="text" id="rc_${k}" aria-label="${esc(l)}" placeholder="${esc(l)}" style="width:118px">`).join('')}</div>
     <div class="actions"><select id="rcDoc"><option value="">no photo</option>${plates.map(d => `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join('')}</select>
       <button class="btn primary" onclick="checkReceipt(this)">Check delivered unit</button></div>
     ${last ? `<div class="callout ${last.result === 'CONFORMS' ? 'good' : last.result === 'NONCONFORMING' ? 'bad' : 'warn'}"><b>${esc(last.result)}</b> · checked by ${esc(last.by)} (${esc(last.mode)})</div>

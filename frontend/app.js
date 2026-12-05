@@ -160,7 +160,7 @@ function renderTabs() {
    inserted into HTML or code; it is kept per table in S.ui.filters so it survives re-renders. */
 function filterInput(key, placeholder) {
   const v = ((S.ui.filters || {})[key]) || '';
-  return `<input type="search" class="tfilter" data-key="${esc(key)}" placeholder="${esc(placeholder || 'Filter rows')}" value="${esc(v)}" style="width:210px;margin-left:10px;font-size:12px">`;
+  return `<input type="search" class="tfilter" data-key="${esc(key)}" aria-label="${esc(placeholder || 'Filter rows')}" placeholder="${esc(placeholder || 'Filter rows')}" value="${esc(v)}" style="width:210px;margin-left:10px;font-size:12px">`;
 }
 function wireFilters(root) {
   root.querySelectorAll('input.tfilter').forEach(inp => {

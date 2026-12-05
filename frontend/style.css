@@ -38,16 +38,18 @@ h1,h2,h3{letter-spacing:-.01em}
 /* header, tabs */
 .main{display:flex;flex-direction:column;min-width:0}
 .top{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top .title{flex:1;min-width:220px} .top .title b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.top .title{flex:1;min-width:0} .top .title b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .title div{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .roles{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .roles button{border:0;background:#fff;padding:6px 12px;cursor:pointer;color:var(--ink2)} .roles button+button{border-left:1px solid var(--line)}
 .roles button:hover{background:var(--surface)} .roles button.on{background:var(--ink);color:#fff}
-.rolenote{font-size:13px;color:var(--muted);max-width:150px;line-height:1.25}
+.rolebox{display:flex;flex-direction:column;align-items:flex-end;gap:2px} .rolenote{font-size:12.5px;color:var(--muted);line-height:1.2;white-space:nowrap}
 .bell{position:relative;cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px;color:var(--ink2)}
 .bell:hover{background:var(--surface)}
 .bell span{position:absolute;top:-7px;right:-7px;background:var(--fail);color:#fff;border-radius:9px;font-size:12px;font-weight:700;padding:0 6px;line-height:18px}
-.tabs{display:flex;gap:4px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabrow{display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto}
+.doclinks{display:flex;gap:6px;flex:none}
 .tabs button{border:0;background:none;padding:11px 10px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
 .tabs button:hover{color:var(--ink)} .tabs button.on{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
 .content{flex:1;overflow:auto;padding:22px 24px 48px}
@@ -111,6 +113,15 @@ textarea{width:100%;min-height:60px}
 .steps span.done{color:var(--pass)} .steps span.cur{color:var(--ink);font-weight:700;background:linear-gradient(transparent 60%,var(--mark) 60%)}
 .insight{font-size:14px;color:var(--ink2);padding:0 0 12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .insight b{color:var(--ink)}
+.t-fail{color:var(--fail)} .t-unk{color:var(--unk)} .t-pass{color:var(--pass)}
+/* readiness range bar: P10-P90 band, P50 tick, target day line (overview) */
+.rday{font-weight:700;white-space:nowrap} .rday .small{font-weight:500}
+.rbar{position:relative;height:10px;margin:6px 0 4px;background:var(--line2);border-radius:5px;min-width:160px}
+.rbar .rng{position:absolute;top:0;bottom:0;background:#9db8e0;border-radius:5px}
+.rbar .p50{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.rbar .tgt{position:absolute;top:-5px;bottom:-5px;width:0;border-left:2px dashed var(--fail)}
+table.options td{padding-top:12px;padding-bottom:12px} table.options td.num{white-space:normal} table.options b,table.options .big{white-space:nowrap} table.options .big{font-size:22px}
+table.options td:first-child{min-width:90px}
 .honesty{font-size:13px;color:var(--muted);margin-top:20px;padding-top:12px;border-top:1px solid var(--line2)}
 @media (max-width:860px){
   .app{grid-template-columns:minmax(0,1fr);height:auto}
