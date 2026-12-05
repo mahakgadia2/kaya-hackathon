@@ -233,14 +233,33 @@ def _footprint_check(c: PumpConfiguration, system: ProjectSystemModel, ns: list[
         ns.append("max_footprint")
         return None
     dims = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(req.value))]
-    if len(dims) != 2 or c.footprint_mm is None:
-        return _mk("max_footprint", "mechanical", req, c, CheckStatus.UNKNOWN, f"{req.value} mm",
+    factor = _length_to_mm(req.unit, req.value)
+    as_written = f"{req.value}" + (f" {req.unit}" if req.unit and req.unit.lower() not in str(req.value).lower() else "")
+    if len(dims) != 2 or c.footprint_mm is None or factor is None:
+        return _mk("max_footprint", "mechanical", req, c, CheckStatus.UNKNOWN, as_written,
                    None if c.footprint_mm is None else f"{c.footprint_mm[0]:g} x {c.footprint_mm[1]:g} mm",
-                   "Footprint: cannot compare automatically")
-    ok = all(a <= b for a, b in zip(sorted(c.footprint_mm), sorted(dims)))
+                   "Footprint: cannot compare automatically" + (" (length unit not recognised)" if factor is None else ""))
+    limit = [d * factor for d in dims]
+    ok = all(a <= b for a, b in zip(sorted(c.footprint_mm), sorted(limit)))
+    lim_txt = f"{limit[0]:g} x {limit[1]:g} mm" + ("" if factor == 1.0 else f" (= {as_written})")
     return _mk("max_footprint", "mechanical", req, c, CheckStatus.PASS if ok else CheckStatus.FAIL,
-               f"<= {req.value} mm", f"{c.footprint_mm[0]:g} x {c.footprint_mm[1]:g} mm",
-               "Footprint " + ("fits" if ok else "exceeds") + f" the {req.value} mm plinth")
+               f"<= {lim_txt}", f"{c.footprint_mm[0]:g} x {c.footprint_mm[1]:g} mm",
+               "Footprint " + ("fits" if ok else "exceeds") + f" the {lim_txt} plinth")
+
+
+_LENGTH_MM = {"mm": 1.0, "millimetre": 1.0, "millimeter": 1.0, "cm": 10.0, "m": 1000.0, "metre": 1000.0,
+              "meter": 1000.0, "in": 25.4, "inch": 25.4, "inches": 25.4, '"': 25.4, "ft": 304.8, "feet": 304.8,
+              "foot": 304.8, "'": 304.8}
+
+
+def _length_to_mm(unit: Optional[str], value: Any) -> Optional[float]:
+    """mm per unit of a footprint limit. The unit comes from req.unit, else from a unit written after the numbers;
+    no unit at all -> mm (the canonical unit). A unit that is present but not recognised -> None (UNKNOWN)."""
+    u = (unit or "").strip().lower().rstrip(".")
+    if not u:
+        m = re.search(r"\d\s*([a-z\"']+)\.?\s*$", str(value).strip().lower())
+        u = m.group(1) if m else "mm"
+    return _LENGTH_MM.get(u)
 
 
 def unsupported_checks() -> list[Check]:

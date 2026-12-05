@@ -1,0 +1,2 @@
+# Blind-test answer key: keep the exact committed bytes (no CRLF conversion), so its SHA-256 matches docs/BLIND_TEST.md.
+data/blind/beta/_key/answer_key.json -text
