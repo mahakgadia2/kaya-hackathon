@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Equiva MCP console</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="console.css">
+</head>
+<body class="console">
+<header class="cbar">
+  <a class="cbrand" href="index.html"><b>equiva.</b></a>
+  <div class="ctitle">
+    <h1>Equiva over MCP</h1>
+    <p>A procurement agent asks Equiva's specialist tools to find a substitute for a late pump. Every call below is a real MCP tool call to the Equiva server.</p>
+  </div>
+  <a class="btn small" href="index.html">Review console</a>
+</header>
+<nav class="tabs ctabs" id="ctabs">
+  <button data-tab="run" class="on">Agent run</button>
+  <button data-tab="play">Call a tool</button>
+</nav>
+
+<main id="tab-run" class="cmain">
+  <section class="brief">
+    <div class="ask">
+      <div class="who">The task given to the agent</div>
+      <blockquote id="prompt">CHWP-001 chilled-water pump for Data Centre Alpha is late; find a substitute that will work in the real system and tell me what must happen before ordering.</blockquote>
+      <p class="labels">Tool choices: Gemini, recorded live on 5 Dec 2026 (run 2). The tools run again now, over MCP, and every input and response is shown in full. The agent is a stand-in, not Kaya's Amber. Supplier e-mail is simulated and all data is synthetic.</p>
+    </div>
+    <div class="runbox">
+      <div class="runctl">
+        <button class="btn primary" id="btnRun">Run the agent</button>
+        <button class="btn" id="btnPause" disabled>Pause</button>
+        <button class="btn" id="btnStep" disabled>Next step</button>
+      </div>
+      <label class="pace">Speed
+        <select id="pace">
+          <option value="1600">Presenting</option>
+          <option value="700" selected>Normal</option>
+          <option value="0">All at once</option>
+        </select>
+      </label>
+      <div id="runStatus" class="runstatus">Not started. Nothing runs until you press Run.</div>
+    </div>
+  </section>
+  <section class="runview">
+    <ol id="timeline" class="timeline" aria-label="Agent steps"></ol>
+    <article id="detail" class="detail">
+      <div class="empty">Press <b>Run the agent</b>. Each step appears on the left; select one to see exactly what the agent sent and what Equiva returned.</div>
+    </article>
+  </section>
+</main>
+
+<main id="tab-play" class="cmain" hidden>
+  <section class="playview">
+    <aside class="toolpane">
+      <input type="search" id="toolSearch" placeholder="Filter tools" aria-label="Filter tools">
+      <div id="toolCount" class="small muted"></div>
+      <ul id="toolList" class="toollist"></ul>
+    </aside>
+    <article class="playmain">
+      <div id="toolHead" class="toolhead"><div class="empty">Choose a tool on the left.</div></div>
+      <div id="toolForm" hidden>
+        <label for="args" class="flabel">Input (JSON). Write <span class="mono">"$ref:name"</span> to pass one of the case objects below.</label>
+        <textarea id="args" spellcheck="false" rows="12"></textarea>
+        <div class="refrow"><span class="small muted">Case objects:</span> <span id="refs"></span></div>
+        <div class="actions">
+          <button class="btn primary" id="btnCall">Call over MCP</button>
+          <button class="btn" id="btnExample">Reset input</button>
+          <span id="callStatus" class="small muted"></span>
+        </div>
+      </div>
+      <div id="playOut"></div>
+    </article>
+  </section>
+  <p class="honesty">The console's MCP server runs without a model key (FIXTURE mode) and with its own empty database, so nothing here calls a live model or changes the review console's demo case. Tools that need a procurement case return an error here; use them from the review console.</p>
+</main>
+<script src="console.js"></script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{
+ "source": "data/recorded/standin_gemini_run2.txt",
+ "recorded_on": "2026-12-05",
+ "model": "gemini-3.8-flash",
+ "prompt_file": "scripts/amber_standin.py:PROMPT",
+ "about": "Live Gemini run 2 of the Amber stand-in (docs/STANDIN_GEMINI.md), transcribed: which tools the model chose, turn by turn, with its arguments as logged, and its final answer verbatim. Used by the MCP console (equiva/api/console.py) to replay the model's choices while every tool call runs again over MCP. Two arguments the recording truncates are marked 'reconstructed'.",
+ "turns": [
+  {
+   "model_ms": 86141,
+   "tokens_in": 4697,
+   "tokens_out": 120,
+   "calls": [
+    {
+     "tool": "verify_candidate",
+     "args": {
+      "system": "$ref:system",
+      "configuration": "$ref:cfg_A"
+     }
+    },
+    {
+     "tool": "verify_candidate",
+     "args": {
+      "system": "$ref:system",
+      "configuration": "$ref:cfg_B"
+     }
+    },
+    {
+     "tool": "verify_candidate",
+     "args": {
+      "system": "$ref:system",
+      "configuration": "$ref:cfg_C"
+     }
+    },
+    {
+     "tool": "verify_candidate",
+     "args": {
+      "system": "$ref:system",
+      "configuration": "$ref:cfg_D"
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 102766,
+   "tokens_in": 10499,
+   "tokens_out": 89,
+   "calls": [
+    {
+     "tool": "screen_speed_or_impeller_change",
+     "args": {
+      "configuration": "$ref:cfg_B",
+      "system": "$ref:system"
+     }
+    },
+    {
+     "tool": "generate_technical_clarification",
+     "args": {
+      "candidate_id": "cfg_C",
+      "case_id": "case_chwp001",
+      "engineering_result": "$ref:verify_candidate_3"
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 57401,
+   "tokens_in": 11779,
+   "tokens_out": 98,
+   "calls": [
+    {
+     "tool": "evaluate_modification",
+     "args": {
+      "configuration": "$ref:cfg_C_rev2",
+      "modification": "$ref:spool_plan_cfg_C",
+      "system": "$ref:system"
+     }
+    },
+    {
+     "tool": "verify_candidate",
+     "args": {
+      "modification": "$ref:spool_plan_cfg_C",
+      "system": "$ref:system",
+      "configuration": "$ref:cfg_C_rev2"
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 91315,
+   "tokens_in": 14414,
+   "tokens_out": 74,
+   "calls": [
+    {
+     "tool": "level_bids",
+     "args": {
+      "quotes": "$ref:quotes",
+      "technical_status": "{\"cfg_A\": \"DIRECT_EQUIVALENT\", \"cfg_B\": \"INCOMPATIBLE\", \"cfg_C\": \"CONDITIONAL_EQUIVALENT\", \"cfg_D\": \"INCOMPATIBLE\"}"
+     },
+     "reconstructed": {
+      "technical_status": "The recording cuts this argument off after cfg_B. Rebuilt from the classifications the run had established by this turn (the stand-in's footer lists the same four)."
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 97787,
+   "tokens_in": 15542,
+   "tokens_out": 66,
+   "calls": [
+    {
+     "tool": "calculate_installed_cost",
+     "args": {
+      "quote": "$ref:quote_cfg_A"
+     }
+    },
+    {
+     "tool": "calculate_installed_cost",
+     "args": {
+      "quote": "$ref:quote_cfg_C",
+      "modification": "$ref:spool_plan_cfg_C"
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 49428,
+   "tokens_in": 16336,
+   "tokens_out": 108,
+   "calls": [
+    {
+     "tool": "forecast_readiness",
+     "args": {
+      "target_day": 21,
+      "activities": "$ref:activities_cfg_A",
+      "candidate_id": "cfg_A",
+      "quote": "$ref:quote_cfg_A"
+     }
+    },
+    {
+     "tool": "forecast_readiness",
+     "args": {
+      "candidate_id": "cfg_C",
+      "target_day": 21,
+      "quote": "$ref:quote_cfg_C",
+      "activities": "$ref:activities_cfg_C"
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 218765,
+   "tokens_in": 17210,
+   "tokens_out": 374,
+   "note": "includes 3 retries after HTTP 503 (20 + 45 + 90 s)",
+   "calls": [
+    {
+     "tool": "rank_substitutions",
+     "args": {
+      "candidates": "$rebuild:rank_rows"
+     },
+     "reconstructed": {
+      "candidates": "The recording cuts this argument off after its first line. Rebuilt from the outputs of the verify, cost and forecast calls above, one row per candidate."
+     }
+    }
+   ]
+  },
+  {
+   "model_ms": 118706,
+   "tokens_in": 18923,
+   "tokens_out": 1136,
+   "answer": true
+  }
+ ],
+ "answer": "### Recommended Substitute\n\n**Candidate cfg_C (DEMO-MFR-CHARLIE CHL-HS 100-260, Revision 2 with Discharge Spool)**  \n- **Classification:** `CONDITIONAL_EQUIVALENT` (Rank 1)\n\n---\n\n### Why (Tool Output Evidence)\n\n1. **Schedule Performance (Target Day 21):**\n   - **cfg_C:** P50 ready day is **20.26 days** (P10: 18.47 d, P90: 25.17 d; point estimate 18 d) with a **58.44% probability** of meeting the day-21 deadline.\n   - **cfg_A:** P50 ready day is **48.21 days** (P10: 40.94 d, P90: 60.24 d) with **0% probability** of meeting day 21. cfg_C is ready **~28 days earlier**.\n\n2. **Commercial & Cost Breakdown:**\n   - **cfg_C:** Quoted/leveled equipment cost of **INR 230,000** plus **INR 40,000** for the discharge spool modification = **INR 270,000**.\n   - **cfg_A:** Leveled equipment total is **INR 260,000** (a difference of INR 10,000 for 28 days of schedule recovery).\n   - *(Note: Full installed cost remains PARTIAL because site installation and commissioning costs are not yet quoted/known).*\n\n3. **Hydraulic Envelope (Post-Modification):**\n   - Re-solved envelope with modification $\\Delta K = 0.0001\\text{ m/(m}^3\\text{/h)}^2$ (max velocity 3.64 m/s) meets all flow windows:\n     - **Nominal:** 99.24 m³/h @ 35.45 m head, 12.29 kW shaft power, 13.47 kW electrical.\n     - **Low resistance:** 107.74 m³/h @ 30.18 m head, 11.42 kW shaft power, 12.53 kW electrical (NPSHa 41.13 m vs NPSHr 4.37 m).\n     - **High resistance:** 92.48 m³/h @ 39.34 m head, 12.78 kW shaft power, 14.01 kW electrical (within the 91–105 m³/h requirement).\n\n4. **Status of Other Candidates:**\n   - **cfg_A:** `DIRECT_EQUIVALENT`, but excluded from first preference due to late readiness (Day 48.21 P50; 0% chance by Day 21).\n   - **cfg_B:** `INCOMPATIBLE` — fails mandatory flow requirement at high resistance (delivers 90.45 m³/h vs required 91–105 m³/h). Affinity screening estimated it would need 1458.8–1464.5 rpm (50.3–50.5 Hz) or a 231.4–232.3 mm impeller, but this is an uncertified estimate and cannot upgrade the candidate.\n   - **cfg_D:** `INCOMPATIBLE` — fails supply voltage (460 V vs 415 V), frequency (60 Hz vs 50 Hz), and discharge connection size (DN80 vs DN100).\n\n---\n\n### What Must Happen Before Ordering\n\nBecause cfg_C is classified as `CONDITIONAL_EQUIVALENT`, the following clearances and engineering sign-offs are required before an order can be released:\n\n1. **Discharge Spool & Piping Approvals:**\n   - Piping engineering approval of the discharge spool layout to accommodate the side-horizontal discharge converting to top-vertical.\n   - Pipe stress and pump nozzle load clearance (unsupported analysis).\n2. **Specialist Engineering Sign-Offs (Unsupported Analyses):**\n   - **Civil / Structural:** Clearance for foundation plinth and anchor bolt layout (weight 325 kg, footprint 1280 × 540 mm).\n   - **Electrical:** Confirmation of feeder cabling, starter/VFD sizing, and protection settings for 15 kW motor (FLA 27.2 A, 415 V, 50 Hz, 3 ph).\n   - **Hydraulic:** Hydraulic transients (water hammer) clearance.\n3. **Balancing & Commissioning Targets:**\n   - Transmit re-solved system operating setpoints (92.48 / 99.24 / 107.74 m³/h) to the commissioning and balancing team.\n4. **Tool Status Notice:**\n   - No tools returned `STUB`. Tools `calculate_installed_cost` and `verify_candidate` on initial unverified submittals returned `PARTIAL` where data was incomplete."
+}

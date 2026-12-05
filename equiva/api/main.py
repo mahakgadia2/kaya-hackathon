@@ -556,4 +556,7 @@ def notif_read(nid: str):
     return {"ok": True}
 
 
+from equiva.api import console  # noqa: E402  (MCP console, board L33)
+app.include_router(console.router)
+
 app.mount("/", StaticFiles(directory=REPO_ROOT / "frontend", html=True), name="frontend")
