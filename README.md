@@ -206,7 +206,7 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 - `.mcp.json` registers the server for Claude Code in this folder. Any MCP client can launch
   `python -m equiva.mcp_server`, or connect over HTTP with `--http`.
-- Every one of the 28 tools returns the same envelope:
+- Every one of the 29 tools returns the same envelope:
 
 ```json
 { "tool_name": "...", "status": "OK | PARTIAL | NEEDS_HUMAN | ERROR",
@@ -223,7 +223,7 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 ## 6. The specialists
 
-All 28 tools are listed in `equiva/mcp_server.py`. Grouped by job:
+All 29 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 
 | Specialist | MCP tools | What makes it reliable |
 |---|---|---|
@@ -240,6 +240,7 @@ All 28 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 | **Cost & readiness** | `calculate_installed_cost`, `calculate_commissioning_readiness`, `forecast_readiness`, `rank_substitutions` | Unknown costs stay unknown. Ready day = max(delivery, site readiness) + install + test, plus P10/P50/P90 ranges from a seeded Monte Carlo. Hard constraints are applied before Pareto ranking. |
 | **Governance** | `check_release`, `validate_approval`, `diff_configuration`, `diff_quote` | Approvals are pinned to configuration, quote, requirements and modification revisions. A manager can never clear a technical failure. A material change voids the affected approvals. |
 | **Goods-receipt check** | `check_delivered_equipment` | The delivered unit's nameplate (typed, or read from a photo) is compared with the configuration revision the purchase order approved. A field not read stays UNKNOWN. A difference (e.g. an unapproved 18.5 kW motor) stops installation and reopens engineering review. |
+| **Order handoff** | `prepare_order_handoff` | What exactly the buying agent (e.g. Amber) should order, from whom, on what terms and by which day, or why nothing may be ordered yet. READY only when every release gate passes. It then carries the exact configuration, PO clauses that lock it, the supplier's written hold and the goods-receipt checklist. A blocked package carries no order lines at all, only who has to act. After a supplier change it says amend, never order twice. Equiva never places the order. |
 | **Dossier** | `generate_substitution_dossier` | JSON plus an HTML screening report built only from saved records. |
 
 ## 7. How it works
@@ -256,7 +257,7 @@ All 28 tools are listed in `equiva/mcp_server.py`. Grouped by job:
    engineering · commercial · governance       (root-finding, PCHIP curves, Darcy–Weisbach, CPM, seeded Monte Carlo)
             │ ToolResponse envelope
             ▼
-   services  ──►  MCP server (28 tools)   ──►  any agent (e.g. the Amber stand-in)
+   services  ──►  MCP server (29 tools)   ──►  any agent (e.g. the Amber stand-in)
              └─►  REST API + review console ──►  people (engineer · manager · procurement)
    workflow orchestrator: persistent state machine (SQLite), audit log, notifications
 ```
