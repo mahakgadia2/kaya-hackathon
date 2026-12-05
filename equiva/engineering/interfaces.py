@@ -77,6 +77,31 @@ def _pn(s: Any) -> Optional[float]:
     return float(m.group(1)) if m else None
 
 
+def _pressure_rating(s: Any) -> Optional[tuple[str, float]]:
+    """('PN', 16) for EN 1092 'PN16'; ('Class', 125) for ASME 'Class 125', '150#', '150 lb'. None if unrecognised."""
+    s = str(s)
+    m = re.search(r"\bpn\s*(\d+(?:\.\d+)?)", s, re.I)
+    if m:
+        return "PN", float(m.group(1))
+    m = re.search(r"\bclass\s*(\d+)\b", s, re.I) or re.search(r"\b(\d+)\s*(?:#|lbs?\b)", s, re.I)
+    if m:
+        return "Class", float(m.group(1))
+    return None
+
+
+def _flange_class_rule(required: Any, observed: Any) -> Optional[bool]:
+    """Same rating family: observed must be at least the required rating. PN vs ASME Class has no exact
+    equivalence (it depends on material and temperature), so a mixed pair goes to an engineer (None -> UNKNOWN)."""
+    r, o = _pressure_rating(required), _pressure_rating(observed)
+    if r is None:
+        return None
+    if o is None:
+        return False if r[0] == "PN" else None
+    if r[0] != o[0]:
+        return None
+    return o[1] >= r[1]
+
+
 def _material_rank(s: str) -> Optional[int]:
     s = s.lower()
     found = [rank for name, rank in _MATERIAL_RANK if name in s]
@@ -146,7 +171,7 @@ def check_interfaces(config: PumpConfiguration, system: ProjectSystemModel) -> t
         _compare("flange_standard", "mechanical", "Flange standard", system, c, c.flange_standard,
                  lambda r, o: _norm(r) == _norm(o), resolvable="adapter_reducer", not_specified=ns),
         _compare("flange_pressure_class", "mechanical", "Flange pressure class", system, c, c.flange_pressure_class,
-                 lambda r, o: (_pn(o) >= _pn(r)) if (_pn(r) and _pn(o)) else (False if _pn(r) else None),
+                 _flange_class_rule,
                  resolvable="adapter_reducer", not_specified=ns),
         _compare("casing_material", "material", "Casing material", system, c, c.casing_material,
                  _material_rule, not_specified=ns),
