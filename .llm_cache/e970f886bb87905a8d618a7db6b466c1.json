@@ -1,0 +1,33 @@
+{
+ "model": "gemini-2.5-flash",
+ "input_tokens": 430,
+ "output_tokens": 318,
+ "parsed": {
+  "configuration_code": "CHL-HS100-260/IMP262/1450/18.5kW/415V50Hz/SIDE",
+  "unit_price_inr": 242000.0,
+  "quantity": null,
+  "currency": "INR",
+  "tax_basis": null,
+  "freight_inr": null,
+  "incoterm": null,
+  "availability": "SUPPLIER_REPORTED_STOCK",
+  "lead_time_days_min": 14,
+  "lead_time_days_max": 18,
+  "lead_time_trigger": "from PO",
+  "delivery_destination": null,
+  "validity_days": null,
+  "payment_terms": null,
+  "warranty": null,
+  "scope": [],
+  "technical_exceptions": [],
+  "declared_deviations": [],
+  "states_no_deviations": false,
+  "attachments_mentioned": [],
+  "motor_kw": 18.5,
+  "full_load_current_a": 33.5,
+  "npshr_points": [],
+  "discharge_orientation": "SIDE",
+  "factory_alternative": null,
+  "instructions_found_in_message": []
+ }
+}
