@@ -97,3 +97,15 @@ model calls are made, and only the deterministic code differs.
 Result: **5 of 5 verdicts match the key** (P1 is now DIRECT_EQUIVALENT), and the operating points are unchanged.
 This shows the two fixes address the misses. It is not a fresh blind test, because the key was known when the fixes
 were made. The headline blind number stays **4 of 5, with 0 unsafe acceptances**.
+
+## How to check it yourself (no key, no API calls)
+
+```
+git show HEAD:data/blind/beta/_key/answer_key.json | sha256sum      # = eb1f80ae…d5e8, the hash published above
+python scripts/run_blind.py --note "REPLAY on current code"           # with GEMINI_MODEL=gemini-3.8-flash in .env
+```
+
+The second command replays the frozen run's recorded `gemini-3.8-flash` outputs from `.llm_cache/` on the current
+code, and writes `docs/BLIND_RESULTS_rerun.md`. `docs/BLIND_RESULTS.md` is the once-only record: the script refuses
+to overwrite it. With a different `GEMINI_MODEL` and no key, the spec cannot be read (FIXTURE mode only knows the
+demo layout), so the pumps come out INSUFFICIENT_EVIDENCE. That is the honest no-model result, not a regression.

@@ -1,7 +1,10 @@
 """Run the held-out blind package once through `screen_substitution` and record what Equiva says.
 
-    python scripts/run_blind.py                       # writes docs/BLIND_RESULTS.md
-    python scripts/run_blind.py --package data/blind/beta --out docs/BLIND_RESULTS.md
+    python scripts/run_blind.py                       # writes docs/BLIND_RESULTS_rerun.md
+    python scripts/run_blind.py --out docs/X.md --note "POST-FIX REPLAY ..."
+
+docs/BLIND_RESULTS.md is the frozen, once-only record (commit 8ac7c42). This script refuses to overwrite it.
+To replay that run's recorded model outputs exactly, with no key and no API calls: GEMINI_MODEL=gemini-3.8-flash.
 
 This script knows nothing about the expected answers. The answer key is sealed (SHA-256 in docs/BLIND_TEST.md)
 and is published only after this run is committed, so the comparison cannot influence the code.
@@ -34,9 +37,12 @@ def _git_head() -> str:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--package", default="data/blind/beta")
-    ap.add_argument("--out", default="docs/BLIND_RESULTS.md")
+    ap.add_argument("--out", default="docs/BLIND_RESULTS_rerun.md")
     ap.add_argument("--note", default="", help="label printed under the title, e.g. 'POST-FIX REPLAY ...'")
     a = ap.parse_args()
+    if (ROOT / a.out).resolve() in {(ROOT / "docs" / f"BLIND_RESULTS{s}").resolve() for s in (".md", ".json")}             and (ROOT / "docs" / "BLIND_RESULTS.md").exists():
+        sys.exit("docs/BLIND_RESULTS.md is the frozen once-only blind record and is never overwritten. "
+                 "Write re-runs elsewhere, e.g. --out docs/BLIND_RESULTS_rerun.md (the default).")
     pkg = Path(a.package)
     runs = []
     for ds in sorted((ROOT / pkg).glob("P*_datasheet.pdf")):
