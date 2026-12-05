@@ -197,9 +197,28 @@ def curve_chart() -> None:
     img.save(DEMO / "datasheets" / "CHL-HS100-260_curves.png")
 
 
+def nameplate_delivered() -> None:
+    """SYNTHETIC nameplate of a delivered pump C carrying an UNAPPROVED 18.5 kW motor (goods-receipt demo)."""
+    w, h = 900, 520
+    img = Image.new("RGB", (w, h), (182, 186, 190))
+    d = ImageDraw.Draw(img)
+    d.rectangle([12, 12, w - 12, h - 12], outline=(60, 60, 60), width=6)
+    try:
+        font, small = ImageFont.truetype("arial.ttf", 30), ImageFont.truetype("arial.ttf", 20)
+    except OSError:
+        font = small = ImageFont.load_default()
+    lines = ["DEMO-MFR-CHARLIE [SYNTHETIC]", "TYPE  CHL-HS 100-260      IMP 262 mm", "Q 100 m3/h     H 35 m     n 1450 rpm",
+             "MOTOR 18.5 kW   415 V   50 Hz   3 PH", "FLA 33.5 A     IP55     INS CL F", "SER No. DEMO-C-00042      YEAR 2026"]
+    for i, line in enumerate(lines):
+        d.text((40, 40 + i * 62), line, fill=(25, 25, 25), font=font)
+    d.text((40, 450), "SYNTHETIC DEMO NAMEPLATE - delivered unit (goods-receipt demo)", fill=(150, 0, 0), font=small)
+    img.save(DEMO / "nameplate_delivered_C.png")
+
+
 if __name__ == "__main__":
     spec_alpha()
     datasheets()
     nameplate()
     curve_chart()
+    nameplate_delivered()
     print("Wrote spec_alpha.pdf, datasheets/*.pdf, nameplate_alpha.png to", DEMO)

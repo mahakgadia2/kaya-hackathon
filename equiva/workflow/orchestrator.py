@@ -15,7 +15,8 @@ from typing import Any, Optional
 from sqlmodel import select
 
 from equiva import config, db
-from equiva.agents import catalogue, discovery, docs, nameplate, spec_intel, submittal_review
+from equiva.agents import catalogue, discovery, docs, nameplate, receipt, spec_intel, submittal_review
+from equiva.agents.receipt import SNAPSHOT_FIELDS as RECEIPT_FIELDS
 from equiva.agents.sourcing import clarification, followups, replies, rfq as rfqmod
 from equiva.agents.sourcing.transport import SimulatedEmailTransport
 from equiva.schemas import (ApprovalDecision, ApprovalKind, ApprovalRecord, CaseSnapshot, CheckStatus, Classification,
@@ -949,6 +950,7 @@ def draft_po(case_id: str, actor: str, role: str) -> db.PurchaseOrder:
                               payload={"SIMULATED": True, "vendor_id": q.vendor_id,
                                        "configuration_code": c.payload.get("configuration_code"),
                                        "configuration_revision": c.configuration_revision,
+                                       "approved_configuration": {k: c.payload.get(k) for k in RECEIPT_FIELDS},
                                        "quote_id": q.quote_id, "quote_revision": q.revision,
                                        "unit_price_inr": q.unit_price_inr, "quantity": q.quantity or 1,
                                        "delivery": f"{q.lead_time_days_min}-{q.lead_time_days_max} days {q.lead_time_trigger or ''}",
@@ -1018,5 +1020,74 @@ def bootstrap_demo(through: str = "case") -> dict:
                         revision="A+B")
     plate = add_document(case_id, "data/demo/nameplate_alpha.png", "Nameplate photo - sister unit CHWP-002",
                          kind="nameplate")
+    add_document(case_id, "data/demo/nameplate_delivered_C.png", "Nameplate photo - delivered unit (goods receipt)",
+                 kind="delivery_nameplate")
     return {"project_id": ids["project_id"], "case_id": case_id, "spec_document_id": spec,
             "nameplate_document_id": plate}
+
+
+
+# =============================================================================================== goods receipt (L23)
+
+def _approved_configuration(s, po: db.PurchaseOrder) -> dict:
+    """Configuration fields of the revision the PO was released for (snapshot, else candidate history)."""
+    snap = po.payload.get("approved_configuration")
+    if snap:
+        return snap
+    c = s.get(db.Candidate, po.candidate_id)
+    rev = po.payload.get("configuration_revision")
+    if c.configuration_revision == rev:
+        return c.payload
+    for h in c.history:
+        if h.get("revision") == rev:
+            return h.get("configuration") or {}
+    return {}
+
+
+def verify_delivery(case_id: str, actor: str, role: str, fields: Optional[dict] = None,
+                    document_id: Optional[str] = None, force_fixture: bool = False) -> dict:
+    """Goods-receipt check: the delivered unit's nameplate against the configuration the released PO approved.
+    Fields typed by a person win over fields read from the photo. NONCONFORMING reopens engineering review."""
+    if role not in (Role.PROCUREMENT.value, Role.ENGINEER.value):
+        raise WorkflowError("Only procurement or an engineer can record a goods-receipt check.")
+    with db.session() as s:
+        po = s.exec(select(db.PurchaseOrder).where(db.PurchaseOrder.case_id == case_id,
+                                                   db.PurchaseOrder.status.in_(["RELEASED_SIMULATED",
+                                                                                "RECEIVED_SIMULATED",
+                                                                                "RECEIVED_NONCONFORMING"]))).first()
+        if not po:
+            raise WorkflowError("No released purchase order to receive against.")
+        approved = _approved_configuration(s, po)
+        doc_path = s.get(db.Document, document_id).path if document_id else None
+    read, mode = {}, "MANUAL"
+    if doc_path:
+        out = nameplate.read(doc_path, None, case_id=case_id, force_fixture=force_fixture)
+        read = {k: v for k, v in out["original_equipment"].fields.items() if v not in (None, "")}
+        mode = out["mode"]
+    typed = {k: v for k, v in (fields or {}).items() if k in nameplate.FIELDS and v not in (None, "")}
+    delivered = {**read, **typed}
+    chk = receipt.check(approved, delivered)
+    record = {"result": chk["result"], "lines": chk["lines"], "by": actor, "role": role, "mode": mode,
+              "typed_fields": sorted(typed), "document_id": document_id}
+    with db.session() as s:
+        po = s.get(db.PurchaseOrder, po.id)
+        po.payload = {**po.payload, "receipts": list(po.payload.get("receipts", [])) + [record]}
+        po.status = {"CONFORMS": "RECEIVED_SIMULATED", "NONCONFORMING": "RECEIVED_NONCONFORMING"}.get(
+            chk["result"], po.status)
+        s.add(po)
+        case = s.get(db.ProcurementCase, case_id)
+        bad = [l for l in chk["lines"] if l["status"] == "FAIL"]
+        db.audit(s, "goods_receipt_checked", actor=actor, role=role, case_id=case_id, po=po.id,
+                 result=chk["result"], failures=[l["field"] for l in bad])
+        if chk["result"] == "NONCONFORMING":
+            set_state(s, case, WorkflowState.ENGINEERING_REVIEW, actor, role)
+            msg = ("Delivered unit does not match the approved configuration: "
+                   + "; ".join(f"{l['field']} {l['note']}" for l in bad) + ". Do not install; engineering review needed.")
+            for rl in ("ENGINEER", "MANAGER", "PROCUREMENT"):
+                _notify(s, case_id, rl, msg)
+        elif chk["result"] == "INCOMPLETE":
+            _notify(s, case_id, "PROCUREMENT", "Goods receipt incomplete: confirm "
+                    + ", ".join(l["field"] for l in chk["lines"] if l["status"] == "UNKNOWN" and l["critical"]) + " on site.")
+        s.commit()
+    return {**record, "po_id": po.id, "approved_configuration_code": approved.get("configuration_code"),
+            "po_status": po.status}

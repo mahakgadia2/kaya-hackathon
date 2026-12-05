@@ -55,7 +55,7 @@ VIEWS.requirements = async el => {
       ${specs.map(d => `<button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/extract', {method:'POST', body:{document_id:'${d.id}'}}), r => 'Extracted ' + r.requirements.length + ' requirements (' + r.mode + ')')">Extract requirements from ${esc(d.title)}</button>`).join('')}
       ${plates.map(d => `<button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/nameplate', {method:'POST', body:{document_id:'${d.id}'}}), 'Nameplate read')">Read nameplate photo</button>`).join('')}
       <form id="upf" class="actions" style="margin:0" onsubmit="return false"><input type="file" id="upfile" accept=".pdf,.png,.jpg,.jpeg">
-        <select id="upkind"><option value="spec">Specification</option><option value="datasheet">Datasheet</option><option value="drawing">Drawing</option><option value="schedule">Schedule</option><option value="nameplate">Nameplate photo</option></select>
+        <select id="upkind"><option value="spec">Specification</option><option value="datasheet">Datasheet</option><option value="drawing">Drawing</option><option value="schedule">Schedule</option><option value="nameplate">Nameplate photo</option><option value="delivery_nameplate">Delivered-unit nameplate</option></select>
         <button class="btn" onclick="uploadDoc(this)">Upload</button></form>
     </div>
     <div class="small muted">Extraction cites page and verbatim excerpt for every value (✓ = excerpt found in the PDF text). Ambiguous units and conflicting revisions are flagged and never resolved silently.</div>
@@ -408,6 +408,7 @@ VIEWS.po = async el => {
       `<div class="callout ${gate.result.allowed ? 'good' : 'bad'}">${gate.result.allowed ? 'All release conditions met.' : '<b>Release blocked by backend gate:</b>'}<ul>${(gate.result.blocking_reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>`) : ''}
     ${c.purchase_orders.map(p => `<div class="card" style="padding:8px 10px">${pill(p.status)} <b class="mono">${esc(p.id)}</b> · ${esc(p.configuration_code)} · ${inr(p.unit_price_inr)} × ${p.quantity} <div class="small muted">${esc(p.note || '')} ${p.voided_reason ? '· voided: ' + esc(p.voided_reason) : ''}</div></div>`).join('')}
   </div>
+  ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status)) ? receiptCard(c) : ''}
   <div class="card"><h3>Delivery commitments & supplier changes</h3><div class="small muted">Demo control: make the simulated supplier of the selected candidate send an unsolicited change (e.g. a different motor). Equiva detects the material change, voids affected approvals and reopens the case.</div>
     <div class="actions" style="margin-top:8px">${selRfq ? `<button class="btn danger" onclick="act(this, () => api('/api/cases/${c.id}/supplier-event', {method:'POST', body:{rfq_id:'${selRfq.id}', trigger:'post_approval_change'}}), r => 'Supplier change processed: ' + ((r[0] && r[0].impact && r[0].impact.voided.length) || 0) + ' approval(s) voided')">Simulate supplier configuration change</button>` : '<span class="muted small">Needs a selected candidate with an RFQ.</span>'}</div></div>
   ${approvalsTable()}`;
@@ -448,4 +449,29 @@ function slowDriver(fc) {
   const d = ((fc && fc.slow_case_drivers) || []).filter(x => x.share_of_slow_runs >= 0.5 && x.mean_days_slow > x.mean_days_all)
     .sort((a, b) => (b.mean_days_slow - b.mean_days_all) - (a.mean_days_slow - a.mean_days_all))[0];
   return d ? `<div class="small" title="In the slowest 10% of simulated runs">late case driven by <b>${esc(d.name)}</b> (${num(d.mean_days_slow, 0)} d vs ${num(d.mean_days_all, 0)} d typical)</div>` : '';
+}
+
+
+/* L23: goods-receipt check - the delivered unit's nameplate against the approved configuration. */
+const RC_FIELDS = [['manufacturer', 'Manufacturer'], ['model', 'Model'], ['motor_kw', 'Motor kW'], ['voltage_v', 'Voltage V'],
+  ['frequency_hz', 'Frequency Hz'], ['phases', 'Phases'], ['speed_rpm', 'Speed rpm'], ['full_load_current_a', 'FLA A']];
+function receiptCard(c) {
+  const po = c.purchase_orders.find(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status));
+  const last = (po.receipts || [])[po.receipts ? po.receipts.length - 1 : 0];
+  const plates = (S.docs || []).filter(d => d.kind === 'delivery_nameplate' || d.kind === 'nameplate');
+  return `<div class="card"><h3>Goods receipt check <small>delivered unit vs approved configuration ${esc(po.configuration_code || '')} (rev ${esc(po.configuration_revision)})</small></h3>
+    <div class="small muted">Type what the delivered nameplate says (typed values win), and/or read a nameplate photo. A field not read stays UNKNOWN; a difference stops installation and reopens engineering review.</div>
+    <div class="actions" style="margin-top:8px">${RC_FIELDS.map(([k, l]) => `<input type="text" id="rc_${k}" placeholder="${esc(l)}" style="width:118px">`).join('')}</div>
+    <div class="actions"><select id="rcDoc"><option value="">no photo</option>${plates.map(d => `<option value="${esc(d.id)}">${esc(d.title)}</option>`).join('')}</select>
+      <button class="btn primary" onclick="checkReceipt(this)">Check delivered unit</button></div>
+    ${last ? `<div class="callout ${last.result === 'CONFORMS' ? 'good' : last.result === 'NONCONFORMING' ? 'bad' : 'warn'}"><b>${esc(last.result)}</b> · checked by ${esc(last.by)} (${esc(last.mode)})</div>
+      <table><tr><th>Field</th><th>Approved</th><th>Delivered</th><th>Status</th><th>Note</th></tr>${last.lines.map(l => `<tr><td>${esc(l.field)}${l.critical ? '' : ' <span class="muted small">(non-critical)</span>'}</td><td>${esc(l.approved ?? '—')}</td><td>${esc(l.delivered ?? '—')}</td><td>${pill(l.status)}</td><td class="small">${esc(l.note)}</td></tr>`).join('')}</table>` : ''}
+  </div>`;
+}
+async function checkReceipt(btn) {
+  const fields = {};
+  RC_FIELDS.forEach(([k]) => { const v = $('rc_' + k).value.trim(); if (v) fields[k] = v; });
+  const doc = $('rcDoc').value || null;
+  await act(btn, () => api(`/api/cases/${S.caseId}/delivery/verify`, {method: 'POST', body: {fields, document_id: doc}}),
+    r => `Goods receipt: ${r.result}`);
 }

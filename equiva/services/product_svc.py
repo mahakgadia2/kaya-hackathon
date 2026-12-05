@@ -273,3 +273,24 @@ def digitize_pump_curve(image_path: str, rated_flow: Optional[float] = None, rat
         missing_information=out["warnings"], requires_human_review=True, execution_time_ms=_ms(t0),
         model_used=(out["llm_meta"] or {}).get("model"), estimated_model_cost=(out["llm_meta"] or {}).get("cost_note"),
         errors=[f"Untrusted instruction found in image: {i}" for i in out.get("injection_attempts") or []])
+
+
+
+# ---- Goods receipt ------------------------------------------------------------------------------------
+def check_delivered_equipment(approved_configuration: dict, nameplate_fields: dict) -> ToolResponse:
+    """Compare the delivered unit's nameplate (fields read from a photo or typed) with the approved configuration
+    (PumpConfiguration fields). result = {"result": CONFORMS | NONCONFORMING | INCOMPLETE, "lines": [...]}.
+    Deterministic; a field not read is UNKNOWN, never assumed to match."""
+    from equiva.agents import receipt
+    t0 = time.perf_counter()
+    out = receipt.check(approved_configuration or {}, nameplate_fields or {})
+    bad = [l for l in out["lines"] if l["status"] == "FAIL"]
+    return ToolResponse(
+        tool_name="check_delivered_equipment",
+        status=ToolStatus.OK if out["result"] == "CONFORMS" else ToolStatus.NEEDS_HUMAN, result=out,
+        findings=[Finding(severity="blocking", message=f"{l['field']}: {l['note']}",
+                          business_message=f"Delivered unit differs from what was approved: {l['field']} ({l['note']}). "
+                                           "Do not install until engineering has reviewed it.") for l in bad],
+        missing_information=[f"{l['field']}: {l['note']}" for l in out["lines"] if l["status"] == "UNKNOWN"],
+        assumptions=["Tolerances: motor kW ±0.5 %, voltage ±1 %, speed ±3 %, full-load current ±5 %; text fields must match"],
+        requires_human_review=out["result"] != "CONFORMS", execution_time_ms=_ms(t0), model_used=None)

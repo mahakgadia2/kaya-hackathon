@@ -41,6 +41,7 @@ TOOLS: list[Callable] = [
     product_svc.review_submittal,
     product_svc.read_nameplate,
     product_svc.digitize_pump_curve,
+    product_svc.check_delivered_equipment,
     # Agent 2 — discovery
     product_svc.discover_candidates,
     # Agent 3 — engineering verification & modification

@@ -420,6 +420,19 @@ def approve(case_id: str, body: ApprovalIn, x_demo_role: Optional[str] = Header(
     return a.model_dump(mode="json")
 
 
+class ReceiptIn(BaseModel):
+    fields: dict = {}
+    document_id: Optional[str] = None
+
+
+@app.post("/api/cases/{case_id}/delivery/verify")
+def delivery_verify(case_id: str, body: ReceiptIn, x_demo_role: Optional[str] = Header(None),
+                    x_demo_user: Optional[str] = Header(None)):
+    """Goods-receipt check of the delivered unit against the approved configuration (typed fields and/or photo)."""
+    actor, role = _who(x_demo_role, x_demo_user)
+    return o.verify_delivery(case_id, actor, role, body.fields, body.document_id)
+
+
 @app.get("/api/cases/{case_id}/release-gate")
 def release_gate(case_id: str, candidate_id: Optional[str] = None):
     with db.session() as s:

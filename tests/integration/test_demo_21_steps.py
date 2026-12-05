@@ -121,6 +121,11 @@ def test_demo_21_steps(client):
     case = client.get(f"/api/cases/{cid}").json()
     assert case["state"] == "ORDERED_SIMULATED"
     assert any(p["status"] == "RELEASED_SIMULATED" for p in case["purchase_orders"])
+    # goods receipt (L23): the delivered unit's nameplate matches the approved configuration revision
+    gr = client.post(f"/api/cases/{cid}/delivery/verify", headers=h("PROCUREMENT"), json={"fields": {
+        "manufacturer": "DEMO-MFR-CHARLIE", "model": "CHL-HS 100-260", "motor_kw": "15", "voltage_v": "415",
+        "frequency_hz": "50", "phases": "3", "speed_rpm": "1450", "full_load_current_a": "27.2"}}).json()
+    assert gr["result"] == "CONFORMS" and gr["po_status"] == "RECEIVED_SIMULATED"
     # 21. vendor changes the motor -> approvals voided, case reopened, candidate re-verified at revision 3
     rfq = next(r for r in client.get(f"/api/cases/{cid}/rfqs").json() if r["candidate_id"] == C and r["kind"] == "rfq")
     ev = client.post(f"/api/cases/{cid}/supplier-event", json={"rfq_id": rfq["id"]}).json()
