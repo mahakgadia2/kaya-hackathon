@@ -43,6 +43,7 @@ TOOLS: list[Callable] = [
     engineering_svc.check_equipment_interfaces,
     engineering_svc.verify_candidate,
     engineering_svc.evaluate_modification,
+    engineering_svc.screen_speed_or_impeller_change,
     engineering_svc.list_modification_types,
     # Agent 4 — sourcing
     product_svc.discover_vendors,

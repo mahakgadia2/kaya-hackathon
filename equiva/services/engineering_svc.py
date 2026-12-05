@@ -10,13 +10,13 @@ from typing import Optional
 
 import numpy as np
 
-from equiva.engineering import confidence
+from equiva.engineering import affinity, confidence
 from equiva.engineering.curves import get_curve
 from equiva.engineering.interfaces import check_interfaces
 from equiva.engineering.modifications import LIBRARY, ModificationNotImplemented, evaluate_spool, get_type
 from equiva.engineering.npsh import check_npsh
 from equiva.engineering.power import check_motor
-from equiva.engineering.scenarios import evaluate_envelope
+from equiva.engineering.scenarios import calc_evidence, evaluate_envelope
 from equiva.engineering.solver import system_head
 from equiva.engineering.units import k_to_m3h
 from equiva.engineering.verify import verify
@@ -293,6 +293,93 @@ def evaluate_modification(configuration: PumpConfiguration, system: ProjectSyste
                    or mtype.required_approvals, "plot_after": ops_plot},
         "findings": findings, "calculated_values": values,
         "status": ToolStatus.PARTIAL if e.new_failures else resp.status})
+
+
+def screen_speed_or_impeller_change(configuration: PumpConfiguration, system: ProjectSystemModel) -> ToolResponse:
+    """Affinity-law ESTIMATE of the running speed (rpm / drive Hz) or impeller diameter (mm) at which this pump
+    would pass every flow, NPSH, motor and casing-pressure check in every scenario of this system.
+
+    For near-miss pumps: the answer becomes a precise question to the manufacturer. It is never evidence and
+    never changes the classification; only certified curves at that exact speed/diameter can be verified.
+    result = {"classification_unchanged", "already_feasible", "windows_s", "nearest_s", "speed", "impeller",
+              "blocking_at_current", "not_addressed", "clarification_questions"}"""
+    t: dict = {}
+    with timed(t):
+        base = verify(configuration, system).result
+        sc = affinity.screen(configuration, system)
+    sp, imp = sc.options["speed"], sc.options["impeller"]
+    label = _label(configuration)
+    findings: list[Finding] = []
+    questions: list[str] = []
+    if sc.already_feasible:
+        findings.append(Finding(severity="info", message="Passes the affected checks at the current speed/diameter",
+                                business_message=f"{label} already works hydraulically as offered; no speed or "
+                                                 "impeller change is needed."))
+    elif sc.windows:
+        sp_w, imp_w = sp.get("windows", []), imp.get("windows", [])
+        hz = sp.get("drive_frequency_hz", [])
+        rng = lambda w, u: " or ".join(f"{a:g}–{b:g} {u}" for a, b in w)   # noqa: E731
+        width = max(w.s_max - w.s_min for w in sc.windows)
+        findings.append(Finding(
+            severity="warning", message=f"Affinity estimate: feasible for speed/diameter ratio "
+            + ", ".join(f"{w.s_min:.5f}–{w.s_max:.5f}" for w in sc.windows)
+            + f" (limited below by {', '.join(sc.windows[0].binding_low) or 'search range'}, above by "
+            f"{', '.join(sc.windows[-1].binding_high) or 'search range'})",
+            business_message=f"{label} does not work as offered, but would be expected to at "
+            + (f"{rng(sp_w, 'rpm')}" + (f" (drive output {rng(hz, 'Hz')})" if hz else "") if sp_w else "another speed")
+            + (f" or with a {rng(imp_w, 'mm')} impeller" if imp_w else "")
+            + ". This is an estimate to ask the manufacturer about, not a verified result."
+            + (" The window is very narrow, so it depends on certified curves." if width < 0.02 else "")))
+        ask = []
+        if sp_w:
+            ask.append(f"a running speed of {rng(sp_w, 'rpm')}" + (f" (variable-frequency drive output {rng(hz, 'Hz')})" if hz else ""))
+        if imp_w:
+            ask.append(f"an impeller diameter of {rng(imp_w, 'mm')}")
+        questions.append(f"Can {configuration.manufacturer} {configuration.model} be supplied with "
+                         + " or ".join(ask) + "? Please provide certified head, efficiency, NPSHr and shaft-power "
+                         "curves for that exact speed/diameter, and confirm the motor (and drive, if used) and the "
+                         "casing are rated for it.")
+    else:
+        unknown = sorted({c.requirement_key for c in base.checks
+                          if affinity.affected(c) and c.status == CheckStatus.UNKNOWN})
+        findings.append(Finding(
+            severity="blocking", message=f"No speed or impeller ratio in {affinity.SEARCH[0]:g}–"
+            f"{affinity.SEARCH[1]:g} passes: " + ", ".join(sc.blocking_at_1),
+            business_message=(f"A speed or impeller change cannot be judged for {label}: data for "
+                              f"{', '.join(unknown)} is missing, and scaling cannot replace it. Get that data first."
+                              if unknown else
+                              f"No speed or impeller change within the usable range makes {label} work in this "
+                              "system.")))
+    if sc.not_addressed:
+        findings.append(Finding(severity="warning", message="Not addressed by speed/impeller: " + ", ".join(sc.not_addressed),
+                                business_message="Other mismatches remain whatever the speed or impeller: "
+                                                 + ", ".join(sc.not_addressed) + "."))
+    # Evidence rubric (docs/EVIDENCE_RUBRIC.md) applied to an estimate: the scaled pump is not a certified
+    # configuration, so configuration consistency is 0 and a human must always review.
+    narrow = bool(sc.windows) and max(w.s_max - w.s_min for w in sc.windows) < 0.02
+    within = sc.options["speed"]["within_validity"]
+    score = round(0.20 * 0.5 + 0.25 * (1.0 if sc.windows or sc.already_feasible else 0.0) + 0.15 * 0.5 + 0.15 * 0.0
+                  + 0.15 * (0.5 if within else 0.0) + 0.10 * (0.0 if narrow else 0.5), 3)
+    return ToolResponse(
+        tool_name="screen_speed_or_impeller_change", candidate_id=configuration.id,
+        configuration_revision=configuration.revision,
+        status=ToolStatus.OK if sc.already_feasible else ToolStatus.NEEDS_HUMAN,
+        result={"classification_unchanged": base.classification.value, "already_feasible": sc.already_feasible,
+                "windows_s": [{"s_min": round(w.s_min, 6), "s_max": round(w.s_max, 6), "binding_low": w.binding_low,
+                               "binding_high": w.binding_high} for w in sc.windows],
+                "nearest_s": None if sc.nearest_s is None else round(sc.nearest_s, 6),
+                "speed": sp, "impeller": imp, "blocking_at_current": sc.blocking_at_1,
+                "not_addressed": sc.not_addressed, "clarification_questions": questions},
+        findings=findings,
+        evidence=[calc_evidence("Affinity laws for ratio s: Q2 = s·Q1, H2 = s²·H1, P2 = s³·P1, NPSHr2 ≈ s²·NPSHr1; "
+                                "each scaled curve re-verified against every scenario")],
+        confidence_score=score,
+        assumptions=sc.assumptions + ["Classification is unchanged: an affinity estimate is not evidence",
+                                      "Confidence scored per the evidence rubric with configuration consistency 0 "
+                                      "(no certified curve exists for the scaled pump)", SCREENING_NOTE],
+        missing_information=(["manufacturer-certified curves at the estimated speed/diameter"] if sc.windows
+                             and not sc.already_feasible else []),
+        requires_human_review=True, execution_time_ms=t["ms"], model_used=None)
 
 
 def list_modification_types() -> ToolResponse:
