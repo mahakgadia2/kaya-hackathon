@@ -194,6 +194,15 @@ def _rev_order(r: Optional[str]) -> int:
     return ord(r[0].upper()) if r else 0
 
 
+def _as_written(it: "XRequirement") -> str:
+    """Value as written, with its unit once ("1300 x 600 mm", never "1300 x 600 mm mm")."""
+    val = str(it.value_number if it.value_number is not None else it.value_text or "").strip()
+    unit = (it.unit_as_written or "").strip()
+    if unit and not val.lower().endswith(unit.lower()):
+        return f"{val} {unit}"
+    return val
+
+
 def _footprint_to_mm(val, unit) -> dict:
     """'W x D' with its unit (in the value or the unit field) -> 'W x D' in mm, so every consumer compares mm."""
     text = f"{val or ''} {unit or ''}".lower()
@@ -247,8 +256,7 @@ def build_requirements(x: SpecExtraction, pages, doc_title: str, doc_path: str,
                      for it, _, ev in items]
             conflict = ("Conflicting values across revisions: " + "; ".join(parts) +
                         f". Latest revision ({latest_x.document_revision}) shown; engineer must confirm.")
-        orig = "; ".join(f"{it.value_number if it.value_number is not None else it.value_text} {it.unit_as_written or ''}".strip()
-                         for it, _, _ in items)
+        orig = "; ".join(_as_written(it) for it, _, _ in items)
         notes = [n["note"] for _, n, _ in items if n.get("note")]
         reqs.append(Requirement(
             key=key, label=latest_x.label or CANONICAL_KEYS.get(key, key),

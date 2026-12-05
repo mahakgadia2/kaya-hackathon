@@ -225,3 +225,25 @@ def test_release_blocked_without_governance_or_approvals(demo_case):
         o.release_po(demo_case["case_id"], "m", "MANAGER")          # wrong role
     out = o.release_po(demo_case["case_id"], "p", "PROCUREMENT")    # nothing approved -> blocked
     assert out["released"] is False and out["blocking_reasons"]
+
+
+def test_l7_nameplate_confirmation_needs_engineer_and_a_real_field(no_llm, mem_db):
+    from equiva.workflow import orchestrator as o
+    b = o.bootstrap_demo()
+    cid = b["case_id"]
+    o.read_nameplate(cid, b["nameplate_document_id"], force_fixture=True)
+    with pytest.raises(o.WorkflowError):
+        o.confirm_nameplate_field(cid, "full_load_current_a", "27.5", "m", "MANAGER")
+    with pytest.raises(o.WorkflowError):
+        o.confirm_nameplate_field(cid, "approved_by_kaya", "yes", "e", "ENGINEER")
+    oe = o.confirm_nameplate_field(cid, "full_load_current_a", "27.5", "e", "ENGINEER")
+    assert oe.fields["full_load_current_a"] == "27.5" and "approved_by_kaya" not in oe.fields
+
+
+def test_l1_unit_not_repeated_in_as_written():
+    assert spec_intel._as_written(spec_intel.XRequirement(
+        key="max_footprint", label="x", value_text="1300 x 600 mm", unit_as_written="mm", mandatory=False,
+        page=1, excerpt="x")) == "1300 x 600 mm"
+    assert spec_intel._as_written(spec_intel.XRequirement(
+        key="duty_flow", label="x", value_number=100.0, unit_as_written="m3/h", mandatory=True,
+        page=1, excerpt="x")) == "100.0 m3/h"

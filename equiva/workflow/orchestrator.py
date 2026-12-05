@@ -326,8 +326,16 @@ def read_nameplate(case_id: str, document_id: str, force_fixture: bool = False) 
 
 
 def confirm_nameplate_field(case_id: str, field: str, value: Any, actor: str, role: str) -> OriginalEquipment:
+    """Engineer confirms or corrects one nameplate field (-> HUMAN_VERIFIED). Only fields the reader produces."""
+    from equiva.agents.nameplate import FIELDS as NAMEPLATE_FIELDS
+    if role != Role.ENGINEER.value:
+        raise WorkflowError("Only an engineer can confirm nameplate readings.")
+    if field not in NAMEPLATE_FIELDS:
+        raise WorkflowError(f"'{field}' is not a nameplate field.", [f"allowed: {', '.join(NAMEPLATE_FIELDS)}"])
     with db.session() as s:
         case = s.get(db.ProcurementCase, case_id)
+        if not case or not case.original_equipment:
+            raise WorkflowError("No nameplate has been read for this case yet.")
         oe = OriginalEquipment.model_validate(case.original_equipment)
         oe.fields[field] = value
         oe.field_confidence[field] = 1.0
