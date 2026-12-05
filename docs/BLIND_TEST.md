@@ -54,3 +54,36 @@ curve table: data/blind/beta/P<n>_curve.csv        (q_gpm_us, head_ft, efficienc
 project:     data/blind/beta/project_data_beta.json (suction/discharge pipe IDs, density, vapour pressure)
 hand-off:    data/blind/beta/spec_gamma_chiller.pdf (not a pump)
 ```
+
+---
+
+## Result: original frozen run (commit `8ac7c42`, live `gemini-3.8-flash`, run by Udit before the key was opened)
+
+The key was revealed afterwards in `data/blind/beta/_key/`, together with its generator. The SHA-256 of
+`answer_key.json` matches the hash published above: `eb1f80ae…d5e8`.
+
+| Case | Expected (closed form) | Equiva | Match |
+|---|---|---|---|
+| P1 | DIRECT_EQUIVALENT | CONDITIONAL_EQUIVALENT | ✗ **miss (conservative, not unsafe)** |
+| P2 | INCOMPATIBLE: shaft power 12.12 kW > 15 hp motor at Case 1 | INCOMPATIBLE: motor_loading @ Case 1 | ✓ |
+| P3 | INCOMPATIBLE: NPSH margin 3.11 ft < 5 ft at Case 1 | INCOMPATIBLE: npsh_margin @ Case 1 | ✓ |
+| P4 | INSUFFICIENT_EVIDENCE: Case 1 point 442.8 gpm beyond the published 420 gpm | INSUFFICIENT_EVIDENCE: no operating point inside the verified curve at Case 1 | ✓ |
+| Chiller | OUT_OF_SCOPE | OUT_OF_SCOPE | ✓ |
+
+**Verdicts: 4 of 5 correct. No incompatible pump was accepted, and the miss was a conservative CONDITIONAL, not an
+acceptance.**
+
+**Operating points: 11 of 12 match the closed form within 0.03 m³/h.** The twelfth is P4 Case 1, which is correctly
+reported as having no point inside the published curve. For example, P1 Case 1 is 100.14 vs 100.139 m³/h, and P3
+Case 3 is 84.11 vs 84.111 m³/h. The small differences come from interpolating the tabulated head curve. All of this
+came from a US-unit spec in a layout the code had never seen.
+
+**Why P1 was missed.** Two generic defects, both found from the output itself:
+1. **ASME flange classes.** The interface rule understood only EN 1092 PN classes, so "Class 125" vs "Class 125" was
+   UNKNOWN for every pump. Udit spotted this in the run output *before* the reveal and fixed it in `7e4e393`
+   (generic tests).
+2. **Footprint units.** Datasheet footprints were converted from inches to mm, but the spec's "60 × 30 in" limit was
+   compared as if it were mm. That produced a false "undeclared deviation" on a *preferred* (non-mandatory) item.
+   Found by Mahak at the reveal by replaying the recorded model outputs.
+
+Both are fixed in later commits. The original result above stays as recorded and is not overwritten.

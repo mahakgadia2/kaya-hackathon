@@ -1,0 +1,198 @@
+{
+  "chiller": {
+    "expected": "OUT_OF_SCOPE",
+    "spec": "spec_gamma_chiller.pdf"
+  },
+  "package": "data/blind/beta",
+  "pumps": {
+    "P1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "model": "BLD-A 5x6-11",
+      "operating_points": [
+        {
+          "flow_ok": true,
+          "h_ft": 87.477,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 34.398,
+          "npsha_ft": 50.775,
+          "npshr_ft": 16.377,
+          "q_gpm": 440.9,
+          "q_m3h": 100.139,
+          "scenario": "Case 1 - minimum system resistance (all balancing valves open)",
+          "shaft_kw": 9.175
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 95.011,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 36.712,
+          "npsha_ft": 50.709,
+          "npshr_ft": 13.997,
+          "q_gpm": 399.938,
+          "q_m3h": 90.836,
+          "scenario": "Case 2 - design condition",
+          "shaft_kw": 8.959
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 100.645,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 37.886,
+          "npsha_ft": 50.66,
+          "npshr_ft": 12.774,
+          "q_gpm": 366.324,
+          "q_m3h": 83.201,
+          "scenario": "Case 3 - maximum system resistance (strainers at change-out pressure drop)",
+          "shaft_kw": 8.836
+        }
+      ],
+      "unknowns": []
+    },
+    "P2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - minimum system resistance (all balancing valves open): shaft power 12.12 kW > motor 11.19 kW"
+      ],
+      "model": "BLD-B 5x6-10",
+      "operating_points": [
+        {
+          "flow_ok": true,
+          "h_ft": 90.0,
+          "inside_published_curve": true,
+          "motor_kw": 11.185,
+          "npsh_margin_ft": 34.977,
+          "npsha_ft": 50.786,
+          "npshr_ft": 15.809,
+          "q_gpm": 447.214,
+          "q_m3h": 101.573,
+          "scenario": "Case 1 - minimum system resistance (all balancing valves open)",
+          "shaft_kw": 12.118
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 95.007,
+          "inside_published_curve": true,
+          "motor_kw": 11.185,
+          "npsh_margin_ft": 37.712,
+          "npsha_ft": 50.709,
+          "npshr_ft": 12.997,
+          "q_gpm": 399.93,
+          "q_m3h": 90.834,
+          "scenario": "Case 2 - design condition",
+          "shaft_kw": 9.685
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 98.571,
+          "inside_published_curve": true,
+          "motor_kw": 11.185,
+          "npsh_margin_ft": 39.0,
+          "npsha_ft": 50.655,
+          "npshr_ft": 11.654,
+          "q_gpm": 362.531,
+          "q_m3h": 82.34,
+          "scenario": "Case 3 - maximum system resistance (strainers at change-out pressure drop)",
+          "shaft_kw": 9.247
+        }
+      ],
+      "unknowns": []
+    },
+    "P3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - minimum system resistance (all balancing valves open): NPSH margin 3.11 ft < 5.0 ft"
+      ],
+      "model": "BLD-C 4x6-12",
+      "operating_points": [
+        {
+          "flow_ok": true,
+          "h_ft": 85.039,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 3.108,
+          "npsha_ft": 50.765,
+          "npshr_ft": 47.657,
+          "q_gpm": 434.714,
+          "q_m3h": 98.734,
+          "scenario": "Case 1 - minimum system resistance (all balancing valves open)",
+          "shaft_kw": 8.953
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 95.015,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 18.722,
+          "npsha_ft": 50.709,
+          "npshr_ft": 31.987,
+          "q_gpm": 399.947,
+          "q_m3h": 90.838,
+          "scenario": "Case 2 - design condition",
+          "shaft_kw": 9.073
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 102.857,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 23.956,
+          "npsha_ft": 50.666,
+          "npshr_ft": 26.709,
+          "q_gpm": 370.328,
+          "q_m3h": 84.111,
+          "scenario": "Case 3 - maximum system resistance (strainers at change-out pressure drop)",
+          "shaft_kw": 9.252
+        }
+      ],
+      "unknowns": []
+    },
+    "P4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "model": "BLD-D 5x6-11L",
+      "operating_points": [
+        {
+          "flow_ok": true,
+          "h_ft": 88.235,
+          "inside_published_curve": false,
+          "q_gpm": 442.807,
+          "q_m3h": 100.573,
+          "scenario": "Case 1 - minimum system resistance (all balancing valves open)"
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 95.01,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 34.713,
+          "npsha_ft": 50.709,
+          "npshr_ft": 15.996,
+          "q_gpm": 399.936,
+          "q_m3h": 90.835,
+          "scenario": "Case 2 - design condition",
+          "shaft_kw": 9.073
+        },
+        {
+          "flow_ok": true,
+          "h_ft": 100.0,
+          "inside_published_curve": true,
+          "motor_kw": 14.914,
+          "npsh_margin_ft": 36.44,
+          "npsha_ft": 50.658,
+          "npshr_ft": 14.218,
+          "q_gpm": 365.148,
+          "q_m3h": 82.934,
+          "scenario": "Case 3 - maximum system resistance (strainers at change-out pressure drop)",
+          "shaft_kw": 8.807
+        }
+      ],
+      "unknowns": [
+        "Case 1 - minimum system resistance (all balancing valves open): operating point 442.8 gpm outside published curve 200-420 gpm"
+      ]
+    }
+  }
+}
