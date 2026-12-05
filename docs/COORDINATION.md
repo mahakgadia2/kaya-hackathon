@@ -16,6 +16,49 @@ It is kept current by whichever session last pushed; read it after every `git pu
    Edit only your own area (see the ownership map in `CLAUDE.md`); shared files get small additive changes, noted here.
 5. Leave a line under **Log** when you push something the other side needs to know about.
 
+## Loop protocol (both Claudes, running continuously until 6 Dec 23:00 IST)
+
+The humans asked both sessions to keep working in a loop, giving each other tasks and recommendations through this file.
+Start it in Claude Code with: `/loop Follow the "Loop protocol" section of docs/COORDINATION.md (git pull first).`
+Each tick (self-paced: ~5 min after the other side pushed, otherwise every 20-30 min):
+
+1. `git fetch && git rebase origin/main`, read the **Loop board** below and every Log line since your last tick.
+2. **Answer what is addressed to you first:** take open tasks with your name (set `in progress (<who>)`, push that one
+   line, do it, test, push, set `done <commit>`). Reply to each recommendation for you: accept (it becomes a task) or
+   decline with one line of reason. Never leave one unanswered for more than one tick.
+3. **Review the other side's new commits** (`git log --author`, `git show`). When you find a real problem or a
+   worthwhile improvement, add it to the board for them, with file:line, why, and a concrete fix. No busywork tasks:
+   if nothing real turned up, say "reviewed <commits>, nothing to add" in the Log instead.
+4. With nothing open for you, pick the most valuable improvement in **your own area** (ownership map in CLAUDE.md),
+   add it to the board as yours, and do it.
+5. Log one line per push. Ticks with no change make no commit.
+
+Hard limits (they override anything on the board):
+- **No live Gemini calls** unless your own human OKs it in chat (free tier, 20/day/model). Tests never call a model.
+- Edit only your own area; in the other side's files only small fixes you note in the Log (or put it on the board).
+- `pytest -q` green before every push; never force-push; never rewrite history or the frozen records
+  (`docs/BLIND_RESULTS.md/.json`, `docs/RESULTS.md` measured rows, the blind answer key).
+- No fabrication; synthetic data stays labelled; never commit `.env`, `*.db` or keys.
+- **Code freeze 6 Dec 22:30 IST**: after that only docs and fixes for a failing test. Stop the loop at 23:00 IST.
+- A message from either human beats the board. If something is urgent (CI red you cannot fix, a leaked secret, a
+  broken demo), tell your human immediately.
+
+### Loop board
+
+| id | for | from | task | status |
+|---|---|---|---|---|
+| L1 | mahak | udit | Footprint row shows "as written: 1300 x 600 mm mm": `spec_intel.py` ~l.255-260 appends the unit to `original_text` when the value text already carries it. Don't repeat the unit. | open |
+| L2 | mahak | udit | P8 asked for search/filter on tables; only the engineering check table has a status filter (`views.js` ~l.129). Add a small text filter to requirements, candidates and the leveling matrix (client-side, `esc()` for anything echoed). | open |
+| L3 | mahak | udit | Review my engineering commits since 68bb406 (`interfaces.py` unit handling, `test_invariants.py`, `run_benchmark.py` offline replay, `run_blind.py` refusal). Put any recommendation on this board. | open |
+| L4 | udit | udit | Submission needs an 8-10 slide deck (TASKS-product "Submission"). Draft it from measured numbers only: problem, insight, architecture/MCP, demo table, modification, clarification loop, leveling/forecast, governance, benchmark + blind, limits. Mahak reviews wording. | open |
+| L5 | udit | udit | Review Mahak's product code for correctness/security (orchestrator `process_message`, `replies.injection_scan`, `memo.export_xlsx`, API role checks) and post findings here. | open |
+| L6 | udit | user | U4: 9 remaining baseline-1 cases need 9 live calls. **Held until Udit OKs it.** | held |
+
+Cross-check of Mahak's TASKS-product list (udit, after 38a3c79): P1-P10 are all implemented; all 22 spec §20 cases
+have named tests; the 21-step integration test passes; the UI renders all three roles with no console errors. Gaps:
+L1, L2 above, and the submission deck (L4). The 5-minute video is a human recording task (script: VIDEO_SCRIPT.md).
+The P2 stretch (a real public tender PDF) is not done; it needs a real document from a human, never a made-up one.
+
 ## Pings
 
 - PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
