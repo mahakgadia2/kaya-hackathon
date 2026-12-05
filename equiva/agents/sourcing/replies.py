@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from sqlmodel import select
 
 from equiva import db, llm
+from equiva.agents.sourcing import reservation
 from equiva.agents.sourcing.transport import scenario_expected
 from equiva.schemas import (AvailabilityKind, DataProvenance, EmailMessage, EvidenceReference, ExtractionMethod,
                             QuoteRevision, ScopeInclusion, ScopeLine, VerificationStatus, new_id)
@@ -162,7 +163,10 @@ def process(message_id: str, *, case_id: Optional[str] = None, force_fixture: bo
         current_day = s.get(db.Project, s.get(db.ProcurementCase, rfq.case_id).project_id).sim_day if rfq else 0
 
     trigger = "post_approval_change" if "-post_approval_change-" in message_id else (
-        "clarification" if rfq and rfq.kind == "clarification" else "rfq")
+        "clarification" if rfq and rfq.kind == "clarification" else
+        "hold_request" if rfq and rfq.kind == "hold_request" else "rfq")
+    if trigger == "hold_request":
+        return _process_hold_reply(message_id, msg, rfq, current_day, case_id)
     injections = injection_scan(msg.body)
     x, meta, mode, warnings = None, None, "FIXTURE", []
     if not force_fixture:
@@ -249,6 +253,11 @@ def process(message_id: str, *, case_id: Optional[str] = None, force_fixture: bo
         if trigger == "post_approval_change" and prev_q:
             q.missing_fields = [f for f in q.missing_fields if not (
                 (f == "tax basis" and q.tax_basis) or (f == "quote validity" and q.validity_until_day))]
+        q.reservation = reservation.parse(msg.body, availability=q.availability, current_day=current_day,
+                                          configuration_code=q.configuration_code,
+                                          previous=prev_q.reservation if prev_q else None, message_id=message_id,
+                                          title=msg.subject)
+        result["reservation"] = q.reservation.model_dump(mode="json")
         with db.session() as s:
             if prev:
                 prev.current = False
@@ -293,3 +302,45 @@ def process(message_id: str, *, case_id: Optional[str] = None, force_fixture: bo
                  missing=missing, contradictions=contradictions, injection_flags=injections)
         s.commit()
     return result
+
+
+
+def _process_hold_reply(message_id: str, msg: EmailMessage, rfq, current_day: int, case_id: Optional[str]) -> dict:
+    """Reply to a hold request (board L29): no language model; the reservation is parsed deterministically and
+    stored as a new revision of the current quote (all other terms unchanged)."""
+    with db.session() as s:
+        prev = s.exec(select(db.QuoteRow).where(db.QuoteRow.case_id == rfq.case_id,
+                                                db.QuoteRow.candidate_id == rfq.candidate_id,
+                                                db.QuoteRow.current == True)).first()  # noqa: E712
+        if prev is None:
+            return {"status": "NEEDS_HUMAN", "message_id": message_id, "trigger": "hold_request",
+                    "warnings": ["Hold reply received but there is no quote for this candidate."]}
+        pq = QuoteRevision.model_validate(prev.payload)
+    res = reservation.parse(msg.body, availability=pq.availability, current_day=current_day,
+                            configuration_code=pq.configuration_code, previous=pq.reservation,
+                            message_id=message_id, title=msg.subject)
+    if res.status in ("NONE", "STOCK_REPORTED"):
+        res = res.model_copy(update={"note": "hold requested; the reply does not confirm a hold with an expiry - "
+                                             "follow up (stock reported, hold unconfirmed)"})
+    q = pq.model_copy(update={"id": new_id("q_"), "revision": pq.revision + 1, "reservation": res,
+                              "source_message_id": message_id, "evidence": list(pq.evidence) + res.evidence})
+    with db.session() as s:
+        prev = s.get(db.QuoteRow, prev.id)
+        prev.current = False
+        s.add(prev)
+        s.add(db.QuoteRow(id=q.id, quote_id=q.quote_id, revision=q.revision, current=True, case_id=rfq.case_id,
+                          candidate_id=rfq.candidate_id, vendor_id=rfq.vendor_id, payload=q.model_dump(mode="json")))
+        m = s.get(db.Message, message_id)
+        m.processed = True
+        m.payload = {**m.payload, "extraction_mode": "DETERMINISTIC"}
+        s.add(m)
+        r = s.get(db.RFQ, rfq.id)
+        r.status = "VALIDATED" if res.status == "HOLD_CONFIRMED" else "REPLY_RECEIVED"
+        s.add(r)
+        db.audit(s, "hold_reply_processed", case_id=rfq.case_id, message_id=message_id, status=res.status,
+                 hold_until_day=res.hold_until_day, reference=res.reference)
+        s.commit()
+    return {"status": "OK", "message_id": message_id, "trigger": "hold_request", "mode": "DETERMINISTIC",
+            "llm_meta": None, "warnings": [], "injection_attempts": injection_scan(msg.body), "missing_fields": [],
+            "contradictions": [], "quote": q, "config_change": None, "clarification_data": None,
+            "attachments": msg.attachments, "reservation": res.model_dump(mode="json")}

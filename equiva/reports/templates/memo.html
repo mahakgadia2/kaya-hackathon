@@ -40,7 +40,7 @@
 <td class="{{ 'ok' if o.classification=='DIRECT_EQUIVALENT' else ('bad' if o.classification=='INCOMPATIBLE' else 'unk') }}">{{ (o.classification or '—')|replace('_',' ') }}</td>
 <td>{{ '₹{:,}'.format(o.price) if o.price is not none else '—' }}</td>
 <td>{{ '₹{:,}'.format(o.installed) if (o.viable and o.installed is not none) else ('not viable' if not o.viable else 'unknown') }}</td>
-<td>{{ o.lead or '—' }}</td>
+<td>{{ o.lead or '—' }}{% if o.reservation %}<br><span class="muted">{{ o.reservation }}</span>{% endif %}</td>
 <td>{{ ('day %.0f'|format(o.ready_day)) if (o.viable and o.ready_day is not none) else ('never (not viable)' if not o.viable else '—') }}</td>
 {% for s in d.scenarios %}{% set op = o.ops.get(s.name) %}<td class="{{ 'ok' if op and op.status|string|replace('CheckStatus.','')=='PASS' else ('bad' if op and op.status|string|replace('CheckStatus.','')=='FAIL' else 'unk') }}">{{ ('%.2f'|format(op.q_m3h)) if op and op.q_m3h is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}
 </table>

@@ -332,6 +332,15 @@ def clarify(case_id: str, cid: str, x_demo_role: Optional[str] = Header(None), x
     return {"rfq_id": r.id, "status": r.status, **r.payload}
 
 
+@app.post("/api/cases/{case_id}/candidates/{cid}/hold")
+def request_hold(case_id: str, cid: str, x_demo_role: Optional[str] = Header(None),
+                 x_demo_user: Optional[str] = Header(None)):
+    """L29: draft a request for a WRITTEN hold on the quoted configuration (approve & send like any RFQ)."""
+    actor, role = _who(x_demo_role, x_demo_user)
+    r = o.request_hold(case_id, cid, actor, role)
+    return {"rfq_id": r.id, "status": r.status, **r.payload}
+
+
 # ============================================================================== sourcing
 
 @app.post("/api/cases/{case_id}/rfqs/draft")

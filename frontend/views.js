@@ -303,7 +303,7 @@ VIEWS.overview = async el => {
       <td class="num">${x.quote ? inr(x.quote.unit_price_inr) : '—'}</td>
       <td class="num">${viable ? inr(tot) : '<span class="muted">n/a — not viable</span>'}${ic.unknown_components && ic.unknown_components.length ? `<div class="small" style="color:var(--unk)">unknown: ${ic.unknown_components.map(esc).join(', ')}</div>` : ''}</td>
       <td class="num">${viable && tot != null && c.budget_inr ? (tot <= c.budget_inr ? pill('PASS', 'within') : pill('FAIL', '+' + inr(tot - c.budget_inr))) : ''}</td>
-      <td class="num">${x.quote ? `${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<div class="small muted">${esc(x.quote.lead_time_trigger || '')}</div>` : '—'}</td>
+      <td class="num">${x.quote ? `${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<div class="small muted">${esc(x.quote.lead_time_trigger || '')}</div>${x.quote.reservation && x.quote.reservation.status !== 'NONE' ? `<div class="small" style="color:var(--${x.quote.reservation.status === 'HOLD_CONFIRMED' && x.quote.reservation.hold_until_day >= c.project.sim_day ? 'pass' : 'unk'})">${esc(reservationText(x.quote.reservation, c.project.sim_day))}</div>` : ''}` : '—'}</td>
       <td class="num">${viable ? (rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) : '—') + (fc.p50_ready_day != null ? `<div class="small muted">P10–P90: ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)}</div>` : '') + slowDriver(fc) : '<span class="muted">never (not viable)</span>'}</td>
       <td class="num">${viable && fc.prob_ready_by_target != null ? Math.round(fc.prob_ready_by_target * 100) + '%' : '—'}</td>
       <td class="num">${viable ? inr(ic.lifecycle_undiscounted_inr) : ''}</td></tr>`; }).join('')}</table>
@@ -363,10 +363,27 @@ VIEWS.inbox = async el => {
 function quotesCard() {
   const qs = cands().filter(x => x.quote);
   if (!qs.length) return '';
-  return `<div class="card"><h3>Extracted quotations <small>current revisions</small></h3><table><tr><th>Candidate</th><th>Config code</th><th>Price</th><th>Tax</th><th>Freight</th><th>Availability</th><th>Lead time</th><th>Valid to day</th><th>Warranty</th><th>Flags</th></tr>
+  return `<div class="card"><h3>Extracted quotations <small>current revisions</small></h3><table><tr><th>Candidate</th><th>Config code</th><th>Price</th><th>Tax</th><th>Freight</th><th>Availability</th><th>Reservation</th><th>Lead time</th><th>Valid to day</th><th>Warranty</th><th>Flags</th></tr>
   ${qs.map(x => { const q = x.quote; return `<tr><td>${esc(x.label)}<div class="small muted">rev ${q.revision}</div></td><td class="small mono">${esc(q.configuration_code || '')}</td><td class="num">${inr(q.unit_price_inr)}</td><td class="small">${esc(q.tax_basis || '—')}</td><td class="num">${q.freight_inr === 0 ? 'incl.' : inr(q.freight_inr)}</td>
-  <td class="small">${esc(q.availability)}</td><td class="num">${q.lead_time_days_min ?? '—'}–${q.lead_time_days_max ?? '—'} d<div class="small muted">${esc(q.lead_time_trigger || '')}</div></td><td class="num">${q.validity_until_day ?? '—'}</td><td class="small">${esc(q.warranty || '—')}</td>
+  <td class="small">${esc(q.availability)}</td><td class="small">${reservationCell(x)}</td><td class="num">${q.lead_time_days_min ?? '—'}–${q.lead_time_days_max ?? '—'} d<div class="small muted">${esc(q.lead_time_trigger || '')}</div></td><td class="num">${q.validity_until_day ?? '—'}</td><td class="small">${esc(q.warranty || '—')}</td>
   <td class="small">${q.missing_fields.map(f => `<div style="color:var(--unk)">missing: ${esc(f)}</div>`).join('')}${q.contradictions.map(f => `<div style="color:var(--fail)">${esc(f)}</div>`).join('')}</td></tr>`; }).join('')}</table></div>`;
+}
+
+// L29: reported stock is not a reservation. Only a written hold with an expiry counts; anything else can be asked for.
+const RESV_PILL = {HOLD_CONFIRMED: 'PASS', HOLD_DECLINED: 'FAIL', RELEASED: 'FAIL'};
+function reservationText(r, today) {
+  if (!r || r.status === 'NONE') return 'no stock or hold stated';
+  if (r.status === 'HOLD_CONFIRMED') return `written hold to day ${r.hold_until_day}${r.reference ? ' · ' + r.reference : ''}`
+    + (today != null && r.hold_until_day < today ? ' (EXPIRED)' : '');
+  return r.note || r.status.replaceAll('_', ' ').toLowerCase();
+}
+function reservationCell(x) {
+  const r = x.quote.reservation || {status: 'NONE'}, today = (S.data.project || {}).sim_day;
+  const held = r.status === 'HOLD_CONFIRMED' && r.hold_until_day >= today;
+  const ev = (r.evidence || [])[0];
+  return `${pill(RESV_PILL[r.status] || 'UNKNOWN', r.status.replaceAll('_', ' ').toLowerCase())}
+    <div class="small">${esc(reservationText(r, today))}</div>${ev ? `<div class="small muted" title="${esc(ev.file_or_url)}">“${esc(ev.excerpt)}”</div>` : ''}
+    ${!held && r.status !== 'NONE' && S.role === 'PROCUREMENT' ? `<button class="btn small" style="margin-top:4px" onclick="act(this, () => api('/api/cases/${S.caseId}/candidates/${x.id}/hold', {method:'POST'}), r => 'Hold request ' + r.rfq_id + ' drafted - approve & send in RFQs')">Request written hold</button>` : ''}`;
 }
 
 VIEWS.leveling = async el => {

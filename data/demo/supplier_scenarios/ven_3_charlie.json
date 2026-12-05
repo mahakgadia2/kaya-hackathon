@@ -1,5 +1,5 @@
 {
-  "_note": "SYNTHETIC_DEMO. Initial quote omits NPSHr data and does NOT declare the side-horizontal discharge as a deviation. The clarification reply supplies NPSHr + certified drawing. The post-approval change swaps the motor (material change -> invalidates approvals).",
+  "_note": "SYNTHETIC_DEMO. Initial quote omits NPSHr data and does NOT declare the side-horizontal discharge as a deviation. The clarification reply supplies NPSHr + certified drawing. The post-approval change swaps the motor (material change -> invalidates approvals). The hold_request reply confirms a written hold until project day 8 (reference HOLD-S3-0117).",
   "vendor_id": "ven_3",
   "configuration_id": "cfg_C",
   "responses": [
@@ -20,6 +20,13 @@
       "attachments": [
         "datasheets/CHL-HS100-260_GA_rev2.pdf"
       ]
+    },
+    {
+      "trigger": "hold_request",
+      "delay_days": 1,
+      "subject": "RE: {rfq_id} | Hold confirmation",
+      "body": "Dear Procurement Team,\n\nFurther to your request (SIMULATED DEMO): we confirm a hold on 1 no. CHL-HS 100-260, configuration CHL-HS100-260/IMP262/1450/15kW/415V50Hz/SIDE, serial DEMO-C-00017 at our Nashik works, until project day 8. Reservation reference HOLD-S3-0117.\nThe hold lapses automatically after that day unless we receive your purchase order. Commercial terms unchanged.\n\nRegards,\nDEMO Supplier Three [SYNTHETIC]",
+      "attachments": []
     },
     {
       "trigger": "post_approval_change",

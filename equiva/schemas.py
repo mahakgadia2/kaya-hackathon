@@ -386,6 +386,18 @@ class ScopeLine(BaseModel):
     evidence: list[EvidenceReference] = Field(default_factory=list)
 
 
+class Reservation(BaseModel):
+    """What the supplier has actually reserved for us (board L29). 'Stock reported' is not a hold: only a written
+    hold on the exact configuration, with an expiry, counts as HOLD_CONFIRMED. Unclear text never becomes a hold."""
+    status: Literal["NONE", "STOCK_REPORTED", "HOLD_REQUESTED", "HOLD_CONFIRMED", "HOLD_DECLINED", "RELEASED"] = "NONE"
+    hold_until_day: Optional[int] = None
+    reference: Optional[str] = None
+    quantity: Optional[int] = None
+    configuration_code: Optional[str] = None
+    note: str = ""
+    evidence: list[EvidenceReference] = Field(default_factory=list)
+
+
 class QuoteRevision(BaseModel):
     """Immutable once stored. A change = a new revision."""
     id: str = Field(default_factory=lambda: new_id("q_"))
@@ -410,6 +422,7 @@ class QuoteRevision(BaseModel):
     payment_terms: Optional[str] = None
     warranty: Optional[str] = None
     scope: list[ScopeLine] = Field(default_factory=list)
+    reservation: Reservation = Field(default_factory=Reservation)   # board L29, additive
     technical_exceptions: list[str] = Field(default_factory=list)
     attached_documents: list[str] = Field(default_factory=list)
     missing_fields: list[str] = Field(default_factory=list)

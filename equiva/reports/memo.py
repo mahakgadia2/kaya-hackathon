@@ -57,6 +57,7 @@ def _options(d: dict) -> list[dict]:
             "price": (c["quote"] or {}).get("unit_price_inr"),
             "lead": (c["quote"] or {}) and f"{c['quote'].get('lead_time_days_min')}–{c['quote'].get('lead_time_days_max')} d "
                                             f"{c['quote'].get('lead_time_trigger') or ''}".strip(),
+            "reservation": _reservation((c["quote"] or {}).get("reservation"), d["project"]["sim_day"]),
             "installed": ic.get("installed_total_inr"), "unknown_costs": ic.get("unknown_components") or [],
             "lifecycle": ic.get("lifecycle_undiscounted_inr"),
             "ready_day": rd.get("ready_day"), "p10": fc.get("p10_ready_day"), "p50": fc.get("p50_ready_day"),
@@ -65,6 +66,19 @@ def _options(d: dict) -> list[dict]:
             "ops": ops, "modification": c["modification"],
         })
     return out
+
+
+def _reservation(r: Optional[dict], today: int) -> str:
+    """L29: say plainly whether the unit is actually held. Reported stock is not a reservation."""
+    r = r or {}
+    st = r.get("status") or "NONE"
+    if st == "NONE":
+        return ""
+    if st == "HOLD_CONFIRMED":
+        until = r.get("hold_until_day")
+        return (f"written hold to day {until}" + (f" ({r['reference']})" if r.get("reference") else "")
+                + (" - EXPIRED" if until is not None and until < today else ""))
+    return r.get("note") or st.replace("_", " ").lower()
 
 
 def _slow_driver(fc: dict) -> Optional[dict]:
@@ -156,13 +170,13 @@ def export_xlsx(case_id: str, candidate_id: Optional[str] = None) -> bytes:
     # 1 options
     rows = [[o["label"], o["manufacturer"], o["model"], o["configuration_code"], o["revision"], o["classification"],
              o["plain"], o["price"], o["installed"] if o["viable"] else None, ", ".join(o["unknown_costs"]),
-             o["lead"], o["ready_day"] if o["viable"] else None, o["p10"], o["p50"], o["p90"],
+             o["lead"], o["reservation"], o["ready_day"] if o["viable"] else None, o["p10"], o["p50"], o["p90"],
              o["prob_by_target"], o["lifecycle"] if o["viable"] else None]
             + [round(o["ops"][s["name"]]["q_m3h"], 2) if s["name"] in o["ops"] and o["ops"][s["name"]]["q_m3h"] is not None
                else None for s in d["scenarios"]] for o in ctx["options"]]
     sheet(wb.active, "Options", ["Option", "Manufacturer", "Model", "Configuration code", "Config rev", "Classification",
                                  "In plain words", "Quoted price (INR)", "Installed cost (INR)", "Unknown cost items",
-                                 "Quoted lead time", "Ready day (point)", "Ready P10", "Ready P50", "Ready P90",
+                                 "Quoted lead time", "Reservation", "Ready day (point)", "Ready P10", "Ready P50", "Ready P90",
                                  f"P(ready by day {ctx['target']})", "Lifecycle 10 y undiscounted (INR)"]
           + [f"Flow {s['name']} ({s['q_min']}-{s['q_max']}) m3/h" for s in d["scenarios"]], rows, status_col=None,
           note=ctx["banner"])
