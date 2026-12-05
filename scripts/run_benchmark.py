@@ -5,8 +5,9 @@ Methods
   baseline2 deterministic nominal-duty datasheet matching: at the duty flow only, pump head within +/-5 % of the
             duty head, NPSHa - NPSHr >= margin (skipped when the datasheet has no NPSHr), motor kW >= shaft
             power, voltage / frequency / phases equal. Accepts (DIRECT) or rejects (INCOMPATIBLE); never abstains.
-  baseline1 LLM-only spec comparison via equiva.llm (Gemini). Runs only when a live model is available;
-            otherwise reported as "not run".
+  baseline1 LLM-only spec comparison via equiva.llm (Gemini). Without a key, the recorded answers in
+            .llm_cache/ are replayed (with their measured latency from docs/benchmark_llm_calls.json), so the
+            published numbers reproduce offline. Cases never recorded are reported as "not run", never scored.
 
 Ground truth comes from scripts/gen_cases.py (closed form, independent of equiva.engineering).
 Writes measured numbers only. Usage:
@@ -55,6 +56,8 @@ def not_run_reason(err: Exception) -> Optional[str]:
         return "free-tier quota exhausted (HTTP 429)"
     if any(t in m for t in ("ConnectError", "getaddrinfo", "WinError 10065", "Name or service not known")):
         return "network error (no connection)"
+    if "not configured" in m:
+        return "no key here and no recorded answer"
     return None
 G = 9.80665
 
@@ -297,14 +300,11 @@ def main() -> None:
 
     llm_note = "not run."
     try:
-        from equiva import llm
-        live = llm.available()
+        from equiva import llm  # noqa: F401
+        usable = True           # live with a key; otherwise recorded answers replay and the rest are "not run"
     except Exception as e:   # noqa: BLE001
-        live, llm_note = False, f"not run (LLM wrapper unavailable: {e})."
-    if not live:
-        if llm_note == "not run.":
-            llm_note = "not run — no live model available in this environment (no GEMINI_API_KEY / GEMINI_MODEL)."
-    else:
+        usable, llm_note = False, f"not run (LLM wrapper unavailable: {e})."
+    if usable:
         sub = cases[:args.llm_cases]
         ran, b1, skipped = [], [], Counter()
         for c in sub:
