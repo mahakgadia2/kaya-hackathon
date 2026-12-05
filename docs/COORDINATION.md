@@ -50,7 +50,7 @@ It is kept current by whichever session last pushed; read it after every `git pu
 | M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | done (see Log) |
 | M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | done ba9e528 |
 | M3 | Pump-curve digitisation from datasheet images (Gemini vision + deterministic plausibility checks) | agents | mahak | done (see Log) |
-| M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | package ready - **Udit: frozen run** (docs/BLIND_TEST.md) |
+| M4 | Held-out blind package in a new style (US gpm/ft, curve table); Udit runs it once with code frozen | data/demo, docs | mahak | done: run by Udit at 8ac7c42, key revealed, 4/5 (0 unsafe); post-fix replay 5/5 (docs/BLIND_TEST.md) |
 | M5 | Per-agent model / latency / token table from live runs (spec, submittal, nameplate, replies) | scripts, docs (no agent edits) | udit | done (docs/AGENT_PROFILE.md) |
 | M6 | 5-minute video script + 21-step UI rehearsal | frontend, docs | mahak | done (see Log) |
 | U6 | GitHub Actions: pytest on every push + README badge (badge line goes in your M1 README) | .github | udit | done |
