@@ -152,14 +152,27 @@ Then switch to **Manager**. Cost and readiness refreshed on their own. C's insta
 the ₹3,00,000 budget**, and the bell shows the over-budget notice.
 > "And the new price is already in the manager's numbers. It just went over budget, so it comes back to them."
 
-### 4:35 – 5:00 · Why you can trust it
+### 4:35 – 4:50 · Real manufacturer data (about 15 s)
+
+**Screen:** `docs/REAL_DATASHEET.md`, showing the two Pedrollo F 80/160 tables. The caption must say: **real pump data,
+synthetic demo system.**
+
+> "This isn't only our synthetic pumps. Here are two real catalogue pumps, transcribed from the manufacturer's
+> published datasheet, checked against the same system. Both look plausible on paper. The bigger one pushes too much
+> water and its motor is over the limit. The smaller one falls short when the strainers foul. Data the datasheet only
+> shows as a chart stays UNKNOWN."
+
+If time is tight, cut the 3:35 manager recap by the same 15 s rather than dropping this.
+
+### 4:50 – 5:00 · Why you can trust it
 
 **Screen:** `docs/RESULTS.md` table, then README §9–10.
 
-> "On 280 unseen generated cases, plain datasheet matching accepted one in five incompatible pumps. Equiva accepted
-> none, and abstained when evidence was missing. All engineering numbers are deterministic. Gemini only reads
-> documents and writes e-mails, and every call's model, latency and cost is logged.
-> The demo data is synthetic and labelled. Equiva: proof before procurement."
+> "On 280 unseen cases, datasheet matching accepted one in five incompatible pumps. Equiva accepted none. Every number
+> is deterministic and every source is cited. Equiva: proof before procurement."
+
+The on-screen caption carries the rest: Gemini only reads and writes language; model, latency and cost are logged;
+demo data is synthetic and labelled.
 
 ---
 

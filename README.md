@@ -44,7 +44,16 @@ envelope in [§5](#5-using-equiva-from-another-agent-mcp).
 | Incompatible pumps accepted (280 unseen generated cases, [RESULTS.md](docs/RESULTS.md)) | **0 of 151** | 30 of 151 | 0 of 11 (21 cases run) |
 | Pumps with missing or out-of-range evidence accepted | **0 of 60** | 44 of 60 | 0 of 5 |
 | Blind hold-out: new spec style, US units, sealed key, one frozen run ([BLIND_TEST.md](docs/BLIND_TEST.md)) | **4 of 5** verdicts, 0 of 2 incompatible accepted, 11 of 12 operating points within 0.03 m³/h | — | — |
+| **Real manufacturer data**: two Pedrollo F 80/160 sizes from the published datasheet, checked against the synthetic demo system ([REAL_DATASHEET.md](docs/REAL_DATASHEET.md)) | both **INCOMPATIBLE**, for different reasons the datasheet alone does not show | — | — |
 | 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
+
+**On the real pumps**, both sizes look plausible for 100 m³/h at 35 m on paper:
+- **The 22 kW size over-delivers** (123.76 and 105.66 m³/h against limits of 115 and 101). Its motor also exceeds
+  the 18.5 kW maximum, and its discharge is DN80.
+- **The 18.5 kW size falls short** when strainers foul (87.63 against ≥ 91 m³/h) and sits just below the design
+  window (98.96 against ≥ 99).
+- **Missing data stays UNKNOWN.** Values printed only as chart curves (efficiency, NPSHr) were not transcribed, so
+  those checks are UNKNOWN, not passed.
 
 The blind miss was a cautious CONDITIONAL on a pump that should pass. A labelled replay after two generic fixes gives
 5 of 5. The generated cases share their screening rules with Equiva, so they test that the maths and rules are
@@ -319,6 +328,9 @@ of Equiva's code.
 
 ## 10. Data and honesty
 
+- **One record uses real public data.** [`docs/REAL_DATASHEET.md`](docs/REAL_DATASHEET.md) checks two real pumps,
+  transcribed by hand from Pedrollo's published datasheet (URL, file hash and page for every value), against the
+  *synthetic* demo system. It is a check of real product data against a duty, not a claim about any real building.
 - **All demo data is synthetic**, provenance `SYNTHETIC_DEMO`: manufacturers, models, vendors, prices, lead times,
   e-mails, datasheets and the nameplate photo. Names carry `DEMO` / `[SYNTHETIC]`, and e-mail addresses use the
   reserved `.demo.invalid` domain. Synthetic prices or availability are never attached to a real company. Details
