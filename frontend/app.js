@@ -98,8 +98,9 @@ async function refresh() {
   await loadProjects();
   if (!S.caseId) { $('content').innerHTML = '<div class="empty">No case. Click “Reset demo data” to load the synthetic Data Centre Alpha case.</div>'; return; }
   try {
-    const [c, docs] = await Promise.all([api(`/api/cases/${S.caseId}`), api(`/api/cases/${S.caseId}/documents`)]);
-    S.data = c; S.docs = docs;
+    const [c, docs, rfqs] = await Promise.all([api(`/api/cases/${S.caseId}`), api(`/api/cases/${S.caseId}/documents`),
+      api(`/api/cases/${S.caseId}/rfqs`).catch(() => [])]);
+    S.data = c; S.docs = docs; S.rfqs = rfqs || [];
   } catch (e) { S.caseId = null; localSet('equiva.case',''); return refresh(); }
   const c = S.data;
   $('caseTitle').textContent = c.title.includes(c.equipment_tag) ? c.title : `${c.equipment_tag} — ${c.title}`;
@@ -136,19 +137,139 @@ $('btnReset').onclick = e => act(e.target, async () => { const r = await api('/a
 $('btnAdvance').onclick = e => act(e.target, () => api(`/api/cases/${S.caseId}/sim/advance`, {method:'POST', body:{days:1}}),
   r => `Day ${r.sim_day}: ${r.delivered.length} supplier message(s) delivered${r.followups.length ? `, ${r.followups.length} follow-up(s) sent` : ''}${r.escalated.length ? `, ${r.escalated.length} escalated` : ''}.`);
 
+// Third element 'more': reference tabs, shown smaller after the work tabs.
 const TABS = {
-  ENGINEER: [['requirements','Requirements'], ['candidates','Candidates'], ['analysis','Engineering analysis'], ['decision','Recommendation'], ['documents','Documents'], ['activity','Agent activity']],
-  MANAGER: [['overview','Decision overview'], ['documents','Documents'], ['activity','Agent activity']],
-  PROCUREMENT: [['rfqs','RFQs & follow-ups'], ['inbox','Inbox'], ['leveling','Bid leveling'], ['po','Purchase order'], ['vendors','Vendors'], ['activity','Agent activity']],
+  ENGINEER: [['requirements','Requirements'], ['candidates','Candidates'], ['analysis','Engineering analysis'], ['decision','Recommendation'], ['documents','Documents','more'], ['activity','Agent activity','more']],
+  MANAGER: [['overview','Decision overview'], ['documents','Documents','more'], ['activity','Agent activity','more']],
+  PROCUREMENT: [['rfqs','RFQs & follow-ups'], ['inbox','Inbox'], ['leveling','Bid leveling'], ['po','Purchase order'], ['vendors','Vendors','more'], ['activity','Agent activity','more']],
 };
+const ROLE_NAME = {ENGINEER: 'Engineer', MANAGER: 'Manager', PROCUREMENT: 'Procurement'};
+const tabName = (role, tab) => ((TABS[role] || []).find(t => t[0] === tab) || [tab, tab])[1];
 function renderTabs() {
   const tabs = TABS[S.role];
   const cur = S.tab[S.role] || tabs[0][0];
-  $('tabs').innerHTML = tabs.map(([k, l]) => `<button class="${k === cur ? 'on' : ''}" onclick="S.tab[S.role]='${k}';renderTabs()">${l}</button>`).join('');
+  renderGuide();
+  const g = S.guide && S.guide.cur;
+  const btn = ([k, l, more]) => `<button class="${k === cur ? 'on' : ''}${more ? ' sec' : ''}" onclick="S.tab[S.role]='${k}';renderTabs()">${l}${g && g.role === S.role && g.tab === k ? '<i class="tdot" title="The next step is here"></i>' : ''}</button>`;
+  $('tabs').innerHTML = tabs.filter(t => !t[2]).map(btn).join('') + '<span class="tabs-sep"></span>' + tabs.filter(t => t[2]).map(btn).join('');
   const fn = VIEWS[cur];
   $('content').innerHTML = '<div class="empty">Loading…</div>';
-  Promise.resolve(fn ? fn($('content')) : null).then(() => wireFilters($('content'))).catch(e => { $('content').innerHTML = `<div class="callout bad">${esc(e.message)}</div>`; });
+  Promise.resolve(fn ? fn($('content')) : null).then(() => { wireFilters($('content')); markGuide(); }).catch(e => { $('content').innerHTML = `<div class="callout bad">${esc(e.message)}</div>`; });
 }
+
+/* ---------------- guide: the one next thing to do, whose turn it is, and where ----------------
+   Derived only from the case record the backend returns; it never decides anything (gates stay in the backend). */
+function guideSteps() {
+  const c = S.data, cs = cands(), rfqs = S.rfqs || [];
+  const ok = (kind, cid) => c.approvals.some(a => a.kind === kind && a.decision === 'APPROVED' && (!cid || a.candidate_id === cid));
+  const fixable = cs.find(x => x.modification) || cs.find(x => checksOf(x).some(k => k.resolvable_by_modification));
+  const rec = candById((c.approvals.find(a => a.kind === 'TECHNICAL' && a.decision === 'APPROVED') || {}).candidate_id);
+  const cleared = new Set(c.approvals.filter(a => a.kind === 'ENGINEERING_CLEARANCE' && a.decision === 'APPROVED').map(a => a.candidate_id + '|' + a.check_id));
+  const openUnknown = rec ? checksOf(rec).filter(k => cleanSt(k.status) === 'UNKNOWN' && (k.mandatory || k.category === 'unsupported') && !cleared.has(rec.id + '|' + cref(k))) : [];
+  const quoteRfqs = rfqs.filter(r => r.kind === 'rfq');
+  const clar = fixable && rfqs.filter(r => r.kind === 'clarification' && r.candidate_id === fixable.id);
+  const released = c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status));
+  const fl = fixable ? fixable.label : 'the near-miss';
+  return [
+    {key: 'extract', role: 'ENGINEER', tab: 'requirements', done: c.requirements.length > 0,
+     title: 'Read the specification',
+     why: 'Extract the requirements from the spec PDF. Every value is shown with the page it came from.', target: 'extract'},
+    {key: 'screen', role: 'ENGINEER', tab: 'candidates', done: cs.some(x => x.engineering),
+     title: 'Find substitute pumps and check them',
+     why: 'Use the three numbered buttons in order: discover candidates, review their datasheets, then verify each pump against the real system.',
+     target: !cs.length ? 'discover' : !cs.some(x => x.submittal) ? 'submittals' : 'verify'},
+    {key: 'rfq', role: 'PROCUREMENT', tab: 'rfqs', done: cs.some(x => x.quote),
+     title: 'Ask the suppliers for quotes',
+     why: !quoteRfqs.length ? 'Draft a request for quotation for each shortlisted pump. Nothing is sent until you approve it.'
+        : quoteRfqs.some(r => r.status === 'DRAFT') ? 'Approve and send the drafts. Supplier e-mail is simulated.'
+        : 'The requests are out. Open Demo controls and advance the clock one day so the simulated suppliers reply.',
+     target: !quoteRfqs.length ? 'rfqdraft' : quoteRfqs.some(r => r.status === 'DRAFT') ? 'sendall' : 'advance'},
+    {key: 'modify', role: 'ENGINEER', tab: 'analysis', cand: fixable && fixable.id, done: !fixable || !!fixable.modification,
+     title: `Make candidate ${fl} work with a permitted change`,
+     why: `${fl} misses only on items a new discharge spool can fix. Under “Try a modification”, simulate the spool, then apply it.`, target: 'modapply'},
+    {key: 'clarify', role: 'ENGINEER', tab: 'analysis', cand: fixable && fixable.id, done: !fixable || fixable.configuration_revision > 1,
+     title: `Ask ${fl}'s supplier for the missing data`,
+     why: !(clar && clar.length) ? `${fl}'s datasheet leaves required data out. Draft a clarification request; the questions come from the open findings.`
+        : clar.some(r => r.status === 'DRAFT') ? 'Approve and send the clarification request (simulated e-mail).'
+        : `Open Demo controls and advance the clock one day. The reply is read and ${fl} is re-verified automatically.`,
+     target: !(clar && clar.length) ? 'clarify' : clar.some(r => r.status === 'DRAFT') ? 'clarsend' : 'advance'},
+    {key: 'commercial', role: 'MANAGER', tab: 'overview', done: !!(c.commercial && c.commercial.candidates && Object.keys(c.commercial.candidates).length),
+     title: 'Compare cost and when each option can actually run',
+     why: 'Run the cost and readiness analysis. Earlier delivery is not the same as earlier commissioning.', target: 'commercial'},
+    {key: 'recommend', role: 'ENGINEER', tab: 'decision', done: ok('TECHNICAL'),
+     title: 'Recommend a pump',
+     why: 'Pick the candidate to recommend and record the technical approval, with any conditions.', target: 'recommend'},
+    {key: 'spend', role: 'MANAGER', tab: 'overview', done: ok('COMMERCIAL'),
+     title: 'Approve the spend',
+     why: 'Read the options table, then approve the expenditure for the recommended pump. A manager cannot override a failed technical check.', target: 'spend'},
+    {key: 'clear', role: 'ENGINEER', tab: openUnknown.length ? 'analysis' : 'decision', cand: rec && rec.id,
+     done: !!rec && !openUnknown.length && (!rec.modification || ok('MODIFICATION', rec.id)),
+     title: 'Sign off what the software cannot check',
+     why: openUnknown.length ? `${openUnknown.length} check(s), such as nozzle loads, stay UNKNOWN. A responsible engineer records a clearance for each; until then release is blocked.`
+        : 'Approve the modification so the order can include it.',
+     target: openUnknown.length ? 'clearall' : 'modapprove'},
+    {key: 'release', role: 'PROCUREMENT', tab: 'po', done: released,
+     title: 'Release the order (simulated)',
+     why: 'Verify the quote and terms, draft the PO, then authorise release. The backend checks every gate first.',
+     target: !ok('PROCUREMENT') ? 'procok' : !c.purchase_orders.length ? 'podraft' : 'release'},
+  ];
+}
+function renderGuide() {
+  const g = $('guide');
+  if (!S.data) { g.innerHTML = ''; return; }
+  const steps = guideSteps();
+  const i = steps.findIndex(x => !x.done);
+  const cur = i < 0 ? null : steps[i];
+  S.guide = {cur, steps};
+  const here = cur && cur.role === S.role && (S.tab[S.role] || TABS[S.role][0][0]) === cur.tab;
+  const intro = localGet('equiva.intro') === 'seen' ? '' : `<div class="intro"><div><b>New here?</b> This page follows one purchase. The pump in the specification is late, so the team must prove a substitute works before buying it.
+    Three people act in turn: the <b>engineer</b> proves a pump works in the real system, the <b>manager</b> approves the spend, and <b>procurement</b> releases a simulated order.
+    This box always shows the next step and whose turn it is. All data is synthetic.</div><button class="btn small" onclick="localSet('equiva.intro','seen');renderGuide()">Got it</button></div>`;
+  const bar = `<div class="gbar2" aria-hidden="true">${steps.map((x, j) => `<span class="${x.done ? 'done' : j === i ? 'cur' : ''}" title="${j + 1}. ${esc(x.title)} (${ROLE_NAME[x.role]})"></span>`).join('')}</div>`;
+  const list = `<details class="gall"><summary>All ${steps.length} steps</summary><ol>${steps.map((x, j) => `<li class="${x.done ? 'done' : j === i ? 'cur' : ''}"><a onclick="goStep(${j})">${esc(x.title)}</a> <span class="muted">· ${ROLE_NAME[x.role]}</span>${x.done ? ' <span class="t-pass">✓</span>' : ''}</li>`).join('')}</ol></details>`;
+  let main;
+  if (!cur) {
+    main = `<div class="g-l"><div class="g-k">All ${steps.length} steps done</div><div class="g-t">The simulated order is released</div>
+      <div class="g-d">Optional next: in Procurement › Purchase order, check the delivered unit against its nameplate, or simulate a supplier change and watch the approvals get voided.</div></div>
+      <div class="g-r">${S.role === 'PROCUREMENT' && S.tab.PROCUREMENT === 'po' ? '' : '<button class="btn primary" onclick="goTo(\'PROCUREMENT\',\'po\')">Open the purchase order</button>'}</div>`;
+  } else {
+    main = `<div class="g-l"><div class="g-k">Next step ${i + 1} of ${steps.length} · <span class="who">${ROLE_NAME[cur.role]}'s turn</span></div>
+      <div class="g-t">${esc(cur.title)}</div><div class="g-d">${esc(cur.why)}</div></div>
+      <div class="g-r">${here ? `<button class="btn" onclick="showTarget()">Show me the button</button>`
+        : `<button class="btn primary" onclick="goStep(${i})">${cur.role === S.role ? '' : `Switch to ${ROLE_NAME[cur.role]} › `}${esc(tabName(cur.role, cur.tab))}</button>`}</div>`;
+  }
+  g.innerHTML = intro + `<div class="g-main">${main}</div>${bar}${list}`;
+}
+function goTo(role, tab, cand) {
+  if (cand) S.ui.cand = cand;
+  if (S.role !== role) { S.role = role; localSet('equiva.role', role); S.tab[role] = tab; refresh(); return; }
+  S.tab[role] = tab; renderTabs();
+}
+function goStep(j) { const x = S.guide.steps[j]; goTo(x.role, x.tab, x.cand); }
+function guideTarget() {
+  const cur = S.guide && S.guide.cur;
+  if (!cur || cur.role !== S.role) return null;
+  let el = document.querySelector(`[data-guide="${cur.target}"]`);
+  if (cur.target === 'advance') el = $('demoMenu').querySelector('summary');
+  return el;
+}
+function markGuide() {
+  document.querySelectorAll('.nudge').forEach(e => e.classList.remove('nudge'));
+  const el = guideTarget();
+  if (!el) return;
+  el.classList.add('nudge');
+  const d = el.closest('details.sect'); if (d) d.open = true;
+}
+function showTarget() {
+  markGuide();
+  const el = guideTarget();
+  if (el) el.scrollIntoView({behavior: 'smooth', block: 'center'});
+  else toast('The button appears once this tab has loaded.');
+}
+// Drop-down menus (Demo controls, Reports) close on an outside click or after a choice.
+document.addEventListener('click', e => document.querySelectorAll('details.menu[open]').forEach(m => {
+  if (!m.contains(e.target) || e.target.closest('.menu-box .btn')) m.open = false;
+}));
 
 (async () => {
   try { const h = await api('/api/health'); $('llmMode').innerHTML = h.llm_mode === 'LIVE' ? `<span class="tag live">LIVE · ${esc(h.model)}</span>` : '<span class="tag fix">FIXTURE mode (no LLM key)</span>' + (h.model ? ' <span class="small">· recorded '+esc(h.model)+' outputs replayed where cached (shown as CACHED)</span>' : ''); } catch(e) {}

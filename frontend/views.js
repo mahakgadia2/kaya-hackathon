@@ -16,7 +16,14 @@ const PLAIN_CLASS = {
   INSUFFICIENT_EVIDENCE: 'Cannot be judged yet — critical data missing',
 };
 
-function stepsBar() {
+/* A collapsible section that remembers whether the reader opened it. */
+function sect(key, title, note, body, open) {
+  const o = (S.ui.open || {})[key], isOpen = o === undefined ? open : o;
+  return `<details class="sect card" ${isOpen ? 'open' : ''} ontoggle="(S.ui.open=S.ui.open||{})[${jsArg(key)}]=this.open"><summary><span class="s-t">${title}</span>${note ? `<span class="s-n">${note}</span>` : ''}</summary><div class="s-b">${body}</div></details>`;
+}
+/* The stage line moved into the guide above the tabs (app.js renderGuide); views keep calling this. */
+function stepsBar() { return ''; }
+function stepsBarOld() {
   const c = S.data, st = c.state;
   const has = {
     req: c.requirements.length > 0, disc: cands().length > 0, rfq: cands().some(x => x.quote),
@@ -52,12 +59,13 @@ VIEWS.requirements = async el => {
   el.innerHTML = stepsBar() + `
   <div class="card"><h3>Specifications & documents</h3>
     <div class="actions">
-      ${specs.map(d => `<button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/extract', {method:'POST', body:{document_id:'${d.id}'}}), r => 'Extracted ' + r.requirements.length + ' requirements (' + r.mode + ')')">Extract requirements from ${esc(d.title)}</button>`).join('')}
+      ${specs.map(d => `<button class="btn ${c.requirements.length ? '' : 'primary'}" data-guide="extract" onclick="act(this, () => api('/api/cases/${c.id}/extract', {method:'POST', body:{document_id:'${d.id}'}}), r => 'Extracted ' + r.requirements.length + ' requirements (' + r.mode + ')')">Extract requirements from ${esc(d.title)}</button>`).join('')}
       ${plates.map(d => `<button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/nameplate', {method:'POST', body:{document_id:'${d.id}'}}), 'Nameplate read')">Read nameplate photo</button>`).join('')}
-      <form id="upf" class="actions" style="margin:0" onsubmit="return false"><input type="file" id="upfile" accept=".pdf,.png,.jpg,.jpeg">
-        <select id="upkind"><option value="spec">Specification</option><option value="datasheet">Datasheet</option><option value="drawing">Drawing</option><option value="schedule">Schedule</option><option value="nameplate">Nameplate photo</option><option value="delivery_nameplate">Delivered-unit nameplate</option></select>
-        <button class="btn" onclick="uploadDoc(this)">Upload</button></form>
     </div>
+    <details class="small" style="margin-bottom:10px"><summary>Upload another document</summary>
+      <form id="upf" class="actions" style="margin:8px 0 0" onsubmit="return false"><input type="file" id="upfile" accept=".pdf,.png,.jpg,.jpeg">
+        <select id="upkind"><option value="spec">Specification</option><option value="datasheet">Datasheet</option><option value="drawing">Drawing</option><option value="schedule">Schedule</option><option value="nameplate">Nameplate photo</option><option value="delivery_nameplate">Delivered-unit nameplate</option></select>
+        <button class="btn" onclick="uploadDoc(this)">Upload</button></form></details>
     <div class="small muted">Extraction cites page and verbatim excerpt for every value (✓ = excerpt found in the PDF text). Ambiguous units and conflicting revisions are flagged and never resolved silently.</div>
   </div>
   <div class="card"><h3>Extracted requirements <small>revision ${c.requirements_revision}</small>${filterInput('req', 'Filter requirements')}</h3>
@@ -103,13 +111,13 @@ VIEWS.candidates = async el => {
   el.innerHTML = stepsBar() + INSIGHT + `
   <div class="card"><h3>Candidate configurations ${filterInput('cand', 'Filter candidates')}</h3>
     <div class="actions">
-      <button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/discover', {method:'POST'}), r => r.candidates.length + ' configurations screened')">1 · Discover candidates</button>
-      <button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/submittals', {method:'POST'}), 'Submittals reviewed')">2 · Review submittals</button>
-      <button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/verify', {method:'POST'}), 'All candidates verified')">3 · Verify engineering</button>
+      <button class="btn ${cands().length ? '' : 'primary'}" data-guide="discover" onclick="act(this, () => api('/api/cases/${c.id}/discover', {method:'POST'}), r => r.candidates.length + ' configurations screened')">1 · Discover candidates</button>
+      <button class="btn" data-guide="submittals" onclick="act(this, () => api('/api/cases/${c.id}/submittals', {method:'POST'}), 'Submittals reviewed')">2 · Review submittals</button>
+      <button class="btn" data-guide="verify" onclick="act(this, () => api('/api/cases/${c.id}/verify', {method:'POST'}), 'All candidates verified')">3 · Verify engineering</button>
       <span class="small muted">Catalogue and suppliers are <span class="tag syn">synthetic</span></span>
     </div>
     ${cands().length ? `<table><tr><th>Candidate</th><th>Configuration</th><th>Discovery screen</th><th>Submittal</th>${scen.map(s => `<th>${esc(s)}<br><span class="muted">${(c.scenarios.find(x => x.name === s) || {}).q_min}–${(c.scenarios.find(x => x.name === s) || {}).q_max}</span></th>`).join('')}<th>Classification</th><th>Quote</th></tr>
-    ${cands().map(x => `<tr class="${x.id === S.ui.cand ? 'sel' : ''}"><td><a onclick="S.ui.cand='${x.id}';S.tab.ENGINEER='analysis';renderTabs()"><b>${esc(x.label)}</b></a></td>
+    ${cands().map(x => `<tr class="${x.id === S.ui.cand ? 'sel' : ''}"><td><a onclick="S.ui.cand='${x.id}';S.tab.ENGINEER='analysis';renderTabs()" title="Open the engineering analysis"><b>${esc(x.label)}</b> ›</a></td>
       <td title="${esc(x.configuration.configuration_code)}">${esc(x.configuration.manufacturer)}<br>${esc(x.configuration.model)}<div class="small muted">revision ${x.configuration_revision}</div></td>
       <td class="small">${(() => { const ok = (x.discovery && x.discovery.match_reasons) || [], bad = (x.discovery && x.discovery.shortfalls) || [];
         return (bad.length ? bad.map(r => `<div class="t-fail">✗ ${esc(r)}</div>`).join('') : `<div class="t-pass">${ok.length} criteria met</div>`)
@@ -128,25 +136,26 @@ VIEWS.analysis = async el => {
   if (!S.ui.cand || !candById(S.ui.cand)) S.ui.cand = (list.find(c => c.label === 'C') || list[0]).id;
   const c = candById(S.ui.cand);
   const checks = checksOf(c);
-  const filt = S.ui.filter || 'ALL';
-  const shown = checks.filter(k => filt === 'ALL' || cleanSt(k.status) === filt);
+  const isOpen = k => ['FAIL', 'UNKNOWN'].includes(cleanSt(k.status));
+  const nOpen = checks.filter(isOpen).length;
+  const filt = S.ui.filter || (nOpen ? 'OPEN' : 'ALL');
+  const shown = checks.filter(k => filt === 'ALL' || (filt === 'OPEN' ? isOpen(k) : cleanSt(k.status) === filt));
+  const nSt = st => checks.filter(k => cleanSt(k.status) === st).length;
   const clearances = S.data.approvals.filter(a => a.kind === 'ENGINEERING_CLEARANCE' && a.decision === 'APPROVED' && a.candidate_id === c.id);
   const cleared = new Set(clearances.map(a => a.check_id));
   el.innerHTML = stepsBar() + `
-  <div class="actions">${list.map(x => `<button class="btn ${x.id === c.id ? 'primary' : ''}" onclick="S.ui.cand='${x.id}';renderTabs()">${esc(x.label)} ${pill(cleanCls(x.classification))}</button>`).join('')}</div>
+  <div class="actions"><span class="small muted">Candidate:</span>${list.map(x => `<button class="btn ${x.id === c.id ? 'primary' : ''}" onclick="S.ui.cand='${x.id}';renderTabs()">${esc(x.label)} ${pill(cleanCls(x.classification))}</button>`).join('')}</div>
   <div class="card"><h3>${esc(c.label)} — ${esc(c.configuration.manufacturer)} ${esc(c.configuration.model)} <small class="mono">${esc(c.configuration.configuration_code)} · config rev ${c.configuration_revision}</small></h3>
     <div class="callout ${({DIRECT_EQUIVALENT:'good', INCOMPATIBLE:'bad'})[cleanCls(c.classification)] || 'warn'}"><b>${esc(cleanCls(c.classification) || 'Not verified')}</b> — ${esc(PLAIN_CLASS[cleanCls(c.classification)] || '')}${c.modification ? ` (evaluated with ${esc(c.modification.type_id)}, ΔK = ${c.modification.delta_k})` : ''}</div>
     ${c.invalidated.length ? `<details class="small"><summary>${c.invalidated.length} earlier result(s) invalidated</summary>${c.invalidated.map(i => `<div>${esc(i.reason)}</div>`).join('')}</details>` : ''}
-    <div class="actions"><a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/deviation-notice.html?candidate_id=${encodeURIComponent(c.id)}">Deviation notice (draft)</a>
-      ${c.is_original ? '' : `<a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/substitution-request.html?candidate_id=${encodeURIComponent(c.id)}">Substitution request (draft)</a>`}</div>
     <div id="chart" style="height:430px"></div>
     <div class="small muted">Operating point = intersection of the pump curve (verified range only, never extrapolated) with each scenario's system curve, solved with a bracketed root finder. Shaded band = allowed flow range of the selected scenario.</div>
     <div class="actions" style="margin-top:6px">Highlight scenario: ${S.data.scenarios.map(s => `<button class="btn small ${S.ui.scn === s.name ? 'primary' : ''}" onclick="S.ui.scn=${jsArg(s.name)};renderTabs()">${esc(s.name)}</button>`).join('')}</div>
     <table><tr><th>Scenario</th><th>Allowed flow</th><th>Operating flow</th><th>Head</th><th>Status</th><th>Note</th></tr>
     ${opsOf(c).map(op => { const sc = S.data.scenarios.find(s => s.name === op.scenario) || {}; return `<tr><td>${esc(op.scenario)}</td><td class="num">${sc.q_min}–${sc.q_max} m³/h</td><td class="num">${num(op.q_m3h)} m³/h</td><td class="num">${num(op.h_m)} m</td><td>${pill(cleanSt(op.status))}</td><td class="small muted">${esc(op.note || '')}</td></tr>`; }).join('')}</table>
   </div>
-  <div class="card"><h3>Compliance matrix <small>${checks.length} checks · deterministic engineering</small></h3>
-    <div class="actions">${['ALL', 'FAIL', 'UNKNOWN', 'PASS'].map(f => `<button class="btn small ${filt === f ? 'primary' : ''}" onclick="S.ui.filter='${f}';renderTabs()">${f} (${f === 'ALL' ? checks.length : checks.filter(k => cleanSt(k.status) === f).length})</button>`).join('')}</div>
+  ${sect('checks', 'Compliance matrix', `${checks.length} checks · <span class="t-fail">${nSt('FAIL')} fail</span> · <span class="t-unk">${nSt('UNKNOWN')} unknown</span> · <span class="t-pass">${nSt('PASS')} pass</span>`, `
+    <div class="actions">${[['OPEN', 'Needs attention', nOpen], ['ALL', 'All', checks.length], ['FAIL', 'Fail', nSt('FAIL')], ['UNKNOWN', 'Unknown', nSt('UNKNOWN')], ['PASS', 'Pass', nSt('PASS')]].map(([f, l, n]) => `<button class="btn small ${filt === f ? 'primary' : ''}" onclick="S.ui.filter='${f}';renderTabs()">${l} (${n})</button>`).join('')}</div>
     <table><tr><th>Check</th><th>Scenario</th><th>Required</th><th>Observed</th><th>Margin</th><th>Status</th><th>Evidence (spec · submittal · calculation)</th><th></th></tr>
     ${shown.map(k => { const st = cleanSt(k.status); const needsClear = st === 'UNKNOWN' && (k.mandatory || k.category === 'unsupported');
       return `<tr><td><b>${esc(k.requirement_key)}</b><div class="small muted">${esc(k.category)}${k.mandatory ? '' : ' · non-mandatory'}</div></td><td>${esc(k.scenario || '')}</td><td class="small">${esc(k.required || '')}</td><td class="small">${esc(k.observed || '')}</td><td class="num">${k.margin === null || k.margin === undefined ? '' : num(k.margin)}</td>
@@ -154,28 +163,28 @@ VIEWS.analysis = async el => {
       <td class="small">${esc(k.message)}<div>${k.spec_evidence.length ? 'Spec: ' + evLinks(k.spec_evidence) : ''}</div><div>${k.submittal_evidence.length ? 'Submittal: ' + evLinks(k.submittal_evidence) : ''}</div>${k.calc_evidence.length ? `<details><summary>calculation</summary>${k.calc_evidence.map(e => esc(e.excerpt)).join('<br>')}</details>` : ''}</td>
       <td>${needsClear ? (cleared.has(cref(k)) ? pill('APPROVED', 'cleared') : `<button class="btn small" onclick="clearance('${c.id}','${esc(cref(k))}', this)">Record clearance</button>`) : ''}</td></tr>`; }).join('')}</table>
     ${checks.some(k => cleanSt(k.status) === 'UNKNOWN' && !cleared.has(cref(k))) ? `<div class="actions" style="margin-top:8px"><input type="text" id="clrNote" style="flex:1" aria-label="Justification, evidence and authority for the clearance (required)" placeholder="Justification, evidence and authority for the clearance (required)" value="Reviewed by responsible engineer - synthetic demo clearance input">
-      <button class="btn" onclick="clearAll('${c.id}', this)">Record clearance for all open UNKNOWN items</button></div>` : ''}
+      <button class="btn" data-guide="clearall" onclick="clearAll('${c.id}', this)">Record clearance for all open UNKNOWN items</button></div>` : ''}
     <div class="small muted" style="margin-top:6px">UNKNOWN is never treated as PASS. Unsupported analyses (nozzle loads, pipe stress, foundations, transients, protection coordination) must be cleared by a responsible engineer before release.</div>
-  </div>
-  ${c.submittal ? `<div class="card"><h3>Submittal compliance <small>vendor datasheet vs specification · ${esc(c.submittal.mode)}</small></h3>
+  `, true)}
+  ${c.submittal ? sect('submittal', 'Datasheet vs specification', `${c.submittal.undeclared_deviations.length ? `<span class="t-fail">${c.submittal.undeclared_deviations.length} undeclared deviation(s)</span> · ` : ''}${c.submittal.lines.length} items · ${esc(c.submittal.mode)}`, `
     <table><tr><th>Item</th><th>Specification</th><th>Submittal</th><th>Status</th><th>Declared by vendor?</th><th>Spec source</th><th>Submittal source</th></tr>
     ${c.submittal.lines.map(l => `<tr><td>${esc(l.requirement_key)}</td><td class="small">${esc(l.required)}</td><td class="small">${esc(l.observed || '—')}</td><td>${pill(l.compliance)}</td>
-      <td>${l.deviation_declared_by_vendor === null || l.deviation_declared_by_vendor === undefined ? '' : (l.deviation_declared_by_vendor ? 'yes' : '<b class="t-fail">NO</b>')}</td><td>${evLinks(l.spec_evidence)}</td><td>${evLinks(l.submittal_evidence)}</td></tr>`).join('')}</table></div>` : ''}
-  <div class="row">
-    <div class="card"><h3>Counterfactual modification</h3>
+      <td>${l.deviation_declared_by_vendor === null || l.deviation_declared_by_vendor === undefined ? '' : (l.deviation_declared_by_vendor ? 'yes' : '<b class="t-fail">NO</b>')}</td><td>${evLinks(l.spec_evidence)}</td><td>${evLinks(l.submittal_evidence)}</td></tr>`).join('')}</table>`, false) : ''}
+  ${sect('mod', 'Try a modification', c.modification ? `applied: ${esc(c.modification.type_id)}` : 'simulate a permitted change before applying it', `
       <div class="small muted">Bounded library — only implemented types can be evaluated; others are referred to a specialist.</div>
       <div class="actions" style="margin-top:8px"><select id="modType"><option value="discharge_spool">Revised discharge pipe spool</option><option value="adapter_reducer">Connection adapter / reducer</option><option value="mounting">Revised mounting</option><option value="alt_impeller">Manufacturer alternative impeller</option><option value="alt_motor">Manufacturer compatible motor</option></select>
         ΔK <input type="number" id="modDk" step="0.0001" value="${(S.data.inputs.modification_inputs && S.data.inputs.modification_inputs.discharge_spool || {}).delta_k ?? ''}" style="width:90px"> <span class="small muted">m/(m³/h)²</span>
         <button class="btn" onclick="simMod('${c.id}', this)">Simulate</button>
-        <button class="btn primary" onclick="applyMod('${c.id}', this)">Apply to candidate</button></div>
+        <button class="btn primary" data-guide="modapply" onclick="applyMod('${c.id}', this)">Apply to candidate</button></div>
       <div id="modOut">${c.modification ? `<div class="callout">Applied: ${esc(c.modification.type_id)} rev ${c.modification.revision}, ΔK ${c.modification.delta_k}, cost ${inr(c.modification.cost_inr)}. Approvals required: ${(c.modification.required_approvals || []).map(esc).join('; ')}</div>` : ''}</div>
-    </div>
-    <div class="card"><h3>Supplier clarification</h3>
+  `, false)}
+  ${sect('clar', 'Ask the supplier', 'questions drafted from the open findings', `
       <div class="small muted">Questions are generated from this candidate's FAIL / UNKNOWN / MISSING findings; the reply is re-extracted and the candidate re-verified automatically.</div>
-      <div class="actions" style="margin-top:8px"><button class="btn primary" onclick="act(this, () => api('/api/cases/${S.caseId}/candidates/${c.id}/clarification', {method:'POST'}), r => 'Clarification ' + r.rfq_id + ' drafted - approve & send below')">Draft clarification request</button></div>
+      <div class="actions" style="margin-top:8px"><button class="btn primary" data-guide="clarify" onclick="act(this, () => api('/api/cases/${S.caseId}/candidates/${c.id}/clarification', {method:'POST'}), r => 'Clarification ' + r.rfq_id + ' drafted - approve & send below')">Draft clarification request</button></div>
       <div id="clarList"></div>
-    </div>
-  </div>`;
+  `, false)}
+  ${sect('drafts', 'Draft documents', 'deviation notice and substitution request', `<div class="actions" style="margin:0"><a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/deviation-notice.html?candidate_id=${encodeURIComponent(c.id)}">Deviation notice (draft)</a>
+      ${c.is_original ? '' : `<a class="btn small" target="_blank" href="/api/cases/${encodeURIComponent(S.caseId)}/substitution-request.html?candidate_id=${encodeURIComponent(c.id)}">Substitution request (draft)</a>`}</div>`, false)}`;
   drawChart(c);
   loadClarifications(c);
 };
@@ -249,8 +258,9 @@ function applyMod(cid, btn) {
 async function loadClarifications(c) {
   const rfqs = (await api(`/api/cases/${S.caseId}/rfqs`)).filter(r => r.candidate_id === c.id && r.kind === 'clarification');
   $('clarList').innerHTML = rfqs.map(r => `<div class="card" style="padding:8px 10px"><div class="actions" style="margin:0"><b style="flex:1">${esc(r.id)}</b>${pill(r.status)}
-    ${r.status === 'DRAFT' ? `<button class="btn small primary" onclick="act(this, () => api('/api/rfqs/${r.id}/approve-send', {method:'POST'}), 'Approved and sent (simulated)')">Approve & send</button>` : ''}</div>
+    ${r.status === 'DRAFT' ? `<button class="btn small primary" data-guide="clarsend" onclick="act(this, () => api('/api/rfqs/${r.id}/approve-send', {method:'POST'}), 'Approved and sent (simulated)')">Approve & send</button>` : ''}</div>
     <div class="small muted">${esc(r.payload.generated_by || '')}</div><ol class="small">${(r.payload.questions || []).map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>`).join('') || '<div class="small muted">No clarification requests yet.</div>';
+  markGuide();
 }
 async function clearAll(cid, btn) {
   const c = candById(cid), note = ($('clrNote') || {}).value || '';
@@ -277,9 +287,9 @@ VIEWS.decision = async el => {
     ${sel ? `<div class="callout">${esc(sel.label)}: <b>${esc(cleanCls(sel.classification))}</b> — ${esc(PLAIN_CLASS[cleanCls(sel.classification)] || '')}</div>
     <textarea id="engComment" aria-label="Engineer comments / conditions (recorded with the approval)" placeholder="Engineer comments / conditions (recorded with the approval)">${sel.modification ? 'Recommended subject to: approved discharge spool, pipe-support review and nozzle-load confirmation.' : ''}</textarea>
     <div class="actions" style="margin-top:8px">
-      <button class="btn primary" onclick="approval('TECHNICAL','APPROVED','${sel.id}', this)">Recommend (technical approval)</button>
+      <button class="btn primary" data-guide="recommend" onclick="approval('TECHNICAL','APPROVED','${sel.id}', this)">Recommend (technical approval)</button>
       <button class="btn danger" onclick="approval('TECHNICAL','REJECTED','${sel.id}', this)">Reject candidate</button>
-      ${sel.modification ? `<button class="btn" onclick="approval('MODIFICATION','APPROVED','${sel.id}', this)">Approve modification</button>` : ''}
+      ${sel.modification ? `<button class="btn" data-guide="modapprove" onclick="approval('MODIFICATION','APPROVED','${sel.id}', this)">Approve modification</button>` : ''}
     </div>` : '<div class="empty">No verified candidates.</div>'}
   </div>
   ${gate ? `<div class="card"><h3>Release readiness <small>backend gate — governance specialist</small></h3>${gate.status === 'STUB' ? '<div class="callout warn">Governance specialist not available yet — release is blocked by default.</div>' :
@@ -292,10 +302,10 @@ function approval(kind, decision, cid, btn) {
 }
 function approvalsTable() {
   const a = S.data.approvals;
-  return `<div class="card"><h3>Approval record <small>pinned to configuration / quote / requirements / modification revisions</small></h3>
+  return sect('approvals', 'Approval record', `${a.length} entr${a.length === 1 ? 'y' : 'ies'} · pinned to configuration, quote, requirements and modification revisions`, `
   ${a.length ? `<table><tr><th>Kind</th><th>Decision</th><th>By</th><th>Candidate</th><th>Revisions</th><th>Comments</th></tr>${a.map(x => `<tr><td>${esc(x.kind)}${x.check_id ? `<div class="small muted">${esc(x.check_id)}</div>` : ''}</td><td>${pill(x.decision)}${x.voided_reason ? `<div class="small muted">${esc(x.voided_reason)}</div>` : ''}</td>
   <td>${esc(x.actor)}<div class="small muted">${esc(x.role)} · ${new Date(x.created_at).toLocaleString()}</div></td><td>${esc((candById(x.candidate_id) || {}).label || x.candidate_id || '')}</td>
-  <td class="small mono">cfg r${x.configuration_revision ?? '–'} · quote r${x.quote_revision ?? '–'} · req r${x.requirements_revision ?? '–'} · mod r${x.modification_revision ?? '–'}</td><td class="small">${esc(x.comments)}</td></tr>`).join('')}</table>` : '<div class="empty">No approvals yet.</div>'}</div>`;
+  <td class="small mono">cfg r${x.configuration_revision ?? '–'} · quote r${x.quote_revision ?? '–'} · req r${x.requirements_revision ?? '–'} · mod r${x.modification_revision ?? '–'}</td><td class="small">${esc(x.comments)}</td></tr>`).join('')}</table>` : '<div class="empty">No approvals yet.</div>'}`, false);
 }
 
 /* =========================================================== MANAGER */
@@ -309,7 +319,7 @@ VIEWS.overview = async el => {
   const rec = tech ? candById(tech.candidate_id) : null;
   const risks = rec ? (eng(rec) && eng(rec)._tool ? eng(rec)._tool.findings || [] : []) : [];
   el.innerHTML = stepsBar() + `
-  <div class="actions"><button class="btn primary" onclick="act(this, () => api('/api/cases/${c.id}/commercial', {method:'POST'}), r => r.pending.length ? 'Computed (pending: ' + r.pending.join(', ') + ')' : 'Cost, readiness and ranking updated')">Run cost & readiness analysis</button>
+  <div class="actions"><button class="btn ${cm ? '' : 'primary'}" data-guide="commercial" onclick="act(this, () => api('/api/cases/${c.id}/commercial', {method:'POST'}), r => r.pending.length ? 'Computed (pending: ' + r.pending.join(', ') + ')' : 'Cost, readiness and ranking updated')">Run cost & readiness analysis</button>
     ${cm && cm.pending && cm.pending.length ? `<span class="small t-unk">Commercial specialist pending: ${cm.pending.map(esc).join(', ')}</span>` : ''}</div>
   <div class="row">
     <div class="metric"><div class="lbl">Budget</div><div class="big">${inr(c.budget_inr)}</div></div>
@@ -346,13 +356,13 @@ VIEWS.overview = async el => {
   <div class="card"><h3>Your decision</h3>
     <div class="small muted">You can approve or reject the expenditure. You cannot override a failed mandatory technical requirement — the backend refuses it.</div>
     <textarea id="mgrComment" aria-label="Comments" placeholder="Comments"></textarea>
-    <div class="actions" style="margin-top:8px"><button class="btn primary" onclick="approval('COMMERCIAL','APPROVED','${rec.id}', this)">Approve expenditure for ${esc(rec.label)}</button>
+    <div class="actions" style="margin-top:8px"><button class="btn primary" data-guide="spend" onclick="approval('COMMERCIAL','APPROVED','${rec.id}', this)">Approve expenditure for ${esc(rec.label)}</button>
     <button class="btn danger" onclick="approval('COMMERCIAL','REJECTED','${rec.id}', this)">Reject</button>
     <button class="btn" onclick="approval('COMMERCIAL','RETURNED_FOR_REVISION','${rec.id}', this)">Request engineering revision</button></div>
   </div>` : '<div class="card"><div class="empty">Waiting for the engineering recommendation.</div></div>'}
-  ${cands().some(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote) ? `<div class="card"><h3>Approve a different option?</h3>
+  ${cands().some(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote) ? sect('other', 'Approve a different option?', 'try the cheapest pump and see the backend refuse it', `
     <div class="small muted">Spend on an option engineering found incompatible is refused by the backend, whatever its price.</div>
-    <div class="actions" style="margin-top:8px">${cands().filter(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote).map(x => `<button class="btn small" onclick="approval('COMMERCIAL','APPROVED',${jsArg(x.id)}, this)">Try approving ${esc(x.label)} (cheapest, incompatible)</button>`).join('')}</div></div>` : ''}
+    <div class="actions" style="margin-top:8px">${cands().filter(x => cleanCls(x.classification) === 'INCOMPATIBLE' && x.quote).map(x => `<button class="btn small" onclick="approval('COMMERCIAL','APPROVED',${jsArg(x.id)}, this)">Try approving ${esc(x.label)} (cheapest, incompatible)</button>`).join('')}</div>`, false) : ''}
   ${approvalsTable()}`;
 };
 
@@ -360,9 +370,9 @@ VIEWS.overview = async el => {
 VIEWS.rfqs = async el => {
   const rfqs = await api(`/api/cases/${S.caseId}/rfqs`);
   el.innerHTML = stepsBar() + `<div class="card"><h3>Requests for quotation <span class="tag sim">simulated supplier environment</span></h3>
-    <div class="actions"><button class="btn primary" onclick="act(this, () => api('/api/cases/${S.caseId}/rfqs/draft', {method:'POST'}), r => r.rfq_ids.length + ' RFQ draft(s)')">Draft RFQs for shortlisted candidates</button>
-    <button class="btn" onclick="sendAll(this)">Approve & send all drafts</button>
-    <span class="small muted">Nothing is sent without approval. Replies arrive as the simulated clock advances (sidebar).</span></div>
+    <div class="actions"><button class="btn ${rfqs.some(r => r.kind === 'rfq') ? '' : 'primary'}" data-guide="rfqdraft" onclick="act(this, () => api('/api/cases/${S.caseId}/rfqs/draft', {method:'POST'}), r => r.rfq_ids.length + ' RFQ draft(s)')">Draft RFQs for shortlisted candidates</button>
+    <button class="btn" data-guide="sendall" onclick="sendAll(this)">Approve & send all drafts</button>
+    <span class="small muted">Nothing is sent without approval. Replies arrive as the simulated clock advances (Demo controls, top right).</span></div>
     ${rfqs.length ? `<table><tr><th>RFQ</th><th>Kind</th><th>Supplier</th><th>Candidate</th><th>Status</th><th>Sent / deadline</th><th>Follow-ups</th><th></th></tr>${rfqs.map(r => `<tr><td class="mono">${esc(r.id)}</td><td>${esc(r.kind)}</td><td>${esc(r.vendor_id)}</td><td>${esc((candById(r.candidate_id) || {}).label || '')}</td><td>${pill(r.status)}</td>
       <td class="num">${r.payload.sent_day ?? '—'} / ${r.deadline_day ?? '—'}</td><td class="num">${r.followups_sent}/${r.max_followups}</td>
       <td>${r.status === 'DRAFT' ? `<button class="btn small primary" onclick="act(this, () => api('/api/rfqs/${r.id}/approve-send', {method:'POST'}), 'Sent (simulated)')">Approve & send</button>` : ''}
@@ -446,9 +456,9 @@ VIEWS.po = async el => {
       <div>Quote</div><div>${sel.quote ? `${inr(sel.quote.unit_price_inr)} · rev ${sel.quote.revision} · valid to day ${sel.quote.validity_until_day ?? '—'} (today: day ${c.project.sim_day})` : '—'}</div>
       <div>Modification</div><div>${sel.modification ? esc(sel.modification.type_id) + ' rev ' + sel.modification.revision : 'none'}</div></div>` : '<div class="empty">No technically approved candidate yet.</div>'}
     <div class="actions" style="margin-top:10px">
-      <button class="btn" onclick="approval('PROCUREMENT','APPROVED','${sel ? sel.id : ''}', this)" ${sel ? '' : 'disabled'}>Verify quote & terms (procurement approval)</button>
-      <button class="btn" onclick="act(this, () => api('/api/cases/${c.id}/po/draft', {method:'POST'}), 'PO drafted (simulated)')" ${sel ? '' : 'disabled'}>Draft PO</button>
-      <button class="btn primary" onclick="releasePO(this)">Authorise release</button></div>
+      <button class="btn" data-guide="procok" onclick="approval('PROCUREMENT','APPROVED','${sel ? sel.id : ''}', this)" ${sel ? '' : 'disabled'}>Verify quote & terms (procurement approval)</button>
+      <button class="btn" data-guide="podraft" onclick="act(this, () => api('/api/cases/${c.id}/po/draft', {method:'POST'}), 'PO drafted (simulated)')" ${sel ? '' : 'disabled'}>Draft PO</button>
+      <button class="btn primary" data-guide="release" onclick="releasePO(this)">Authorise release</button></div>
     <textarea id="procComment" aria-label="Procurement comments" placeholder="Procurement comments"></textarea>
     <div id="relOut"></div>
     ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status))
@@ -459,8 +469,8 @@ VIEWS.po = async el => {
   </div>
   ${ho ? handoffCard(ho) : ''}
   ${c.purchase_orders.some(p => ['RELEASED_SIMULATED', 'RECEIVED_SIMULATED', 'RECEIVED_NONCONFORMING'].includes(p.status)) ? receiptCard(c) : ''}
-  <div class="card"><h3>Delivery commitments & supplier changes</h3><div class="small muted">Demo control: make the simulated supplier of the selected candidate send an unsolicited change (e.g. a different motor). Equiva detects the material change, voids affected approvals and reopens the case.</div>
-    <div class="actions" style="margin-top:8px">${selRfq ? `<button class="btn danger" onclick="act(this, () => api('/api/cases/${c.id}/supplier-event', {method:'POST', body:{rfq_id:'${selRfq.id}', trigger:'post_approval_change'}}), r => 'Supplier change processed: ' + ((r[0] && r[0].impact && r[0].impact.voided.length) || 0) + ' approval(s) voided')">Simulate supplier configuration change</button>` : '<span class="muted small">Needs a selected candidate with an RFQ.</span>'}</div></div>
+  ${sect('change', 'Supplier changes after approval', 'demo: make the supplier change the unit', `<div class="small muted">Demo control: make the simulated supplier of the selected candidate send an unsolicited change (e.g. a different motor). Equiva detects the material change, voids affected approvals and reopens the case.</div>
+    <div class="actions" style="margin-top:8px">${selRfq ? `<button class="btn danger" onclick="act(this, () => api('/api/cases/${c.id}/supplier-event', {method:'POST', body:{rfq_id:'${selRfq.id}', trigger:'post_approval_change'}}), r => 'Supplier change processed: ' + ((r[0] && r[0].impact && r[0].impact.voided.length) || 0) + ' approval(s) voided')">Simulate supplier configuration change</button>` : '<span class="muted small">Needs a selected candidate with an RFQ.</span>'}</div>`, false)}
   ${approvalsTable()}`;
 };
 async function releasePO(btn) {
@@ -486,11 +496,13 @@ VIEWS.documents = async el => {
   ${ds.map(d => `<tr><td><a onclick="viewDoc('${d.id}', 1)">${esc(d.title)}</a></td><td>${esc(d.kind)}</td><td>${esc(d.revision)}</td><td>${esc((candById(d.candidate_id) || {}).label || '')}</td><td>${d.pages || ''}</td><td>${d.provenance === 'SYNTHETIC_DEMO' ? '<span class="tag syn">synthetic</span>' : esc(d.provenance)}</td><td class="small mono">${esc((d.sha256 || '').slice(0, 12))}</td></tr>`).join('')}</table></div>`;
 };
 VIEWS.activity = async el => {
-  const [logs, aud] = await Promise.all([api(`/api/cases/${S.caseId}/activity`), api(`/api/cases/${S.caseId}/audit`)]);
-  el.innerHTML = `<div class="row"><div class="card"><h3>Agent activity <small>which specialist ran, model, latency, cost</small></h3><table><tr><th>When</th><th>Agent · tool</th><th>Model</th><th>Latency</th><th>Tokens</th><th>Summary</th></tr>
+  const [allLogs, aud] = await Promise.all([api(`/api/cases/${S.caseId}/activity`), api(`/api/cases/${S.caseId}/audit`)]);
+  const N = S.ui.allLogs ? allLogs.length : 15, logs = allLogs.slice(-N).reverse();
+  el.innerHTML = `<div class="card"><h3>Agent activity <small>which specialist ran, model, latency, cost · newest first</small></h3><table><tr><th>When</th><th>Agent · tool</th><th>Model</th><th>Latency</th><th>Tokens</th><th>Summary</th></tr>
     ${logs.map(l => `<tr><td class="small">${new Date(l.created_at).toLocaleTimeString()}</td><td><b>${esc(l.agent)}</b><div class="small mono">${esc(l.tool)}</div></td><td class="small">${l.model_used ? esc(l.model_used) : '<span class="muted">deterministic</span>'}<div class="small muted">${esc(l.cost_note || '')}</div></td>
-      <td class="num">${l.latency_ms != null ? Math.round(l.latency_ms) + ' ms' : ''}</td><td class="num small">${l.input_tokens != null ? l.input_tokens + ' / ' + l.output_tokens : ''}</td><td class="small">${pill(l.status === 'OK' ? 'PASS' : l.status === 'ERROR' ? 'FAIL' : 'UNKNOWN', l.status)} ${esc(l.summary)}</td></tr>`).join('')}</table></div>
-  <div class="card"><h3>Audit history</h3><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>${aud.map(a => `<tr><td class="small">${new Date(a.created_at).toLocaleTimeString()}</td><td class="small">${esc(a.actor)}<div class="muted">${esc(a.role)}</div></td><td>${esc(a.action)}</td><td><details><summary class="small">detail</summary><pre>${esc(JSON.stringify(a.detail, null, 1))}</pre></details></td></tr>`).join('')}</table></div></div>`;
+      <td class="num">${l.latency_ms != null ? Math.round(l.latency_ms) + ' ms' : ''}</td><td class="num small">${l.input_tokens != null ? l.input_tokens + ' / ' + l.output_tokens : ''}</td><td class="small">${pill(l.status === 'OK' ? 'PASS' : l.status === 'ERROR' ? 'FAIL' : 'UNKNOWN', l.status)} ${esc(l.summary)}</td></tr>`).join('')}</table>
+    ${allLogs.length > N ? `<div class="actions" style="margin:10px 0 0"><button class="btn small" onclick="S.ui.allLogs=true;renderTabs()">Show all ${allLogs.length} entries</button></div>` : ''}</div>
+  ${sect('audit', 'Audit history', `${aud.length} entries · who did what, with full detail`, `<table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>${aud.map(a => `<tr><td class="small">${new Date(a.created_at).toLocaleTimeString()}</td><td class="small">${esc(a.actor)}<div class="muted">${esc(a.role)}</div></td><td>${esc(a.action)}</td><td><details><summary class="small">detail</summary><pre>${esc(JSON.stringify(a.detail, null, 1))}</pre></details></td></tr>`).join('')}</table>`, false)}`;
 };
 
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Equiva · Review dashboard</title>
   <link rel="icon" type="image/svg+xml" href="/app/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=37">
+  <link rel="stylesheet" href="style.css?v=38">
   <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 </head>
 <body>
@@ -15,10 +15,17 @@
     <span class="gbar-sep" aria-hidden="true"></span>
     <nav class="projects" id="projects" aria-label="Cases"></nav>
     <div class="gbar-right">
-      <div class="simday" title="Simulated project day">Day <b id="simday">–</b></div>
-      <button class="btn small" id="btnAdvance" title="Moves the simulated clock; supplier replies and follow-ups are processed">Advance +1 day</button>
-      <button class="btn small ghost" id="btnReset" title="Reload the synthetic demo case">Reset demo</button>
-      <a class="btn small primary" href="/app/chat" title="Chat with the procurement agent that calls Equiva over MCP">Agent demo</a>
+      <div class="simday" title="Simulated project day: the demo runs on a simulated clock">Day <b id="simday">–</b></div>
+      <details class="menu" id="demoMenu">
+        <summary class="btn small">Demo controls</summary>
+        <div class="menu-box">
+          <button class="btn small" id="btnAdvance">Advance +1 day</button>
+          <div class="small muted">Moves the simulated clock. Supplier replies arrive and follow-ups go out.</div>
+          <button class="btn small" id="btnReset">Reset demo</button>
+          <div class="small muted">Reloads the synthetic case from the start.</div>
+        </div>
+      </details>
+      <a class="btn small ghost" href="/app/chat" title="Chat with the procurement agent that calls Equiva over MCP">Agent demo</a>
     </div>
   </div>
 </header>
@@ -32,6 +39,7 @@
     </div>
     <div class="casehead-r">
       <div class="rolebox">
+        <div class="rolelbl">You are viewing as</div>
         <div class="roles" id="roles" role="group" aria-label="View as">
           <button data-role="ENGINEER">Engineer</button><button data-role="MANAGER">Manager</button><button data-role="PROCUREMENT">Procurement</button>
         </div>
@@ -40,13 +48,20 @@
       <button class="bell" id="bell" title="Notifications">Notifications<span id="bellCount" hidden>0</span></button>
     </div>
   </section>
+  <section id="guide" class="guide" aria-live="polite"></section>
   <div class="tabrow">
     <nav class="tabs" id="tabs"></nav>
-    <div class="doclinks">
-      <a class="btn small" id="memoLink" target="_blank" title="One-page decision memo">Memo</a>
-      <a class="btn small" id="xlsxLink" title="Compliance matrix and bid leveling as Excel">Excel</a>
-      <a class="btn small" id="dossierLink" target="_blank">Dossier</a>
-    </div>
+    <details class="menu doclinks" id="exportMenu">
+      <summary class="btn small">Reports</summary>
+      <div class="menu-box right">
+        <a class="btn small" id="memoLink" target="_blank">Decision memo</a>
+        <div class="small muted">One page for the decision makers.</div>
+        <a class="btn small" id="dossierLink" target="_blank">Substitution dossier</a>
+        <div class="small muted">Every check, approval and source.</div>
+        <a class="btn small" id="xlsxLink">Excel export</a>
+        <div class="small muted">Compliance matrix and bid leveling.</div>
+      </div>
+    </details>
   </div>
   <section class="content" id="content"><div class="empty">Loading…</div></section>
 </main>
@@ -69,7 +84,7 @@
 </footer>
 <div id="drawer" class="drawer" hidden></div>
 <div id="modal" class="modal" hidden><div class="box" id="modalBox"></div></div>
-<script src="app.js?v=37"></script>
-<script src="views.js?v=37"></script>
+<script src="app.js?v=38"></script>
+<script src="views.js?v=38"></script>
 </body>
 </html>

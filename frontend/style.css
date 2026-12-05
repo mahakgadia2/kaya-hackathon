@@ -165,3 +165,64 @@ table.options td:first-child{min-width:90px}
   .split{grid-template-columns:minmax(0,1fr)}
   .gfoot-in{grid-template-columns:minmax(0,1fr)}
 }
+
+/* ---------------------------------------------------------------- calmer shell (L38)
+   One guide box says what to do next and whose turn it is; demo controls and reports sit in menus;
+   reference tabs are quieter; secondary detail folds away. */
+.rolelbl{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.menu{position:relative}
+.menu>summary{list-style:none;cursor:pointer;user-select:none}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);margin-left:4px;opacity:.6}
+.menu[open]>summary{background:var(--surface);border-color:#c9ced4}
+.menu-box{position:absolute;top:calc(100% + 6px);left:0;z-index:30;width:250px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 16px 40px -16px rgba(16,20,24,.3);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.menu-box.right,.gbar-right .menu-box{left:auto;right:0}
+.menu-box .small{margin:0 0 8px;line-height:1.4}
+.menu-box .small:last-child{margin-bottom:0}
+
+.guide{margin:0 0 18px}
+.guide:empty{display:none}
+.intro{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;font-size:14px;line-height:1.6;color:var(--ink2);padding:14px 18px;margin-bottom:12px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.intro .btn{flex:none}
+.g-main{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 20px;border-radius:var(--r) var(--r) 0 0;background:var(--mark-bg);border:1px solid #f1df9a;border-bottom:0}
+.g-l{flex:1 1 420px;min-width:0}
+.g-k{font-size:12.5px;font-weight:700;color:#7a5200;text-transform:uppercase;letter-spacing:.06em}
+.g-k .who{color:var(--ink)}
+.g-t{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px}
+.g-d{font-size:14px;color:var(--ink2);max-width:78ch}
+.g-r{flex:none}
+.gbar2{display:flex;gap:3px;height:6px;background:var(--mark-bg);border-left:1px solid #f1df9a;border-right:1px solid #f1df9a;padding:0 20px 0}
+.gbar2 span{flex:1;border-radius:3px;background:#eadfb8}
+.gbar2 span.done{background:var(--pass)}
+.gbar2 span.cur{background:var(--ink)}
+.gall{background:var(--mark-bg);border:1px solid #f1df9a;border-top:0;border-radius:0 0 var(--r) var(--r);padding:8px 20px 10px;font-size:13px}
+.gall summary{color:#7a5200}
+.gall ol{margin:8px 0 2px;padding-left:22px;columns:2;column-gap:32px}
+.gall li{break-inside:avoid;padding:1px 0}
+.gall li a{cursor:pointer;color:var(--ink2);text-decoration:underline;text-decoration-color:#d8c88a}
+.gall li.done a{color:var(--muted)}
+.gall li.cur a{color:var(--ink);font-weight:800}
+
+.tabs-sep{flex:1}
+.tabs button.sec{font-size:13.5px;font-weight:600}
+.tabs button .tdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mark);box-shadow:0 0 0 1.5px #b8950f;margin-left:7px;vertical-align:2px}
+
+details.sect{padding:0}
+details.sect>summary{list-style:none;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:16px 24px;cursor:pointer;color:var(--ink);font-weight:800;font-size:17px;letter-spacing:-.02em}
+details.sect>summary::-webkit-details-marker{display:none}
+details.sect>summary::before{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:2px;align-self:center;transition:transform .15s}
+details.sect[open]>summary::before{transform:rotate(45deg)}
+details.sect>summary:hover{background:#fafbfb}
+details.sect .s-n{font-size:13.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+details.sect .s-b{padding:2px 24px 20px}
+
+.nudge{position:relative;box-shadow:0 0 0 3px var(--mark),0 0 0 5px #b8950f !important;animation:nudge 1.6s ease-in-out 3}
+@keyframes nudge{50%{box-shadow:0 0 0 6px var(--mark),0 0 0 8px rgba(184,149,15,.35)}}
+@media (prefers-reduced-motion:reduce){.nudge{animation:none}}
+@media (max-width:900px){
+  .gall ol{columns:1}
+  .gbar-right .menu-box{left:0;right:auto}
+  .g-r,.g-r .btn{width:100%;justify-content:center}
+  .tabs{gap:16px}
+  .intro{flex-direction:column}
+}
