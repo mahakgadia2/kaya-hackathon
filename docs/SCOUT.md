@@ -24,3 +24,33 @@ No sign of engineering validation of substitutes.
 **Rejected:** bid leveling (Kaya and Procore already do it), generic supplier e-mails (Amber overlap), delivery
 calendar (Kaya has one), price benchmarking and supplier reliability scores (would need real prices or delivery
 history we do not have, i.e. fabrication), quantity take-off (out of scope).
+
+## Competitor scan 1 (5 Dec)
+
+The Devpost project gallery is unpublished, so this is from public GitHub READMEs only (about 14 Track 03 repos
+pushed 21 Nov - 5 Dec). Their results are self-reported; we ran none of their code. Scores are a scout's guesses.
+
+**Rules (read by Udit's session on the Devpost rules page):** "Round 1 submissions without a working repo and a demo
+video will be considered ineligible." Public data is allowed and must be cited. Fabricated sources/vendors/products
+are heavily penalised. Models must be named with cost per run. Criteria: Accuracy, Customer value, Trustworthiness,
+Build quality (no published weights).
+
+| Entry (public repo) | What it does | Notable strength |
+|---|---|---|
+| Pharos (kittu181707/pharos) | 14 MCP tools, **substitution and recovery planning**, compliance, leveling | Closest to our niche; live Vercel demo; public-record hold-out; Docker; no key needed |
+| Amber Procurement Specialists (Amaan-Khan-09) | 9 MCP tools: submittal check, leveling, P10/P50/P90 delivery | Real public manufacturer PDFs; 256 labelled cases; includes a pump package that stops at "misses spec" |
+| Procura (namannaitik34/procura) | 8 specialists, web vendor discovery, Monte Carlo delivery risk | Live demo |
+| Amber Procure (shivNarang) | Leveling, compliance, delivery risk | Published accuracy table |
+| A2A Procurement Desk (jaingaurav1601) | Rules-only agents, PASS/HOLD/REVIEW gate | Video and deck already done |
+| Keystone (OmiChrome) | Compliance, leveling, CPM risk | Lead-time model fitted on real shipment data |
+
+**Scout's scores for Equiva (1-10):** Accuracy 7, Customer value 7, Trustworthiness 9, Build quality 7. The leaders
+(Pharos, Amaan) score about 8 across the board on their READMEs.
+
+**Where we lead (say it in the video and deck):** physics proof in the real system (root-finding operating point,
+no extrapolation, NPSH, motor load, Darcy-Weisbach spool, speed/trim counterfactuals); no public competitor does
+this. Approvals voided when the supplier swaps the motor. Nameplate reading and curve digitising. Injection detection.
+UNKNOWN blocks release. An LLM-only baseline (57 %) to compare against. P(ready by day 21).
+
+**Where we trail:** no video yet (ineligible without it); repo private; no real public document (four rivals use real
+manufacturer PDFs or public specs); no hosted demo; one equipment class.
