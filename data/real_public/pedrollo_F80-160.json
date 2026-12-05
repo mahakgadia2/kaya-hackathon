@@ -1,0 +1,36 @@
+{
+  "_note": "REAL PUBLIC SOURCE. Values for two real pumps, transcribed by hand from Pedrollo's own published 50 Hz F-series datasheet (cited per field below). Only what the datasheet prints as text or table; nothing inferred. Fields it does not state are left out, so Equiva reports them as UNKNOWN.",
+  "source": {
+    "title": "Pedrollo F - Close-coupled centrifugal electric pumps with flanges, 50 Hz datasheet (EN)",
+    "url": "https://www.pedrollo.com/wp-content/uploads/schede-tecniche/EN/F_EN-datasheet_50Hz.pdf",
+    "retrieved": "2026-12-05",
+    "bytes": 949410,
+    "sha256": "4a2479f70625774dee413ccaf395b6f49f12ae819d4dd647befd8d8c6bc67af2"
+  },
+  "common": {
+    "manufacturer": "Pedrollo",
+    "speed_rpm": 2900,
+    "frequency_hz": 50,
+    "phases": 3,
+    "voltage_v": 400,
+    "suction_size_dn": 100,
+    "discharge_size_dn": 80,
+    "max_casing_pressure_kpa": 1000,
+    "max_fluid_temp_c": 90,
+    "min_fluid_temp_c": -10,
+    "casing_material": "cast iron"
+  },
+  "models": {
+    "A": {"model": "F 80/160A", "motor_kw": 22, "weight_kg": 145.0, "curve": "data/real_public/pedrollo_F80-160A_curve.csv"},
+    "B": {"model": "F 80/160B", "motor_kw": 18.5, "weight_kg": 133.0, "curve": "data/real_public/pedrollo_F80-160B_curve.csv"}
+  },
+  "evidence": [
+    {"fields": ["speed_rpm"], "page": 2, "excerpt": "PERFORMANCE DATA - n= 2900 min-1"},
+    {"fields": ["max_casing_pressure_kpa"], "page": 1, "excerpt": "Maximum pressure in the pump body 10 bar (PN10)"},
+    {"fields": ["max_fluid_temp_c", "min_fluid_temp_c"], "page": 1, "excerpt": "Liquid temperature between -10 °C and +90 °C"},
+    {"fields": ["voltage_v", "frequency_hz", "phases"], "page": 16, "excerpt": "F: three-phase 230/400 V 50 Hz up to 4 kW - 400/690 V 50 Hz from 5.5 to 75 kW"},
+    {"fields": ["casing_material"], "page": 16, "excerpt": "Pump body: Cast iron, fitted with inlet and outlet flanged ports"},
+    {"fields": ["motor_kw", "curves"], "page": 11, "excerpt": "CURVES AND PERFORMANCE DATA - TYPE F 80/160A POWER (P2) 22 kW; F 80/160B 18.5 kW; H meters at Q 0-240 m3/h"},
+    {"fields": ["suction_size_dn", "discharge_size_dn", "weight_kg"], "page": 17, "excerpt": "F 80/160 PORTS DN1 100 DN2 80; kg 3~: F 80/160A 145.0, F 80/160B 133.0"}
+  ]
+}

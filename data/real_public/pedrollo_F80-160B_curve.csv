@@ -1,0 +1,15 @@
+# REAL PUBLIC SOURCE - Pedrollo F 80/160B, 50 Hz, n = 2900 min-1. Head (H, m) at the flows (Q, m3/h) printed in the
+# 'CURVES AND PERFORMANCE DATA' table, page 11 of https://www.pedrollo.com/wp-content/uploads/schede-tecniche/EN/F_EN-datasheet_50Hz.pdf
+# (retrieved 5 Dec 2026, sha256 4a2479f70625774dee413ccaf395b6f49f12ae819d4dd647befd8d8c6bc67af2).
+# Transcribed by hand from the rendered page and checked against the PDF text layer. Efficiency and NPSHr are
+# printed only as chart curves, so they are left blank (Equiva reports them as UNKNOWN, never guessed).
+q_m3h,head_m
+0,35
+30,35
+60,35
+90,34.5
+120,33.5
+150,31
+180,28.5
+210,24.5
+240,20

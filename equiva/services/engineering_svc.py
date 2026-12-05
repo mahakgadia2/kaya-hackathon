@@ -105,8 +105,11 @@ def _findings(config: PumpConfiguration, checks: list[Check]) -> list[Finding]:
         ev = c.calc_evidence + c.spec_evidence + c.submittal_evidence
         if c.status == CheckStatus.FAIL and c.mandatory:
             if c.category == "hydraulic":
-                biz = (f"{name} would deliver only {c.observed} {_plain(c.scenario)} — outside the "
-                       f"required {c.required}." if c.margin is not None and c.margin < 0 else c.message)
+                q, lo = _first_number(c.observed or ""), _first_number(c.required or "")
+                more = q is not None and lo is not None and q > lo
+                biz = (f"{name} would deliver {'too much flow,' if more else 'only'} {c.observed} "
+                       f"{_plain(c.scenario)} — {'above' if more else 'below'} the required {c.required}."
+                       if c.margin is not None and c.margin < 0 else c.message)
             elif c.resolvable_by_modification:
                 biz = (f"{name}: {c.message}. A bounded modification ({c.resolvable_by_modification}) may "
                        "resolve this, subject to engineering approval.")

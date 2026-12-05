@@ -137,8 +137,10 @@ def _compare(key: str, category: str, label: str, system: ProjectSystemModel, co
     verdict = rule(req.value, observed_value)
     obs = f"{observed_value}{unit}"
     if verdict is None:
-        return _mk(key, category, req, config, CheckStatus.UNKNOWN, required, obs,
-                   f"{label}: '{obs}' cannot be compared automatically with '{required}' — engineer review")
+        msg = (f"{label}: motor rated {obs} on a {required} supply is within ±5 % (IEC 60034-1 zone A) — not a "
+               "mismatch, but not proven: engineer to confirm" if key == "voltage"
+               else f"{label}: '{obs}' cannot be compared automatically with '{required}' — engineer review")
+        return _mk(key, category, req, config, CheckStatus.UNKNOWN, required, obs, msg)
     if verdict:
         return _mk(key, category, req, config, CheckStatus.PASS, required, obs,
                    f"{label}: {obs} meets {required}")
@@ -151,12 +153,24 @@ def _eq_num(r, o):
     return None if a is None or b is None else abs(a - b) < 1e-6
 
 
+def _voltage_rule(r, o):
+    """Equal: PASS. Supply within ±5 % of the motor's rated voltage (IEC 60034-1 zone A, e.g. a 400 V motor on a
+    415 V supply): not a mismatch, but not proven either -> None (UNKNOWN, engineer confirms). Further: FAIL."""
+    a, b = _num(r), _num(o)
+    if a is None or b is None:
+        return None
+    if abs(a - b) < 1e-6:
+        return True
+    return None if abs(a - b) <= 0.05 * b else False
+
+
 def check_interfaces(config: PumpConfiguration, system: ProjectSystemModel) -> tuple[list[Check], list[str]]:
     """Returns (checks, not_specified_keys)."""
     ns: list[str] = []
     c = config
     out: list[Optional[Check]] = [
-        _compare("voltage", "electrical", "Supply voltage", system, c, c.voltage_v, _eq_num, " V", not_specified=ns),
+        _compare("voltage", "electrical", "Supply voltage", system, c, c.voltage_v, _voltage_rule, " V",
+                 not_specified=ns),
         _compare("frequency", "electrical", "Supply frequency", system, c, c.frequency_hz, _eq_num, " Hz",
                  not_specified=ns),
         _compare("phases", "electrical", "Phases", system, c, c.phases, _eq_num, not_specified=ns),
@@ -212,16 +226,22 @@ def _casing_pressure_check(c: PumpConfiguration, system: ProjectSystemModel, ns:
     static = _num(req.value) if req and req.value is not None else system.static_pressure_kpa
     rho = system.suction.density_kg_m3 or 1000.0
     required = f"static + shutoff <= {c.max_casing_pressure_kpa} kPa"
-    missing = [m for m, v in (("system static pressure", static), ("shutoff head", c.shutoff_head_m),
+    shutoff, basis = c.shutoff_head_m, ""
+    if shutoff is None:   # a published curve that starts at zero flow states the shutoff head itself
+        from equiva.engineering.curves import get_curve
+        head, _ = get_curve(c, "head")
+        if head is not None and head.q_min <= 0.0:
+            shutoff, basis = head.evaluate(0.0), " (shutoff = published head at zero flow)"
+    missing = [m for m, v in (("system static pressure", static), ("shutoff head", shutoff),
                               ("maximum casing pressure", c.max_casing_pressure_kpa)) if v is None]
     if missing:
         return _mk("static_pressure", "mechanical", req, c, CheckStatus.UNKNOWN, required, None,
                    "Casing pressure: cannot verify — missing " + ", ".join(missing), mandatory=True)
-    p = static + c.shutoff_head_m * rho * G / 1000.0
+    p = static + shutoff * rho * G / 1000.0
     ok = p <= c.max_casing_pressure_kpa
     note = f" (requirement conflict: {req.conflict})" if req and req.conflict else ""
     return _mk("static_pressure", "mechanical", req, c, CheckStatus.PASS if ok else CheckStatus.FAIL, required,
-               f"{p:.0f} kPa", f"Max casing pressure {static:g} kPa static (gauge) + shutoff {c.shutoff_head_m:g} m "
+               f"{p:.0f} kPa", f"Max casing pressure {static:g} kPa static (gauge) + shutoff {shutoff:g} m{basis} "
                f"= {p:.0f} kPa " + ("<=" if ok else ">") + f" {c.max_casing_pressure_kpa:g} kPa{note}",
                margin=round(c.max_casing_pressure_kpa - p, 1), mandatory=True)
 

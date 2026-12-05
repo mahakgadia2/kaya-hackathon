@@ -64,3 +64,52 @@ def test_footprint_unchanged_for_mm_and_unknown_for_unrecognised_units(monkeypat
     assert _footprint("1300 x 600", "mm", (1350.0, 550.0), monkeypatch)["status"] == CheckStatus.FAIL
     r = _footprint("3 x 2", "cubits", (1000.0, 500.0), monkeypatch)
     assert r["status"] == CheckStatus.UNKNOWN and "not recognised" in r["msg"]
+
+
+# ---- found by the real-datasheet dry run (L15) -----------------------------------------------------------------
+from equiva.engineering.interfaces import _voltage_rule  # noqa: E402
+
+
+@pytest.mark.parametrize("required, observed, verdict", [
+    ("415", 415, True),          # equal
+    ("415", 400, None),          # 400 V motor on 415 V: |15| <= 5 % of 400 -> engineer confirms (IEC 60034-1 zone A)
+    ("400", 415, None),          # 415 V motor on 400 V: |15| <= 5 % of 415
+    ("415", 380, False),         # |35| > 5 % of 380 = 19
+    ("415", 460, False),         # the demo's 60 Hz pump D stays a FAIL
+    ("415", None, None),
+])
+def test_voltage_within_iec_zone_a_is_unknown_not_fail(required, observed, verdict):
+    assert _voltage_rule(required, observed) is verdict
+
+
+def test_shutoff_head_comes_from_a_curve_that_starts_at_zero_flow(cat, system):
+    from equiva.engineering.interfaces import check_interfaces
+    from equiva.schemas import PerformanceCurve
+    a = cat["cfg_A"]   # H = 55 - 0.002 Q^2, so H(0) = 55 m
+    head = PerformanceCurve(configuration_id="cfg_A", kind="head", poly_coeffs=[55.0, 0.0, -0.002],
+                            q_min_valid=0.0, q_max_valid=140.0)
+    cfg = a.model_copy(update={"shutoff_head_m": None, "max_casing_pressure_kpa": 1600,
+                               "curves": [head] + [cv for cv in a.curves if cv.kind != "head"]})
+    chk = next(c for c in check_interfaces(cfg, system)[0] if c.requirement_key == "static_pressure")
+    rho = system.suction.density_kg_m3
+    expected = 350 + 55.0 * rho * 9.80665 / 1000          # static 350 kPa + 55 m of water
+    assert chk.status.value == "PASS" and chk.observed == f"{expected:.0f} kPa"
+    assert "published head at zero flow" in chk.message
+    # a curve that does not reach zero flow states no shutoff head: still UNKNOWN, never extrapolated
+    cut = cfg.model_copy(update={"curves": [head.model_copy(update={"q_min_valid": 60.0})]
+                                 + [cv for cv in a.curves if cv.kind != "head"]})
+    chk = next(c for c in check_interfaces(cut, system)[0] if c.requirement_key == "static_pressure")
+    assert chk.status.value == "UNKNOWN" and "shutoff head" in chk.message
+
+
+def test_too_much_flow_is_not_called_only(cat, system):
+    from equiva.services import engineering_svc
+    from equiva.schemas import PerformanceCurve
+    a = cat["cfg_A"]   # a stronger pump: H = 70 - 0.002 Q^2 overshoots the 99-101 m3/h nominal window
+    strong = a.model_copy(update={"curves": [PerformanceCurve(configuration_id="cfg_A", kind="head",
+                                                              poly_coeffs=[70.0, 0.0, -0.002], q_min_valid=60.0,
+                                                              q_max_valid=140.0)]
+                                  + [cv for cv in a.curves if cv.kind != "head"]})
+    msgs = [f.business_message for f in engineering_svc.verify_candidate(strong, system).findings]
+    nominal = next(m for m in msgs if m and "design condition" in m)
+    assert "too much flow" in nominal and "above the required" in nominal and " only " not in nominal
