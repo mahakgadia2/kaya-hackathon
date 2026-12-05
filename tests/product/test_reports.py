@@ -43,3 +43,20 @@ def test_excel_export_has_matrix_and_leveling(demo_case):
     comp = wb["Compliance C"]
     statuses = {r[7].value for r in comp.iter_rows(min_row=2)}
     assert "UNKNOWN" in statuses                            # unsupported analyses never shown as PASS
+
+
+def test_excel_never_stores_untrusted_text_as_a_formula(demo_case, monkeypatch):
+    """Supplier text such as '=HYPERLINK(...)' must stay text in the manager's workbook."""
+    cid, _ = _walk(demo_case)
+    from equiva import db
+    from sqlmodel import select
+    with db.session() as s:
+        row = s.exec(select(db.RequirementRow).where(db.RequirementRow.case_id == cid,
+                                                     db.RequirementRow.key == "casing_material")).first()
+        row.payload = {**row.payload, "value": '=HYPERLINK("http://example.invalid","x")', "ambiguity": "+cmd|' /C calc'!A0"}
+        s.add(row)
+        s.commit()
+    wb = load_workbook(io.BytesIO(memo.export_xlsx(cid)))
+    cells = [c for r in wb["Requirements"].iter_rows(min_row=2) for c in r
+             if isinstance(c.value, str) and c.value[:1] in ("=", "+")]
+    assert cells and all(c.data_type == "s" for c in cells)

@@ -1,5 +1,7 @@
 # Equiva — Proof Before Procurement
 
+[![tests](https://github.com/mahakgadia2/kaya-hackathon/actions/workflows/tests.yml/badge.svg)](https://github.com/mahakgadia2/kaya-hackathon/actions/workflows/tests.yml)
+
 **Kaya AI Grand Challenge 2026 · Track 03: Vertical Agents (Amber sub-agents) · Student division**
 
 When specified equipment is late, procurement teams pick a substitute that matches the datasheet. Equiva is a suite

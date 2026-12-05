@@ -20,6 +20,10 @@ PLAIN = {
     "INSUFFICIENT_EVIDENCE": "Cannot be judged yet: critical data missing",
 }
 
+# Text from documents and supplier e-mail is untrusted: anything that Excel could treat as a formula or DDE call
+# is stored as plain text (the characters are kept exactly).
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
 _env = Environment(loader=FileSystemLoader(str(REPO_ROOT / "equiva" / "reports" / "templates")),
                    autoescape=select_autoescape(["html"]))
 
@@ -127,6 +131,8 @@ def export_xlsx(case_id: str, candidate_id: Optional[str] = None) -> bytes:
         for i, row in enumerate(rows, r0 + 1):
             for j, v in enumerate(row, 1):
                 c = ws.cell(row=i, column=j, value=v)
+                if isinstance(v, str) and v[:1] in FORMULA_PREFIXES:
+                    c.data_type = "s"   # supplier text is never a live formula (CSV/formula injection)
                 c.alignment = Alignment(wrap_text=True, vertical="top")
                 if status_col is not None and j == status_col and isinstance(v, str) and v in fills:
                     c.fill = PatternFill("solid", fgColor=fills[v])
