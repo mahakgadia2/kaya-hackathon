@@ -66,3 +66,18 @@ def test_clarified_c_with_spool_matches_closed_form(cat, system):
     for name, k in (("Low resistance", 0.0025), ("Nominal", 0.0035), ("High resistance", 0.0045)):
         assert qs[name] == pytest.approx(math.sqrt(65 / (0.003 + k + 0.0001)), abs=0.01)
     assert after["classification"] == "CONDITIONAL_EQUIVALENT"
+
+
+def test_gemini_mode_builds_a_declaration_for_every_tool():
+    """Offline: the Gemini mode's function declarations build from the MCP SDK v2 tool listing (no model call)."""
+    import asyncio
+    from google.genai import types
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import amber_standin
+    from equiva.mcp_server import server
+    tools = asyncio.run(server.list_tools())
+    decls = [types.FunctionDeclaration(**amber_standin._decl(t)) for t in tools
+             if t.name not in amber_standin._EXCLUDE_FROM_LLM]
+    assert len(decls) >= 20
+    vt = next(d for d in decls if d.name == "verify_candidate")
+    assert set(vt.parameters.required) >= {"configuration", "system"}

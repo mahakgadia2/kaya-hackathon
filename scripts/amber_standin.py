@@ -319,8 +319,9 @@ _EXCLUDE_FROM_LLM = {"validate_approval", "check_release", "can_transition", "di
 
 
 def _decl(tool) -> dict:
-    props, req = {}, list((tool.inputSchema or {}).get("required", []))
-    for name, sch in (tool.inputSchema or {}).get("properties", {}).items():
+    schema = getattr(tool, "input_schema", None) or getattr(tool, "inputSchema", None) or {}   # MCP SDK v2 / v1
+    props, req = {}, list(schema.get("required", []))
+    for name, sch in schema.get("properties", {}).items():
         t = sch.get("type")
         if t in ("string", "integer", "number", "boolean"):
             props[name] = {"type": t.upper(), "description": sch.get("description", name)}
