@@ -125,6 +125,7 @@ def forecast(candidate_id: str, activities: list[ScheduleActivity], quote: Quote
     driver = max(competing or crit, key=(competing or crit).get)
     p10, p50, p90 = (float(np.percentile(ready, q)) for q in (10, 50, 90))
     prob = None if target_day is None else float(np.mean(ready <= target_day))
+    slow = _slow_case_drivers(g, ready >= p90, sink_of, driver_pred, dur)
     point = None
     try:
         from equiva.commercial.schedule import compute_schedule
@@ -140,4 +141,28 @@ def forecast(candidate_id: str, activities: list[ScheduleActivity], quote: Quote
     return LeadTimeForecast(candidate_id=candidate_id, p10_ready_day=round(p10, 2), p50_ready_day=round(p50, 2),
                             p90_ready_day=round(p90, 2), point_estimate_ready_day=point, target_day=target_day,
                             prob_ready_by_target=None if prob is None else round(prob, 4),
-                            driver_activity=driver, n_samples=n_samples, seed=seed, assumptions=notes)
+                            driver_activity=driver, n_samples=n_samples, seed=seed, assumptions=notes,
+                            slow_case_drivers=slow)
+
+
+def _slow_case_drivers(g, slow: np.ndarray, sink_of: np.ndarray, driver_pred: dict, dur: dict) -> list[dict]:
+    """For the runs at or beyond P90: how often each activity is on the driving chain, and how long it took there
+    compared with all runs. Start-of-chain activities (the competing sources of delay) come first."""
+    idx = np.flatnonzero(slow)
+    if idx.size == 0:
+        return []
+    counts: Counter = Counter()
+    for i in idx:
+        node = sink_of[i]
+        while True:
+            counts[node] += 1
+            if node not in driver_pred:
+                break
+            node = driver_pred[node][i]
+    rows = [{"activity": k, "name": g.nodes[k]["act"].name, "share_of_slow_runs": round(v / idx.size, 4),
+             "mean_days_slow": round(float(dur[k][idx].mean()), 2), "mean_days_all": round(float(dur[k].mean()), 2),
+             "_start": g.in_degree(k) == 0} for k, v in counts.items()]
+    rows.sort(key=lambda r: (not r["_start"], -r["share_of_slow_runs"], -(r["mean_days_slow"] - r["mean_days_all"])))
+    for r in rows:
+        r.pop("_start")
+    return rows

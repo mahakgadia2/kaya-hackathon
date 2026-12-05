@@ -170,3 +170,34 @@ def test_services_envelopes(quotes):
     assert 0 < fr.calculated_values["prob_ready_by_target"] < 1
     rk = svc.rank_substitutions([{"candidate_id": "cfg_B", "classification": "INCOMPATIBLE"}])
     assert rk.status == ToolStatus.NEEDS_HUMAN
+
+
+# ---- L11: what makes the late case late ---------------------------------------------------------------------
+
+FLAT = {"by_availability": {k: {"min_factor": 1, "mode_factor": 1, "max_factor": 1, "extra_days_max": 0}
+                            for k in ("SUPPLIER_REPORTED_STOCK", "BUILD_TO_ORDER", "UNKNOWN")},
+        "trigger_offsets_days": {"from PO": 0}}
+
+
+def test_slow_case_names_the_long_tailed_site_work_not_delivery(quotes):
+    # Delivery fixed at 14 d; site works triangular(5, 8, 40) d in parallel, then install 2 d.
+    # Site works exceeds 14 d with probability (40-14)^2 / ((40-5)(40-8)) = 676/1120 = 0.60 > 0.10,
+    # so every run at or beyond P90 is driven by site works, and its mean there must exceed its overall
+    # mean (5+8+40)/3 = 17.67 d.
+    q = quotes["cfg_C"].model_copy(update={"lead_time_days_min": 14, "lead_time_days_max": 14})
+    acts = [ScheduleActivity(id="delivery", name="Supply & delivery", duration_days=14),
+            ScheduleActivity(id="site", name="Site works", duration_days=8, duration_min=5, duration_max=40),
+            ScheduleActivity(id="install", name="Installation", duration_days=2, predecessors=["delivery", "site"])]
+    f = forecast("cfg_C", acts, q, 21, n_samples=4000, seed=5, assumptions=FLAT)
+    top = f.slow_case_drivers[0]
+    assert top["activity"] == "site" and top["share_of_slow_runs"] == 1.0
+    assert top["mean_days_all"] == pytest.approx(53 / 3, abs=0.3) and top["mean_days_slow"] > top["mean_days_all"]
+    assert all(d["activity"] != "delivery" for d in f.slow_case_drivers)
+    assert f.driver_activity == "site"
+
+
+def test_slow_case_is_reported_in_the_business_message(quotes):
+    fr = svc.forecast_readiness("cfg_C", demo_activities("cfg_C", quotes["cfg_C"]), quotes["cfg_C"], 21)
+    drivers = fr.result["slow_case_drivers"]
+    assert drivers and 0 < drivers[0]["share_of_slow_runs"] <= 1
+    assert "slowest 10% of runs" in fr.findings[0].business_message

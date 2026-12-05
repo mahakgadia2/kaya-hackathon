@@ -474,6 +474,10 @@ class LeadTimeForecast(BaseModel):
     n_samples: int = 0
     seed: int = 0
     assumptions: list[str] = Field(default_factory=list)
+    # What makes the late case late: in the runs at or beyond P90, each activity on the driving chain with the share
+    # of those runs it drives and its mean duration there vs in all runs. [{activity, name, share_of_slow_runs,
+    # mean_days_slow, mean_days_all}], start-of-chain activities first.
+    slow_case_drivers: list[dict] = Field(default_factory=list)
 
 
 class CostBreakdown(BaseModel):

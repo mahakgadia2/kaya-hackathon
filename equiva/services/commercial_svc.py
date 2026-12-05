@@ -198,6 +198,10 @@ def forecast_readiness(candidate_id: str, activities: list[ScheduleActivity], qu
     if f.prob_ready_by_target is not None:
         biz += f"; about {f.prob_ready_by_target:.0%} chance of being ready by day {target_day:g}"
     biz += f". Main driver: {f.driver_activity}."
+    top = next((d for d in f.slow_case_drivers), None)
+    if top:
+        biz += (f" In the slowest 10% of runs, {top['name']} sets the ready day {top['share_of_slow_runs']:.0%} of "
+                f"the time (it averages {top['mean_days_slow']:.1f} d there vs {top['mean_days_all']:.1f} d overall).")
     return ToolResponse(tool_name="forecast_readiness", candidate_id=candidate_id, result=f.model_dump(),
                         findings=[Finding(severity="info", message=f"P10/P50/P90 ready day {f.p10_ready_day}/"
                                           f"{f.p50_ready_day}/{f.p90_ready_day}", business_message=biz)],
