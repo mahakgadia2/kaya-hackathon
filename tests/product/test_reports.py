@@ -120,3 +120,11 @@ def test_l17_coordination_shows_spec_rows_and_differences_from_original(demo_cas
     assert (motor["original"], motor["substitute"]) == (15.0, 18.5)
     items = [(x["item"], x["basis"]) for x in r["coordination"]]
     assert len(items) == len(set(items))          # nothing listed twice under the same basis
+
+
+def test_memo_names_what_drives_the_slow_case(demo_case):
+    cid, _ = _walk(demo_case)
+    ctx = memo.memo_context(cid)
+    d = ctx["sel"]["slow_driver"]
+    assert d and d["mean_days_slow"] > d["mean_days_all"]
+    assert "In the slowest 10 % of simulated runs" in memo.render_memo(cid)

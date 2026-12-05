@@ -61,9 +61,17 @@ def _options(d: dict) -> list[dict]:
             "lifecycle": ic.get("lifecycle_undiscounted_inr"),
             "ready_day": rd.get("ready_day"), "p10": fc.get("p10_ready_day"), "p50": fc.get("p50_ready_day"),
             "p90": fc.get("p90_ready_day"), "prob_by_target": fc.get("prob_ready_by_target"),
+            "slow_driver": _slow_driver(fc),
             "ops": ops, "modification": c["modification"],
         })
     return out
+
+
+def _slow_driver(fc: dict) -> Optional[dict]:
+    """The stage that most lengthens the slowest 10 % of simulated runs (forecast_readiness.slow_case_drivers)."""
+    rows = [r for r in fc.get("slow_case_drivers") or []
+            if r.get("share_of_slow_runs", 0) >= 0.5 and r.get("mean_days_slow", 0) > r.get("mean_days_all", 0)]
+    return max(rows, key=lambda r: r["mean_days_slow"] - r["mean_days_all"]) if rows else None
 
 
 def _findings(c: dict) -> list[str]:

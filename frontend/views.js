@@ -304,7 +304,7 @@ VIEWS.overview = async el => {
       <td class="num">${viable ? inr(tot) : '<span class="muted">n/a — not viable</span>'}${ic.unknown_components && ic.unknown_components.length ? `<div class="small" style="color:var(--unk)">unknown: ${ic.unknown_components.map(esc).join(', ')}</div>` : ''}</td>
       <td class="num">${viable && tot != null && c.budget_inr ? (tot <= c.budget_inr ? pill('PASS', 'within') : pill('FAIL', '+' + inr(tot - c.budget_inr))) : ''}</td>
       <td class="num">${x.quote ? `${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<div class="small muted">${esc(x.quote.lead_time_trigger || '')}</div>` : '—'}</td>
-      <td class="num">${viable ? (rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) : '—') + (fc.p50_ready_day != null ? `<div class="small muted">P10–P90: ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)}</div>` : '') : '<span class="muted">never (not viable)</span>'}</td>
+      <td class="num">${viable ? (rd.ready_day != null ? 'Day ' + num(rd.ready_day, 0) : '—') + (fc.p50_ready_day != null ? `<div class="small muted">P10–P90: ${num(fc.p10_ready_day, 0)}–${num(fc.p90_ready_day, 0)}</div>` : '') + slowDriver(fc) : '<span class="muted">never (not viable)</span>'}</td>
       <td class="num">${viable && fc.prob_ready_by_target != null ? Math.round(fc.prob_ready_by_target * 100) + '%' : '—'}</td>
       <td class="num">${viable ? inr(ic.lifecycle_undiscounted_inr) : ''}</td></tr>`; }).join('')}</table>
     <div class="small muted" style="margin-top:6px">Ready for service = max(delivery, site/modification readiness) + installation + testing. Ranges come from quoted lead times plus stated slip assumptions — a quoted lead time is a supplier assertion, not a guarantee. This is equipment readiness, not a whole-project schedule claim.</div>
@@ -441,3 +441,11 @@ VIEWS.activity = async el => {
       <td class="num">${l.latency_ms != null ? Math.round(l.latency_ms) + ' ms' : ''}</td><td class="num small">${l.input_tokens != null ? l.input_tokens + ' / ' + l.output_tokens : ''}</td><td class="small">${pill(l.status === 'OK' ? 'PASS' : l.status === 'ERROR' ? 'FAIL' : 'UNKNOWN', l.status)} ${esc(l.summary)}</td></tr>`).join('')}</table></div>
   <div class="card"><h3>Audit history</h3><table><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr>${aud.map(a => `<tr><td class="small">${new Date(a.created_at).toLocaleTimeString()}</td><td class="small">${esc(a.actor)}<div class="muted">${esc(a.role)}</div></td><td>${esc(a.action)}</td><td><details><summary class="small">detail</summary><pre>${esc(JSON.stringify(a.detail, null, 1))}</pre></details></td></tr>`).join('')}</table></div></div>`;
 };
+
+
+/* L11: which stage makes the slow cases slow (from forecast_readiness.slow_case_drivers). */
+function slowDriver(fc) {
+  const d = ((fc && fc.slow_case_drivers) || []).filter(x => x.share_of_slow_runs >= 0.5 && x.mean_days_slow > x.mean_days_all)
+    .sort((a, b) => (b.mean_days_slow - b.mean_days_all) - (a.mean_days_slow - a.mean_days_all))[0];
+  return d ? `<div class="small" title="In the slowest 10% of simulated runs">late case driven by <b>${esc(d.name)}</b> (${num(d.mean_days_slow, 0)} d vs ${num(d.mean_days_all, 0)} d typical)</div>` : '';
+}
