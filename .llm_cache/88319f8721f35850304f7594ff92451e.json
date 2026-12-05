@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 811,
+ "output_tokens": 2030,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The datasheet lacks critical physical and mechanical details required for full evaluation, including casing material, discharge size, discharge orientation, flange standard, flange pressure class, and overall footprint dimensions. Additionally, under the high resistance system scenario, the calculated flow rate (~76.8 m3/h) falls below the allowed flow range of 82.5-101.9 m3/h."
+ }
+}

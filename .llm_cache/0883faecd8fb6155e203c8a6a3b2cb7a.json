@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 796,
+ "output_tokens": 2866,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The pump cannot meet the required flow range in the high-resistance scenario, operating at approximately 67.3 m3/h which is below the minimum allowed flow of 74.2 m3/h (at 74.2 m3/h the pump provides 23.0 m head versus the 30.0 m required by the system). Additionally, key mechanical details (casing material, discharge size, flange standard, and footprint) are missing from the datasheet."
+ }
+}

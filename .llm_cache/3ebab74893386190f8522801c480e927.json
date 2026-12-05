@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 818,
+ "output_tokens": 2402,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "Hydraulic performance and electrical specifications meet project requirements across all operating scenarios with adequate motor power and NPSH margin. However, critical mechanical details such as casing material, discharge size and orientation, flange rating/standard, and footprint dimensions are omitted from the datasheet."
+ }
+}

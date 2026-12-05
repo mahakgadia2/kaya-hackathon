@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 811,
+ "output_tokens": 2639,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The pump fails to meet the system requirements for the high resistance scenario, achieving an operating flow rate of 68.41 m3/h which is below the minimum allowed flow of 72.6 m3/h. Additionally, essential physical specifications (casing material, discharge size/orientation, flange standards, and footprint dimensions) are missing from the datasheet."
+ }
+}

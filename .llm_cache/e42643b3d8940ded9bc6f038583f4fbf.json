@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 795,
+ "output_tokens": 2311,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The datasheet provides motor electrical specs and hydraulic performance curves, confirming the pump meets flow, head, power, and NPSH requirements. However, key physical and material specifications\u2014such as discharge size (DN), flange standard/pressure rating, discharge orientation, casing material, and footprint dimensions\u2014are missing from the datasheet, preventing full verification against project requirements."
+ }
+}

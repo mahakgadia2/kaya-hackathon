@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 897,
+ "output_tokens": 1605,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The datasheet provides motor electrical ratings and hydraulic performance curves that satisfy the duty point, but key physical and mechanical details (such as casing material, discharge size and orientation, flange standard/pressure rating, and overall footprint dimensions) are not provided in the datasheet to confirm compliance with the project specification."
+ }
+}

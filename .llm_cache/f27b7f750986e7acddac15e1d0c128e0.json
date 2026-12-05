@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 728,
+ "output_tokens": 1183,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The provided datasheet confirms electrical specifications (415 V, 50 Hz, 3 ph, 18.5 kW) and hydraulic performance near the duty point (41.8 m head at 117.2 m3/h), but lacks key technical details including casing material, flange standard and pressure class, discharge orientation, physical footprint, and NPSHr curve."
+ }
+}

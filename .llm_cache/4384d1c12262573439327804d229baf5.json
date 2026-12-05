@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 808,
+ "output_tokens": 1853,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The pump meets the hydraulic duty and system scenario requirements, and the 11.0 kW motor is sufficient for all operating conditions. However, the provided datasheet lacks crucial mechanical and physical specifications required by the project specification, including casing material, flange standard and pressure class (EN 1092-1 PN16), discharge size and orientation, and overall footprint limits."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 791,
+ "output_tokens": 1190,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The provided pump motor (5.5 kW) is undersized for the specified duty point (99.068 m3/h at ~18.65 m head), which requires approximately 6.87 kW of shaft power based on the datasheet efficiency curve (~73.2%)."
+ }
+}

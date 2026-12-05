@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 798,
+ "output_tokens": 659,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The proposed pump motor electrical rating (460 V, 60 Hz, 3 ph) does not match the project specification requirements (415.0 V, 50.0 Hz, 3 ph)."
+ }
+}

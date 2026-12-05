@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 911,
+ "output_tokens": 2730,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The datasheet lacks critical mechanical and physical details required by the specification, including discharge size (DN 100), discharge orientation (top-vertical), flange standard (EN 1092-1), flange pressure class (PN16), casing material, and overall dimensions/footprint. Additionally, the provided 15.0 kW motor is smaller than the specified 18.5 kW motor, requiring further verification under peak load conditions."
+ }
+}

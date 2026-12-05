@@ -42,7 +42,7 @@ It is kept current by whichever session last pushed; read it after every `git pu
 | U1 | Impeller-trim / speed counterfactual (affinity laws) for near-miss pumps, feeds the clarification | engineering | udit | open |
 | U2 | `screen_substitution` one-call MCP tool (documents -> verdict) + out-of-scope hand-off | mcp_server, engineering_svc | udit | open |
 | U3 | Confidence-calibration table from the benchmark | run_benchmark, RESULTS.md | udit | open |
-| U4 | Finish baseline 1 (LLM-only) on the remaining cases after the quota resets; per-call latency recorded | run_benchmark | udit | in progress (udit) |
+| U4 | Finish baseline 1 (LLM-only): 21/30 done; the other 9 after the quota resets (6 Dec ~13:35 IST) | run_benchmark | udit | 21/30 done |
 | U5 | Amber stand-in in Gemini function-calling mode, measured | amber_standin | udit | open (needs quota) |
 | M1 | README rewrite: 3-command setup, "screen your own pump", MCP setup, results with commands, limitations | README (shared) | mahak | open |
 | M2 | One-page substitution memo + Excel export of compliance matrix and bid levelling | reports | mahak | open |
@@ -56,3 +56,4 @@ It is kept current by whichever session last pushed; read it after every `git pu
 - 2026-12-05 aa5c835 (udit) — file-access confinement, upload magic-byte check, MCP error envelope, CSP and security
   headers, frontend escaping fixes in `views.js`/`app.js`, `.env.example` model -> `gemini-3.5-flash`. Touched
   `agents/docs.py`, `agents/catalogue.py`, `api/main.py`, `frontend/*` (Mahak's areas) — please pull before editing them.
+- 2026-12-05 (udit) — benchmark baseline 1 measured live on gemini-3.5-flash: 21 cases, 57.1 % accuracy, 0 % unsafe acceptance, 47.6 % abstention, 15.6 s mean per call; 9 cases not run (free-tier quota). Quota/network failures are now excluded and reported instead of scored as wrong. 22 new `.llm_cache/` entries (synthetic benchmark cases + spec_alpha extraction on gemini-3.5-flash).

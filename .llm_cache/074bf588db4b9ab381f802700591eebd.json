@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 832,
+ "output_tokens": 3058,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The proposed pump motor (15.0 kW, 415 V, 50 Hz, 3 ph) meets the electrical specifications and the performance curve satisfies the system scenario operating points. However, key details are missing from the datasheet to verify full compliance with the specification, including casing material, discharge size and orientation, flange standard and pressure class, physical footprint dimensions, and the NPSHr curve."
+ }
+}

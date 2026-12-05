@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 907,
+ "output_tokens": 550,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The motor power specified in the datasheet (5.5 kW) is severely undersized for the duty point, which requires approximately 15.5 kW of hydraulic power alone at 104.423 m3/h flow and 54.304 m head, exceeding the motor rating."
+ }
+}

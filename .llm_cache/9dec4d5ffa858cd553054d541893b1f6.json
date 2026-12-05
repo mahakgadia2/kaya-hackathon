@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 812,
+ "output_tokens": 1153,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The pump datasheet curve valid operating range is 75-98 m3/h, which is below the required duty flow rate of 103.963 m3/h and outside the required nominal system scenario flow range of 100.8-107.1 m3/h."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 739,
+ "output_tokens": 1972,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The pump performance curves meet the operating flow requirements across all system scenarios with a shaft power (~5.6 kW) well within the provided 7.5 kW motor rating. However, key specification requirements such as casing material, discharge DN size, discharge orientation, flange standard/pressure class, footprint, and NPSH performance are not specified in the provided datasheet."
+ }
+}

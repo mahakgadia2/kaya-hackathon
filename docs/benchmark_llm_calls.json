@@ -1,0 +1,170 @@
+{
+ "gen_2026_0000": {
+  "input_tokens": 795,
+  "latency_ms": 19233.2,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2311,
+  "recorded": "2026-12-05T08:40:05+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0001": {
+  "input_tokens": 811,
+  "latency_ms": 15828.4,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2639,
+  "recorded": "2026-12-05T08:40:21+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0002": {
+  "input_tokens": 832,
+  "latency_ms": 18796.1,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 3058,
+  "recorded": "2026-12-05T08:40:40+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0003": {
+  "input_tokens": 798,
+  "latency_ms": 20047.4,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 457,
+  "recorded": "2026-12-05T08:41:01+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0004": {
+  "input_tokens": 802,
+  "latency_ms": 6834.9,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1012,
+  "recorded": "2026-12-05T08:41:08+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0005": {
+  "input_tokens": 907,
+  "latency_ms": 110851.5,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 550,
+  "recorded": "2026-12-05T08:42:59+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0006": {
+  "input_tokens": 818,
+  "latency_ms": 13376.5,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2402,
+  "recorded": "2026-12-05T08:43:12+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0007": {
+  "input_tokens": 808,
+  "latency_ms": 9602.6,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1853,
+  "recorded": "2026-12-05T08:43:22+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0008": {
+  "input_tokens": 882,
+  "latency_ms": 10573.9,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1779,
+  "recorded": "2026-12-05T08:43:33+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0009": {
+  "input_tokens": 728,
+  "latency_ms": 6938.1,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1183,
+  "recorded": "2026-12-05T08:43:41+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0010": {
+  "input_tokens": 798,
+  "latency_ms": 3932.6,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 659,
+  "recorded": "2026-12-05T08:43:45+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0011": {
+  "input_tokens": 897,
+  "latency_ms": 7805.8,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1605,
+  "recorded": "2026-12-05T08:43:53+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0012": {
+  "input_tokens": 791,
+  "latency_ms": 5638.6,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1190,
+  "recorded": "2026-12-05T08:43:59+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0013": {
+  "input_tokens": 812,
+  "latency_ms": 11768.3,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2761,
+  "recorded": "2026-12-05T08:44:11+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0014": {
+  "input_tokens": 911,
+  "latency_ms": 15252.4,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2730,
+  "recorded": "2026-12-05T08:44:27+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0015": {
+  "input_tokens": 796,
+  "latency_ms": 16996.8,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2866,
+  "recorded": "2026-12-05T08:44:44+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0016": {
+  "input_tokens": 739,
+  "latency_ms": 9150.2,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1972,
+  "recorded": "2026-12-05T08:44:53+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0017": {
+  "input_tokens": 888,
+  "latency_ms": 3345.8,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 472,
+  "recorded": "2026-12-05T08:44:57+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0018": {
+  "input_tokens": 812,
+  "latency_ms": 7618.7,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 1153,
+  "recorded": "2026-12-05T08:45:05+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0019": {
+  "input_tokens": 812,
+  "latency_ms": 4065.0,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 610,
+  "recorded": "2026-12-05T08:45:12+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ },
+ "gen_2026_0022": {
+  "input_tokens": 811,
+  "latency_ms": 9329.2,
+  "model": "gemini-3.5-flash",
+  "output_tokens": 2030,
+  "recorded": "2026-12-05T08:46:07+00:00",
+  "source": "equiva.llm AgentExecutionLog of the live call (backfilled 2026-12-05)"
+ }
+}

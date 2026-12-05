@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 812,
+ "output_tokens": 2761,
+ "parsed": {
+  "classification": "INSUFFICIENT_EVIDENCE",
+  "reason": "The pump satisfies the hydraulic requirements and electrical specs (415V, 50Hz, 3-phase, motor power 15 kW is sufficient for the duty points). However, critical mechanical and physical specifications including discharge size, discharge orientation, flange standard, flange pressure class, casing material, and footprint dimensions are not provided in the datasheet to confirm full compliance."
+ }
+}

@@ -15,6 +15,7 @@ Writes measured numbers only. Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import datetime as dt
 import math
 import platform
@@ -38,6 +39,23 @@ from equiva.services import engineering_svc  # noqa: E402
 
 LABELS = ["DIRECT_EQUIVALENT", "CONDITIONAL_EQUIVALENT", "INSUFFICIENT_EVIDENCE", "INCOMPATIBLE"]
 ACCEPT = {"DIRECT_EQUIVALENT", "CONDITIONAL_EQUIVALENT"}
+# Measured latency/tokens of every live baseline-1 call, keyed by case id, so that later runs which replay the
+# recorded model output from .llm_cache/ still report the latency that was actually measured (never 0 ms).
+LLM_CALLS = ROOT / "docs" / "benchmark_llm_calls.json"
+
+
+def _load_calls() -> dict:
+    return json.loads(LLM_CALLS.read_text(encoding="utf-8")) if LLM_CALLS.exists() else {}
+
+
+def not_run_reason(err: Exception) -> Optional[str]:
+    """Failures that say nothing about the model's answer are excluded and reported, not scored as wrong."""
+    m = str(err)
+    if "429" in m or "RESOURCE_EXHAUSTED" in m:
+        return "free-tier quota exhausted (HTTP 429)"
+    if any(t in m for t in ("ConnectError", "getaddrinfo", "WinError 10065", "Name or service not known")):
+        return "network error (no connection)"
+    return None
 G = 9.80665
 
 
@@ -110,13 +128,18 @@ def run_baseline1(c: Case) -> dict:
               f"{s.required_npsh_margin_m} m\n"
               f"Datasheet: motor {c.config.motor_kw} kW SF {c.config.motor_service_factor}, "
               f"{c.config.voltage_v} V {c.config.frequency_hz} Hz {c.config.phases} ph; curves: {curves}")
-    t0 = time.perf_counter()
     obj, meta = llm.generate_json(prompt, _LLMVerdict, agent="benchmark", tool="baseline1_llm_only",
                                   use_cache=True)
-    md = meta.as_dict()
-    return {"label": obj.classification, "ms": (time.perf_counter() - t0) * 1000, "model_calls": 1, "q": {},
-            "tokens": (md.get("input_tokens") or 0, md.get("output_tokens") or 0), "cached": md.get("cached"),
-            "model": md.get("model")}
+    calls = _load_calls()
+    if not meta.cached:   # a live call: keep its measured latency and tokens
+        calls[c.id] = {"model": meta.model, "latency_ms": meta.latency_ms, "input_tokens": meta.input_tokens,
+                       "output_tokens": meta.output_tokens, "recorded": dt.datetime.now().isoformat(timespec="seconds"),
+                       "source": "equiva.llm meta of the live call"}
+        LLM_CALLS.write_text(json.dumps(calls, indent=1, sort_keys=True), encoding="utf-8")
+    rec = calls.get(c.id, {})
+    return {"label": obj.classification, "ms": rec.get("latency_ms"), "model_calls": 1, "q": {},
+            "tokens": (rec.get("input_tokens") or meta.input_tokens or 0, rec.get("output_tokens") or meta.output_tokens or 0),
+            "cached": meta.cached, "model": meta.model or rec.get("model")}
 
 
 # ------------------------------------------------------------------ metrics
@@ -128,7 +151,7 @@ def metrics(cases: list[Case], out: list[dict]) -> dict:
     inc = [p for t, p in zip(truth, pred) if t == "INCOMPATIBLE"]
     ins = [p for t, p in zip(truth, pred) if t == "INSUFFICIENT_EVIDENCE"]
     dirs = [p for t, p in zip(truth, pred) if t == "DIRECT_EQUIVALENT"]
-    ms = sorted(o["ms"] for o in out)
+    ms = sorted(o["ms"] for o in out if o.get("ms") is not None)
     return {
         "n": n,
         "accuracy": sum(t == p for t, p in zip(truth, pred)) / n,
@@ -136,8 +159,9 @@ def metrics(cases: list[Case], out: list[dict]) -> dict:
         "unverified_acceptance": (sum(p in ACCEPT for p in ins) / len(ins)) if ins else None,
         "false_rejection": (sum(p == "INCOMPATIBLE" for p in dirs) / len(dirs)) if dirs else None,
         "abstention": sum(p == "INSUFFICIENT_EVIDENCE" for p in pred) / n,
-        "latency_mean_ms": statistics.fmean(ms),
-        "latency_p95_ms": ms[min(len(ms) - 1, int(0.95 * len(ms)))],
+        "latency_mean_ms": statistics.fmean(ms) if ms else None,
+        "latency_p95_ms": ms[min(len(ms) - 1, int(0.95 * len(ms)))] if ms else None,
+        "latency_n": len(ms),
         "model_calls": sum(o["model_calls"] for o in out),
         "confusion": Counter(zip(truth, pred)),
         "by_kind": {k: (sum(1 for c, o in zip(cases, out) if c.kind == k and o["label"] == c.truth.classification),
@@ -163,6 +187,10 @@ def numerical_error(cases: list[Case], out: list[dict]) -> dict:
 
 def _pct(x: Optional[float]) -> str:
     return "n/a" if x is None else f"{100 * x:.1f} %"
+
+
+def _ms(x: Optional[float]) -> str:
+    return "n/a" if x is None else (f"{x / 1000:.1f} s" if x >= 1000 else f"{x:.2f} ms")
 
 
 def report(args, cases, results: dict, num: dict, evidence: tuple, llm_note: str, wall_s: float) -> str:
@@ -195,15 +223,16 @@ def report(args, cases, results: dict, num: dict, evidence: tuple, llm_note: str
             continue
         w(f"| {names[k]} | {m['n']} | {_pct(m['accuracy'])} | {_pct(m['unsafe_acceptance'])} | "
           f"{_pct(m['unverified_acceptance'])} | {_pct(m['false_rejection'])} | {_pct(m['abstention'])} | "
-          f"{m['latency_mean_ms']:.2f} ms | {m['latency_p95_ms']:.2f} ms | {m['model_calls']} |")
+          f"{_ms(m['latency_mean_ms'])} | {_ms(m['latency_p95_ms'])} | {m['model_calls']} |")
     w("")
     w("- *Unsafe acceptance* = truly INCOMPATIBLE cases classified DIRECT or CONDITIONAL ÷ truly INCOMPATIBLE.")
     w("- *Unverified acceptance* = truly INSUFFICIENT_EVIDENCE cases (e.g. no NPSHr curve, operating point beyond "
       "the verified curve) accepted as DIRECT or CONDITIONAL ÷ truly INSUFFICIENT_EVIDENCE.")
     w("- *False rejection* = truly DIRECT cases classified INCOMPATIBLE ÷ truly DIRECT.")
     w("- *Abstention* = cases classified INSUFFICIENT_EVIDENCE ÷ all cases.")
-    w("- Latency is in-process wall time per case on this machine (no network); model cost for Equiva and "
-      "baseline 2 is zero because they make no model calls (counted, not estimated).")
+    w("- Latency for Equiva and baseline 2 is in-process wall time per case on this machine (no network); their "
+      "model cost is zero because they make no model calls (counted, not estimated). Baseline-1 latency is the "
+      "measured duration of each live model request (`docs/benchmark_llm_calls.json`), including network.")
     w(f"- Baseline 1: {llm_note}\n")
 
     w("## Accuracy by trap kind (correct / cases)\n")
@@ -277,19 +306,31 @@ def main() -> None:
             llm_note = "not run — no live model available in this environment (no GEMINI_API_KEY / GEMINI_MODEL)."
     else:
         sub = cases[:args.llm_cases]
-        b1 = []
+        ran, b1, skipped = [], [], Counter()
         for c in sub:
             try:
                 b1.append(run_baseline1(c))
             except Exception as e:   # noqa: BLE001
-                b1.append({"label": "ERROR", "ms": 0.0, "model_calls": 1, "q": {}, "error": str(e)})
-        results["baseline1"] = metrics(sub, b1)
+                why = not_run_reason(e)
+                if why:
+                    skipped[why] += 1
+                    continue
+                b1.append({"label": "ERROR", "ms": None, "model_calls": 1, "q": {}, "error": str(e)})
+            ran.append(c)
+        if ran:
+            results["baseline1"] = metrics(ran, b1)
         toks = [o.get("tokens", (0, 0)) for o in b1]
         errs = sum(o["label"] == "ERROR" for o in b1)
         models = sorted({o.get("model") for o in b1 if o.get("model")})
-        llm_note = (f"run on the first {len(sub)} cases with {models}; input/output tokens "
-                    f"{sum(t[0] for t in toks)}/{sum(t[1] for t in toks)} (from the API response; cached "
-                    f"responses report none); {errs} call errors counted as wrong.")
+        cached = sum(bool(o.get("cached")) for o in b1)
+        lat_n = results["baseline1"]["latency_n"] if ran else 0
+        llm_note = (f"{len(ran)} of the first {len(sub)} cases scored, with {models}; "
+                    + (f"{sum(skipped.values())} not run and excluded ({', '.join(f'{n}: {w}' for w, n in skipped.items())}); "
+                       if skipped else "")
+                    + f"{errs} invalid model outputs counted as wrong; {cached} answers replayed from the recorded "
+                    f"live response in `.llm_cache/`; latency from {lat_n} measured live calls; input/output tokens "
+                    f"{sum(t[0] for t in toks)}/{sum(t[1] for t in toks)} as reported by the API (output includes "
+                    f"the model's thinking tokens).")
 
     num = numerical_error(cases, eq)
     ev = tuple(map(sum, zip(*(o["evidence"] for o in eq))))

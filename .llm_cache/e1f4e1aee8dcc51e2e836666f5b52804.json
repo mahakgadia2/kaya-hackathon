@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 802,
+ "output_tokens": 1012,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The required duty flow of 95.04 m3/h is outside the pump's valid curve operating range (60-94 m3/h), and the motor rating of 15.0 kW is lower than the specified 18.5 kW motor requirement."
+ }
+}

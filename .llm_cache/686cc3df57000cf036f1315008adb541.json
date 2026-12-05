@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 888,
+ "output_tokens": 472,
+ "parsed": {
+  "classification": "INCOMPATIBLE",
+  "reason": "The pump motor is rated for 460 V / 60 Hz / 11.0 kW, which is incompatible with the required electrical specification of 415 V / 50 Hz and motor rating up to 18.5 kW."
+ }
+}
