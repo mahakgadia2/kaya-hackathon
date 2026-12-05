@@ -52,8 +52,13 @@ def check(approved: dict, delivered: dict) -> dict:
             status, note = "UNKNOWN", "not read from the delivered unit - confirm on site"
         elif tol is None:
             a, b = _norm(want), _norm(got)
-            ok = bool(a) and (a == b or a in b or b in a)
-            status, note = ("PASS", "matches") if ok else ("FAIL", "different from the approved configuration")
+            if a and a == b:
+                status, note = "PASS", "matches"
+            elif a and b and (a in b or b in a):
+                # partial or truncated read ('F 80/1' vs 'F 80/160A'): never a pass, never a silent fail
+                status, note = "UNKNOWN", "partial read - confirm the full value on site"
+            else:
+                status, note = "FAIL", "different from the approved configuration"
         else:
             w, g = _num(want), _num(got)
             if w is None or g is None:

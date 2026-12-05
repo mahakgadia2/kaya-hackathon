@@ -80,3 +80,15 @@ def test_orchestrator_conforming_delivery_is_received(no_llm, mem_db):
     cid = _released_case(mem_db)
     r = o.verify_delivery(cid, "p", "PROCUREMENT", PLATE_OK)
     assert r["result"] == "CONFORMS" and r["po_status"] == "RECEIVED_SIMULATED"
+
+
+def test_l24_partial_or_truncated_text_read_never_conforms():
+    """Reported by Udit: 'F 80/1' and 'F 80/160' must not conform to approved 'F 80/160A'; 'F 80/160B' fails."""
+    approved = {"manufacturer": "Pedrollo", "model": "F 80/160A", "motor_kw": 22, "voltage_v": 400,
+                "frequency_hz": 50, "phases": 3}
+    plate = {"manufacturer": "Pedrollo", "motor_kw": "22", "voltage_v": "400", "frequency_hz": "50", "phases": "3"}
+    for partial in ("F 80/1", "F 80/160"):
+        out = receipt.check(approved, {**plate, "model": partial})
+        assert out["result"] == "INCOMPLETE" and by(out, "model")["status"] == "UNKNOWN"
+    assert receipt.check(approved, {**plate, "model": "F 80/160B"})["result"] == "NONCONFORMING"
+    assert receipt.check(approved, {**plate, "model": "F 80/160 A"})["result"] == "CONFORMS"   # spacing only
