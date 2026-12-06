@@ -24,6 +24,7 @@ py -3.12 -m venv .venv && .venv\Scripts\python -m pip install -r requirements.tx
 ```
 
 Open http://127.0.0.1:8000 and click **Reset demo data**. On macOS/Linux, use `python3.12` and `.venv/bin/python`.
+To run the language steps on your own Gemini key, see [Use your own Gemini key](#use-your-own-gemini-key-optional).
 
 **Connect an MCP client** (Claude Desktop / Claude Code style; `.mcp.json` in this repo already does this for Claude Code):
 
@@ -161,6 +162,39 @@ copy .env.example .env          # optional: add GEMINI_API_KEY and GEMINI_MODEL
 **No API key is needed.** Without one, the language steps (extraction, reply parsing) run in a clearly labelled
 FIXTURE mode, and recorded Gemini outputs for the synthetic demo inputs are replayed from `.llm_cache/` (labelled as
 cached). Engineering, commercial and governance results are deterministic either way.
+
+### Use your own Gemini key (optional)
+
+To see the language steps run live, use a free key from [Google AI Studio](https://aistudio.google.com/apikey).
+The key stays on your machine: `.env` is in `.gitignore`, the key never goes into a URL or the browser, and
+nothing prints it.
+
+1. In `.env` (copied from `.env.example`), set:
+   ```
+   GEMINI_API_KEY=<your key>
+   GEMINI_MODEL=gemini-3.5-flash
+   EQUIVA_LLM_CACHE=off
+   EQUIVA_CONSOLE_LIVE=1
+   ```
+   - `EQUIVA_LLM_CACHE=off` stops the demo inputs from replaying recorded outputs, so every language step calls
+     your model.
+   - `EQUIVA_CONSOLE_LIVE=1` unlocks **Gemini, live** in the agent chat.
+   - Or set them for one PowerShell session instead: `$env:GEMINI_API_KEY="<your key>"`, and so on.
+2. Check the key with one small call: `.venv\Scripts\python scripts\check_gemini_key.py`. It prints the model,
+   latency and tokens, or the error, never the key.
+3. Start the server as above. `http://127.0.0.1:8000/api/health` should show `"llm_mode": "LIVE"` and
+   `"llm_cache": "off"`.
+4. Try it:
+   - **Dashboard:** click **Reset demo data** and follow the guide. Spec extraction, datasheet and nameplate
+     reading, and supplier-reply parsing run on your model as the case reaches them, labelled LIVE.
+   - **Agent chat** (`/app/chat`): choose **Gemini, live** and type a task. Your model picks Equiva's tools over MCP.
+   - **Command line:** `.venv\Scripts\python scripts\amber_standin.py` runs the stand-in agent with Gemini.
+
+**Notes:**
+- A full demo pass makes about 12 model calls. The free tier allows roughly 20 requests per model per day.
+- Engineering, commercial and governance numbers never come from the model, so they do not change.
+- Turn on `EQUIVA_CONSOLE_LIVE` only on a server you run for yourself: anyone who can open the page can spend the
+  key's quota.
 
 ## 3. Run it
 

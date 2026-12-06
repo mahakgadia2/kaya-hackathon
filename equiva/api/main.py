@@ -90,7 +90,9 @@ def _dump(x: Any) -> Any:
 
 @app.get("/api/health")
 def health() -> dict:
+    from equiva import config
     return {"ok": True, "llm_mode": "LIVE" if llm_available() else "FIXTURE", "model": GEMINI_MODEL or None,
+            "llm_cache": "on" if config.LLM_CACHE_ON else "off",
             "note": "Demo role switcher is not authentication. All demo data is synthetic. Supplier e-mail is simulated."}
 
 

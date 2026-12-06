@@ -108,6 +108,7 @@ def generate_json(prompt: str, schema: Type[T], *, images: Optional[list[str | P
     key = _cache_key(model, system, prompt, schema, imgs)
     cache_file = CACHE_DIR / f"{key}.json"
 
+    use_cache = use_cache and config.LLM_CACHE_ON
     if use_cache and cache_file.exists():
         data = json.loads(cache_file.read_text(encoding="utf-8"))
         meta = LLMMeta(model=data.get("model"), provider="gemini", latency_ms=0.0,
@@ -151,10 +152,11 @@ def generate_json(prompt: str, schema: Type[T], *, images: Optional[list[str | P
             otok = (getattr(um, "candidates_token_count", None) or 0) + (getattr(um, "thoughts_token_count", None) or 0)
             meta = LLMMeta(model=model, provider="gemini", latency_ms=latency, input_tokens=itok,
                            output_tokens=otok, cost_note=cost_note(itok, otok))
-            CACHE_DIR.mkdir(exist_ok=True)
-            cache_file.write_text(json.dumps({"model": model, "input_tokens": itok, "output_tokens": otok,
-                                              "parsed": parsed.model_dump(mode="json")}, indent=1),
-                                  encoding="utf-8")
+            if config.LLM_CACHE_ON:
+                CACHE_DIR.mkdir(exist_ok=True)
+                cache_file.write_text(json.dumps({"model": model, "input_tokens": itok, "output_tokens": otok,
+                                                  "parsed": parsed.model_dump(mode="json")}, indent=1),
+                                      encoding="utf-8")
             _log(agent, tool, meta, "OK", f"{schema.__name__} extracted", case_id)
             return parsed, meta
         except Exception as e:  # rate limit / transient / validation
