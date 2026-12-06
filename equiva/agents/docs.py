@@ -89,6 +89,45 @@ def excerpt_on_page(excerpt: str | None, pages: list[tuple[int, str]], page: int
     return False, None
 
 
+_QNUM = re.compile(r"(?<![\d.])(-)?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(°\s*[cf]\b|deg\s*[cf]\b|[a-z]+)?",
+                   re.IGNORECASE)
+# unit -> (quantity, factor to the base unit). Temperature is handled separately (affine).
+_UNITS = {"bar": ("p", 100.0), "kpa": ("p", 1.0), "mpa": ("p", 1000.0), "psi": ("p", 6.894757293168),
+          "psig": ("p", 6.894757293168), "m": ("h", 1.0), "ft": ("h", 0.3048), "kg": ("w", 1.0),
+          "lb": ("w", 0.45359237), "lbs": ("w", 0.45359237), "kw": ("pw", 1.0), "hp": ("pw", 0.745699872),
+          "bhp": ("pw", 0.745699872), "mm": ("d", 1.0), "in": ("d", 25.4)}
+
+
+def _to_base(num: float, unit: str | None) -> tuple[str, float] | None:
+    u = (unit or "").lower().replace("°", "").replace("deg", "").replace(" ", "").strip()
+    if u in ("c", "f"):
+        return "t", num if u == "c" else (num - 32) * 5 / 9
+    return (_UNITS[u][0], num * _UNITS[u][1]) if u in _UNITS else None
+
+
+def value_in_quote(value: float | None, unit: str | None, excerpt: str | None) -> bool:
+    """Does the number extracted from a quote actually appear in it? Either as written ("-10" in "-10 to 90 degC")
+    or as the same quantity in another unit (1600 kPa from "16 bar", within 0.5 %). A real quote with a wrong
+    number taken from it fails. No number extracted -> nothing to check (True)."""
+    if value is None:
+        return True
+    if not excerpt:
+        return False
+    target = _to_base(value, unit)
+    for m in _QNUM.finditer(excerpt):
+        pre = excerpt[max(0, m.start() - 1):m.start()]
+        n = float(m.group(2).replace(",", ""))
+        if m.group(1) and (pre == "" or pre in " (:=;/"):
+            n = -n                                    # a sign, not a range dash as in "10-90"
+        if abs(n - value) <= 1e-9 * max(1.0, abs(value)):
+            return True
+        if target is not None:
+            got = _to_base(n, m.group(3))
+            if got is not None and got[0] == target[0] and abs(got[1] - target[1]) <= max(0.005 * abs(target[1]), 1e-6):
+                return True
+    return False
+
+
 _NUM = re.compile(r"\d+(?:[.,]\d+)*")
 
 

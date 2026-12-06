@@ -224,6 +224,11 @@ def build_requirements(x: SpecExtraction, pages, doc_title: str, doc_path: str,
     by_key: dict[str, list[tuple[XRequirement, dict, EvidenceReference]]] = {}
     for xr in x.requirements:
         found, real_page = docs.excerpt_on_page(xr.excerpt, pages, xr.page)
+        if not docs.value_in_quote(xr.value_number, xr.unit_as_written, xr.excerpt):
+            # Labelled only: dropping a requirement could hide a check, so the engineer sees the warning instead.
+            found = False
+            warnings.append(f"'{xr.label}': the value {xr.value_number:g} {xr.unit_as_written or ''} is not in its own "
+                            "quote - marked UNVERIFIED; engineer to confirm.")
         ev = EvidenceReference(source_type="document", document_title=doc_title, file_or_url=doc_path,
                                page=real_page or xr.page, section=xr.clause, excerpt=xr.excerpt,
                                document_revision=xr.document_revision, extraction_method=method,

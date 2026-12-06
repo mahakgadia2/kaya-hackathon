@@ -256,11 +256,16 @@ def review(requirements: list[Requirement], datasheet_paths: list[str], *, confi
             if v.field not in FIELDS:
                 continue
             found, pg = docs.excerpt_on_page(v.excerpt, pages, v.page)
+            value_ok = docs.value_in_quote(v.value_number, v.unit_as_written, v.excerpt)
+            if not value_ok:
+                found = False
+                warnings.append(f"{v.field}: the value {v.value_number:g} {v.unit_as_written or ''} is not in its own "
+                                f"quote ({v.excerpt[:60]!r}) - marked UNVERIFIED and not used.")
             ev = EvidenceReference(source_type="datasheet", document_title=title, file_or_url=str(path),
                                    page=pg or v.page, excerpt=v.excerpt, extraction_method=method,
                                    verification_status=VerificationStatus.CROSS_CHECKED if found else VerificationStatus.UNVERIFIED,
                                    provenance=provenance)
-            val = _to_config_value(v)
+            val = _to_config_value(v) if value_ok else None   # a number its own quote does not contain is not used
             if val is not None:
                 values[v.field] = (val, ev)
         if x.head_curve_present:

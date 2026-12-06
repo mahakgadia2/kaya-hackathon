@@ -21,6 +21,7 @@ from equiva import config  # noqa: E402
 
 config.GEMINI_API_KEY = ""
 from equiva.schemas import Requirement, VerificationStatus  # noqa: E402
+from equiva.agents import submittal_review  # noqa: E402
 from equiva.services import product_svc  # noqa: E402
 
 DEMO = ("data/demo/spec_alpha.pdf", [f"data/demo/datasheets/{n}.pdf" for n in
@@ -41,14 +42,17 @@ def run(docs_, model):
     reqs = [Requirement.model_validate(x) for x in r.result["requirements"]]
     quotes = [("spec", e) for e in r.evidence if e.excerpt]
     modes = {r.result["extraction_mode"]}
+    refused = [w for w in r.missing_information if "not in its own quote" in w]
     for s in sheets:
         rr = product_svc.review_submittal(reqs, s)
         quotes += [("datasheet", e) for e in rr.evidence if e.excerpt]
         modes.add(rr.result["extraction_mode"])
+        refused += [f"{Path(s).name}: {w}" for w in submittal_review.review(reqs, [s])["warnings"]
+                    if "not in its own quote" in w]
     by = {k: (sum(e.verification_status in OK for kk, e in quotes if kk == k), sum(kk == k for kk, _ in quotes))
           for k in ("spec", "datasheet")}
     bad = [f"{Path(e.file_or_url).name} p{e.page}: {e.excerpt[:70]!r}" for _, e in quotes if e.verification_status not in OK]
-    return by, sorted(modes), bad
+    return by, sorted(modes), bad, refused
 
 
 def main() -> None:
@@ -58,15 +62,28 @@ def main() -> None:
              "it is found in the document's own text (long quotes anywhere after whitespace normalisation; quotes under",
              "6 characters, such as `460 V`, only on the cited page and only as a whole match). An unverified quote",
              "stays labelled UNVERIFIED and lowers the evidence-quality confidence score; it is never shown as checked.", "",
-             "| Run | Extraction mode | Spec quotes verified | Datasheet quotes verified |", "|---|---|---|---|"]
-    notes = []
+             "| Run | Extraction mode | Spec quotes verified | Datasheet quotes verified | Numbers refused: not in their own quote |",
+             "|---|---|---|---|---|"]
+    notes, refusals = [], []
     for label, d, model in RUNS:
-        by, modes, bad = run(d, model)
+        by, modes, bad, refused = run(d, model)
         s, ds = by["spec"], by["datasheet"]
-        lines.append(f"| {label} | {', '.join(modes)} | {s[0]} of {s[1]} | {ds[0]} of {ds[1]} |")
+        lines.append(f"| {label} | {', '.join(modes)} | {s[0]} of {s[1]} | {ds[0]} of {ds[1]} | {len(refused)} |")
+        refusals += [f"- {label}: {w}" for w in refused]
         print(f"{label}: modes {modes}; spec {s[0]}/{s[1]}; datasheet {ds[0]}/{ds[1]}")
         notes += [f"- {label}: {b}" for b in bad]
     lines += ["", "Quotes not verified:" if notes else "Every quote was verified."] + notes
+    lines += ["", "**Value-in-quote check (added 6 Dec 2026, after Track 03 entries ProcuraCast and TDSI showed it).** A",
+              "number extracted from a quote must appear in that quote, as written or as the same quantity in another",
+              "unit (\"16 bar\" supports 1600 kPa, within 0.5 %). A datasheet number that fails is labelled UNVERIFIED",
+              "and not used, so the configuration keeps its catalogue value; a spec requirement that fails is labelled",
+              "UNVERIFIED and kept, with a warning, because dropping it could hide a check.",
+              "Datasheet numbers outside the compliance lines (such as casing pressure) are not in the quote counts above."]
+    lines += ["", "Numbers refused:" if refusals else "No number was refused."] + refusals
+    if refusals:
+        lines += ["", "\"1600 bar\" means the model returned 1600 with the unit bar for a page that says 16 bar. Before the",
+                  "check, that entered the pump configuration as 160,000 kPa; the casing-pressure check still passed,",
+                  "but showed the wrong limit. Now the configuration keeps the catalogue's 1600 kPa."]
     lines += ["", "**Disclosure.** The short-quote rule was added on 6 Dec 2026, after inspecting this blind run: before",
               "it, 36 of 48 blind datasheet quotes verified. The 12 others were `460 V`, `60 Hz` and `3 ph` (on each",
               "page as \"Motor: 20 hp, TEFC, 460 V, 60 Hz, 3 ph\"), refused only for being under 6 characters. So the",
