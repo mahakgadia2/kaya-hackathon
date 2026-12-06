@@ -73,8 +73,10 @@ def main() -> None:
               "blind datasheet row is no longer a hold-out measurement of the verifier. The verdicts in",
               "docs/BLIND_RESULTS.md are unchanged: verification status labels evidence; it does not decide a check."]
     lines += ["", "A planted fabricated quote (\"Design flow: 250 m3/h at 60 m\") is rejected:",
-              "`tests/product/test_product.py::test_fabricated_citation_is_detected`. Short-quote rules:",
-              "`tests/engineering/test_citation_short_quotes.py`.", ""]
+              "`tests/product/test_product.py::test_fabricated_citation_is_detected`. So is a real quote with one",
+              "number changed (\"65 kA\" made \"100 kA\"), even past its first 40 characters, where the verifier",
+              "tolerates a trimmed or reworded tail only if every number still matches in order. Short-quote and",
+              "changed-number rules: `tests/engineering/test_citation_short_quotes.py`.", ""]
     (ROOT / "docs" / "CITATIONS.md").write_text("\n".join(lines), encoding="utf-8")
     print("wrote docs/CITATIONS.md")
 

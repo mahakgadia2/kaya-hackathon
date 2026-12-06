@@ -415,7 +415,7 @@ of Equiva's code.
 .venv\Scripts\python -m pytest -q
 ```
 
-The suite has 421 tests (420 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
+The suite has 422 tests (421 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
 form, never from the function under test. Each case in spec §20 has a named test, including:
 - ambiguous units and contradictory revisions
 - duplicate and prompt-injection supplier e-mails

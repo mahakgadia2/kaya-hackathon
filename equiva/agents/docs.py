@@ -77,7 +77,22 @@ def excerpt_on_page(excerpt: str | None, pages: list[tuple[int, str]], page: int
         t = _norm(text)
         if ex in t:
             return True, pno
-        # tolerate small trims: accept if the first 40 chars match somewhere
-        if len(ex) > 40 and ex[:40] in t:
-            return True, pno
+        # tolerate small trims: accept if the first 40 chars match somewhere, but only when every number in the
+        # quote also appears, in the same order, in the text that follows. A tail with "100 kA" where the page
+        # says "65 kA" is not verified.
+        if len(ex) > 40:
+            i = t.find(ex[:40])
+            while i != -1:
+                if _numbers_in_order(ex, t[i:i + len(ex) + 40]):
+                    return True, pno
+                i = t.find(ex[:40], i + 1)
     return False, None
+
+
+_NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _numbers_in_order(excerpt: str, window: str) -> bool:
+    """Every number token of `excerpt` occurs as a whole token in `window`, in the same order."""
+    have = iter(_NUM.findall(window))
+    return all(any(n == h for h in have) for n in _NUM.findall(excerpt))

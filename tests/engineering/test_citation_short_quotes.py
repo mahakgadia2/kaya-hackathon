@@ -27,3 +27,14 @@ def test_long_quotes_behave_as_before():
     pages = docs.page_texts(P1)
     assert docs.excerpt_on_page("Motor: 20 hp, TEFC, 460 V, 60 Hz, 3 ph", pages, 1) == (True, 1)
     assert docs.excerpt_on_page("Motor: 25 hp, TEFC, 460 V, 60 Hz, 3 ph", pages, 1)[0] is False
+
+
+def test_long_quote_with_a_changed_number_after_40_characters_is_rejected():
+    # The trim tolerance (first 40 characters match) used to accept any tail; now every number must match too.
+    pages = [(1, "Motor: 20 hp, TEFC, 460 V, 60 Hz, 3 ph. Short-circuit rating 65 kA for 0.5 s at the main breaker.")]
+    head = "Motor: 20 hp, TEFC, 460 V, 60 Hz, 3 ph. Short-circuit rating "
+    assert docs.excerpt_on_page(head + "65 kA for 0.5 s", pages, 1) == (True, 1)
+    assert docs.excerpt_on_page(head + "65 kA for 0.5 sec", pages, 1) == (True, 1)   # trimmed or reworded tail
+    assert docs.excerpt_on_page(head + "100 kA for 0.5 s", pages, 1)[0] is False
+    assert docs.excerpt_on_page(head + "65 kA for 5 s", pages, 1)[0] is False
+    assert docs.excerpt_on_page(head + "0.5 kA for 65 s", pages, 1)[0] is False      # same numbers, wrong order
