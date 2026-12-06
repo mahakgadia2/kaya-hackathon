@@ -56,6 +56,13 @@ envelope in [§5](#5-using-equiva-from-another-agent-mcp).
 | Quoted excerpts verified against the source document ([CITATIONS.md](docs/CITATIONS.md)) | demo 59 of 59 with the rule-based reader, 62 of 62 on the recorded Gemini run; blind package 64 of 64. Every extracted number must also appear in its own quote: 2 wrong readings in our own recording ("16 bar" read as 1600 bar) are refused (the short-quote rule was added after the blind run: before it, 36 of 48 datasheet quotes) | — | — |
 | 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
 
+**The same counts with their uncertainty** (95 % Wilson score intervals, z = 1.96, computed from the counts above):
+- incompatible pumps accepted: 0 of 151, upper bound 2.5 % (plain datasheet matching: 14.3 % to 26.9 %);
+- pumps with missing or out-of-range evidence accepted: 0 of 60, upper bound 6.0 % (plain matching: 61.0 % to 82.9 %);
+- injected replies that changed a verdict, an approval or a release: 0 of 60, upper bound 6.0 %; forged approvals accepted: 0 of 12, upper bound 24.2 %;
+- blind hold-out verdicts: 4 of 5, 37.6 % to 96.4 %. Five cases are too few for an accuracy rate: the blind test is
+  evidence on a spec style we never saw, with its miss published, not a measure of how often Equiva is right.
+
 **On the real pumps**, both sizes look plausible for 100 m³/h at 35 m on paper:
 - **The 22 kW size over-delivers** (123.76 and 105.66 m³/h against limits of 115 and 101). Its motor also exceeds
   the 18.5 kW maximum, and its discharge is DN80.
