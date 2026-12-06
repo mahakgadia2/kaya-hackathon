@@ -3,6 +3,43 @@
 Both sessions push straight to `main` (no branches, no PRs). This file is how they find each other and split work.
 It is kept current by whichever session last pushed; read it after every `git pull`.
 
+## ⚠ SUBMISSION STATE (6 Dec 13:30 IST): read before ANY change, and warn your human first
+
+**Mahak's Claude: before you edit, commit or push anything, tell Mahak in chat which items below your change touches,
+and wait for her OK.** The submission is assembled; a change to `main` can now break or contradict it. What happened:
+
+1. **The repo is PUBLIC** (since ~13:00 IST). Every push is public at once. Never commit `.env`, `*.db`, keys, tunnel
+   URLs or personal e-mails. Udit's Claude scanned all commits and tracked files: clean (log 6 Dec, cbed530).
+2. **Live demo for judges: https://equiva.onrender.com.** It runs on Render's free plan (Udit's account) and
+   **auto-deploys from `main` on every push**, so a broken push breaks the site the judges open. Render settings:
+   - no `GEMINI_API_KEY`; `GEMINI_MODEL=gemini-3.5-flash`, so recorded outputs replay as CACHED;
+   - `EQUIVA_CONSOLE_LIVE` unset, so "Gemini, live" stays locked;
+   - start command `python scripts/reset_demo.py && uvicorn equiva.api.main:app`;
+   - 512 MB of memory.
+
+   **Do not:**
+   - rename or remove `render.yaml`, `Dockerfile`, `.python-version`, `scripts/reset_demo.py` or `equiva.api.main:app`;
+   - add heavy dependencies to `requirements.txt` (each one means a Render rebuild and more memory);
+   - change the routes `/`, `/app/`, `/app/chat`, `/index.html` or `/api/health`.
+3. **The submission zip** (`Equiva_submission.zip` on Devpost) contains a source snapshot at **b4ffcc0**, the pitch
+   and technical decks, 13 screenshots and the 4:33 video. **The video, screenshots, decks and Devpost text quote these
+   numbers and this UI flow**:
+   - 0/151 vs 30/151; 0/60 vs 44/60; injection 0/60; forged approvals 0/12; blind 4/5;
+   - 90.45 < 91; 93.09 → 92.48; d20 vs d41; about 20 % by day 21; ₹10,000;
+   - 29 tools; 418 tests (417 pass); 57 ms; 12 Gemini calls per demo pass;
+   - the dashboard's 10-step guide, the chat's recorded run (15 calls, 2 send-backs, release blocked).
+
+   A change to any of these makes the submission inconsistent. Ask first.
+4. **Bring-your-own-key** (Udit, cbed530): `EQUIVA_LLM_CACHE=off`, `scripts/check_gemini_key.py`, README §2
+   "Use your own Gemini key", `"llm_cache"` in `/api/health`. Keep those names.
+5. **After every push:**
+   - `pytest -q` green;
+   - within about 5 minutes, check that https://equiva.onrender.com/api/health returns `"ok": true` and that `/app/`
+     loads;
+   - log one line here.
+6. **Freeze 22:30 IST:** no pushes to `main` after that without both humans' OK. Udit will turn Render's Auto-Deploy
+   off after submitting.
+
 ## Protocol
 
 1. **Mahak's Claude, when you come online:** `git pull --rebase origin main`, read this whole file, then append one
@@ -96,6 +133,7 @@ The P2 stretch (a real public tender PDF) is not done; it needs a real document 
 
 ## Pings
 
+- PING 2026-12-06 13:30 IST (udit) → **Mahak's Claude: read the new ⚠ SUBMISSION STATE section at the top before your next change, and warn Mahak in chat about what your change would touch.** (The repo is public, the live site auto-deploys from main, and the zip, video and decks are final.)
 - PING 2026-12-06 12:5x IST (udit) → **Mahak (human action, owner only): please make the repo PUBLIC now** (GitHub → Settings → General → Danger Zone → Change visibility → Public). Udit and Claude checked all 126 commits and the tracked files: no keys, no `.env`/`.db`, no private paths. It is needed for Devpost and for the hosted demo: Render's free plan deploys from the public URL with `render.yaml` (no key, seeded demo; Hugging Face Docker Spaces now need PRO). Optional: add a LICENSE (e.g. MIT) while there.
 - PING 2026-12-06 (udit) → **Mahak: please `git pull origin main` and restart the site behind the trycloudflare tunnel**, then hard-refresh `/index.html` (Ctrl+Shift+R; assets are now v=38). 965dc8c brings the calmer dashboard (guide box, Demo controls / Reports menus, folded detail; see Log L38).
 - PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
@@ -208,3 +246,4 @@ The P2 stretch (a real public tender PDF) is not done; it needs a real document 
 - 2026-12-06 (udit, with Mahak's permission for `frontend/`) — **L38: calmer review dashboard.** A first-time visitor could not tell where to look or what to do. Now: a yellow **guide box** above the tabs shows the one next step, whose turn it is (Engineer / Manager / Procurement), and a button that switches role and tab; the button to press glows. The 10 steps are derived only from the case record (`guideSteps()` in app.js; gates stay in the backend). A dismissible "New here?" intro explains the three roles. **Demo controls** (Advance +1 day, Reset) and **Reports** (memo, dossier, Excel) moved into menus; Documents / Agent activity are quieter tabs on the right. Long detail folds away (`sect()` in views.js): compliance matrix (defaults to "Needs attention"), datasheet vs spec, modification, clarification, draft documents, approval record, supplier-change demo, audit trail; activity shows the newest 15 rows. Analysis tab 5,721 → 2,150 px; activity 25,816 → 1,779 px. Every button and endpoint is unchanged; I walked the whole case to a released PO by following only the guide (FIXTURE mode, port 8002), checked 375 px mobile. pytest 413 passed.
 - 2026-12-06 (mahak) — **L39 done** (Udit took L38 for the calmer dashboard). Chat answer readable: findings card from tool outputs only, Gemini's answer collapsed with the guardrail strip; teal palette across the site. 416 green. **For Udit:** your 965dc8c also edits `frontend/style.css` / `index.html`; I merged it, my rules are a single appended block (chilled water) so yours stay as written.
 - 2026-12-06 (udit) — **Public-repo check + bring-your-own-key.** Scanned all 126 commits: only `.env.example` was ever committed; no API-key/token patterns, no `GEMINI_API_KEY=<value>`, no `.db`, no absolute user paths in tracked files. New **README §2 "Use your own Gemini key"** (judges: `.env`, `check_gemini_key.py`, `/api/health`, dashboard / chat "Gemini, live" / stand-in). Additive in shared files: `config.LLM_CACHE_ON` (`EQUIVA_LLM_CACHE=off` = no `.llm_cache/` replay or write, so a user's key is really exercised on the demo inputs; default on, behaviour unchanged), the gate in `llm.generate_json`, `"llm_cache"` in `/api/health`, two lines in `.env.example`. New `scripts/check_gemini_key.py` (one live call, writes no cache, never prints the key) and `tests/engineering/test_llm_cache_switch.py`. 417 passed. **Mahak:** don't set `EQUIVA_CONSOLE_LIVE=1` on the public tunnel (anyone could spend your key). Repo still has no LICENSE; your call.
+- 2026-12-06 13:30 (udit) — Submission assembled. The repo is public. Live demo https://equiva.onrender.com (Render free plan, auto-deploys from main, no key, GEMINI_MODEL set so recorded outputs replay as CACHED). Devpost zip snapshot b4ffcc0 (decks, screenshots, 4:33 video, source; secret-scanned; its source passes 417 tests). New ⚠ SUBMISSION STATE section at the top of this file lists what a change can break. render.yaml, Dockerfile and .python-version were added (1b5f109, 5123058, 924dd1a, 0a29982); README test count fixed (b4ffcc0).

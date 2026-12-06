@@ -1,5 +1,10 @@
 # CLAUDE.md — Equiva (Kaya AI Grand Challenge 2026, Track 03)
 
+> **⚠ 6 Dec, submission assembled.** Before you change anything, read *⚠ SUBMISSION STATE* at the top of `docs/COORDINATION.md`, then tell your human what your change would affect and wait for an OK.
+> - The repo is public.
+> - https://equiva.onrender.com auto-deploys from `main`.
+> - The Devpost zip, video and decks quote the current numbers and UI.
+
 Read this before doing anything in this repo. Then read **your** task list:
 - Engineering teammate (GitHub `Udityt0989`) → `docs/TASKS-engineering.md`
 - Mahak (GitHub `mahakgadia2`) → `docs/TASKS-product.md`
