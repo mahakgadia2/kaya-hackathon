@@ -1,0 +1,21 @@
+# Render Blueprint for a hosted, key-free Equiva demo (free plan). Language steps replay recorded Gemini outputs or
+# run in labelled FIXTURE mode; no API key is set. The demo case is seeded on start.
+services:
+  - type: web
+    name: equiva
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/reset_demo.py && uvicorn equiva.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: EQUIVA_DB
+        value: equiva.db
+      - key: OMP_NUM_THREADS          # keep numpy/scipy within the free plan's 512 MB
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
