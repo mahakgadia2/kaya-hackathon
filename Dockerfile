@@ -13,6 +13,7 @@ USER user
 ENV PYTHONUNBUFFERED=1 \
     EQUIVA_DB=equiva.db \
     GEMINI_API_KEY= \
+    GEMINI_MODEL=gemini-3.5-flash \
     EQUIVA_CONSOLE_LIVE= \
     PORT=7860
 EXPOSE 7860
