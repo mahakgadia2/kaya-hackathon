@@ -163,6 +163,9 @@ copy .env.example .env          # optional: add GEMINI_API_KEY and GEMINI_MODEL
 FIXTURE mode, and recorded Gemini outputs for the synthetic demo inputs are replayed from `.llm_cache/` (labelled as
 cached). Engineering, commercial and governance results are deterministic either way.
 
+**Or with Docker** (no key, same FIXTURE / recorded mode): `docker build -t equiva .` then
+`docker run -p 7860:7860 equiva`, and open http://127.0.0.1:7860. The image seeds the demo case on start.
+
 ### Use your own Gemini key (optional)
 
 To see the language steps run live, use a free key from [Google AI Studio](https://aistudio.google.com/apikey).
