@@ -11,8 +11,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10
-      - key: GEMINI_MODEL           # no key is set: this only selects which recorded outputs replay (CACHED)
-        value: gemini-3.5-flash
+      - key: GEMINI_MODEL           # no key is set: this only selects which recorded outputs replay (CACHED).
+        value: gemini-2.5-flash     # The demo pass (12 calls) was recorded on 2.5-flash; 3.5-flash replays 1 of 12.
       - key: EQUIVA_DB
         value: equiva.db
       - key: OMP_NUM_THREADS          # keep numpy/scipy within the free plan's 512 MB

@@ -9,7 +9,7 @@ stays labelled UNVERIFIED and lowers the evidence-quality confidence score; it i
 | Run | Extraction mode | Spec quotes verified | Datasheet quotes verified |
 |---|---|---|---|
 | Demo case (spec + 4 datasheets), rule-based reader, no model | FIXTURE | 18 of 18 | 41 of 41 |
-| Demo case, recorded gemini-3.5-flash outputs (what the hosted demo replays) | CACHED, FIXTURE | 18 of 18 | 41 of 41 |
+| Demo case, recorded gemini-2.5-flash outputs (the demo recording the hosted demo replays) | CACHED | 18 of 18 | 44 of 44 |
 | Blind hold-out (spec + 4 datasheets, never seen while building), recorded gemini-3.8-flash run | CACHED | 16 of 16 | 48 of 48 |
 
 Every quote was verified.

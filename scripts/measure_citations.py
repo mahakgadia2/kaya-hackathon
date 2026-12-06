@@ -28,7 +28,7 @@ DEMO = ("data/demo/spec_alpha.pdf", [f"data/demo/datasheets/{n}.pdf" for n in
 BLIND = ("data/blind/beta/spec_beta.pdf", [f"data/blind/beta/P{i}_datasheet.pdf" for i in range(1, 5)])
 RUNS = [  # (label, documents, model whose recorded outputs replay; "" = rule-based reader only)
     ("Demo case (spec + 4 datasheets), rule-based reader, no model", DEMO, ""),
-    ("Demo case, recorded gemini-3.5-flash outputs (what the hosted demo replays)", DEMO, "gemini-3.5-flash"),
+    ("Demo case, recorded gemini-2.5-flash outputs (the demo recording the hosted demo replays)", DEMO, "gemini-2.5-flash"),
     ("Blind hold-out (spec + 4 datasheets, never seen while building), recorded gemini-3.8-flash run", BLIND, "gemini-3.8-flash"),
 ]
 OK = (VerificationStatus.CROSS_CHECKED, VerificationStatus.HUMAN_VERIFIED)

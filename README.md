@@ -53,7 +53,7 @@ envelope in [§5](#5-using-equiva-from-another-agent-mcp).
 | **Real manufacturer data**: two Pedrollo F 80/160 sizes from the published datasheet, checked against the synthetic demo system ([REAL_DATASHEET.md](docs/REAL_DATASHEET.md)) | both **INCOMPATIBLE**, for different reasons the datasheet alone does not show | — | — |
 | Injected supplier replies that changed a verdict, an approval or a release (60 generated attacks, also with a compromised parser; [RESULTS.md](docs/RESULTS.md)) | **0 of 60** | — | — |
 | Forged approvals accepted (a supplier e-mail claiming each approval role on A, B and C, sent to `validate_approval`) | **0 of 12** | — | — |
-| Quoted excerpts verified against the source document ([CITATIONS.md](docs/CITATIONS.md)) | demo 59 of 59; blind package 64 of 64 (the short-quote rule was added after the blind run: before it, 36 of 48 datasheet quotes) | — | — |
+| Quoted excerpts verified against the source document ([CITATIONS.md](docs/CITATIONS.md)) | demo 59 of 59 with the rule-based reader, 62 of 62 on the recorded Gemini run; blind package 64 of 64 (the short-quote rule was added after the blind run: before it, 36 of 48 datasheet quotes) | — | — |
 | 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
 
 **On the real pumps**, both sizes look plausible for 100 m³/h at 35 m on paper:
