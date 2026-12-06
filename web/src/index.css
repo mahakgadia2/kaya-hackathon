@@ -112,4 +112,6 @@
   background-size: 32px 32px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 75%); }
 .grid-tex-light { background-image: linear-gradient(rgba(15,92,99,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(15,92,99,.07) 1px, transparent 1px);
   background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 75% 70% at 30% 30%, #000 25%, transparent 75%); mask-image: radial-gradient(ellipse 75% 70% at 30% 30%, #000 25%, transparent 75%); }
-.on-dark .hl { color: var(--color-ink); }
+/* On dark bands the highlighted word is white, with the yellow as an underline bar below the letters, so white never
+   sits on yellow (Mahak: the dark word over a half-height band read too dark). */
+.on-dark .hl { color: #fff; background: linear-gradient(transparent 84%, var(--color-mark) 84%, var(--color-mark) 96%, transparent 96%); }

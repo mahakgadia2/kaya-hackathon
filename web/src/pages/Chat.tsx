@@ -275,12 +275,12 @@ export default function Chat() {
       <main className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 sm:px-6">
         {!started ? (
           <div className="flex min-h-[calc(100dvh-260px)] flex-col justify-center py-10">
-            <div className="relative overflow-hidden rounded-3xl bg-teal-ink px-7 py-10 text-white shadow-[0_24px_60px_-30px_rgba(11,47,54,.8)] sm:px-10 sm:py-12">
+            <div className="on-dark relative overflow-hidden rounded-3xl bg-teal-ink px-7 py-10 text-white shadow-[0_24px_60px_-30px_rgba(11,47,54,.8)] sm:px-10 sm:py-12">
               <div className="grid-tex pointer-events-none absolute inset-0" aria-hidden />
               <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-teal-2/30 blur-3xl" aria-hidden />
               <div className="relative">
                 <p className="text-[13px] font-semibold text-mist">Procurement agent · uses Equiva over MCP</p>
-                <h1 className="mt-3 text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-extrabold tracking-[-0.03em]">What do you need to <span className="hl text-ink">source</span>?</h1>
+                <h1 className="mt-3 text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-extrabold tracking-[-0.03em]">What do you need to <span className="hl">source</span>?</h1>
                 <p className="mt-3 max-w-[58ch] text-[15.5px] leading-relaxed text-white/80">
                   This agent finds substitutes for late equipment. Before it recommends anything, it asks Equiva’s specialist tools whether
                   the substitute will really work in your system, what it costs installed, and when it can be in service.
