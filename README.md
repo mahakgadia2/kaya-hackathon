@@ -17,6 +17,11 @@ to Amber, and the `scripts/amber_standin.py` agent is a labelled stand-in, not A
 
 ## At a glance
 
+**Try it now, nothing to install: https://equiva.onrender.com**
+- The agent chat is at `/app/chat`; the review dashboard is at `/index.html` (follow the yellow guide box).
+- It runs with no API key, replaying recorded Gemini outputs.
+- It is on free hosting: the first visit after a quiet spell takes about 50 s to wake.
+
 **Run it (Windows, Python 3.12, no API key needed):**
 
 ```
@@ -46,6 +51,7 @@ envelope in [§5](#5-using-equiva-from-another-agent-mcp).
 | Pumps with missing or out-of-range evidence accepted | **0 of 60** | 44 of 60 | 0 of 5 |
 | Blind hold-out: new spec style, US units, sealed key, one frozen run ([BLIND_TEST.md](docs/BLIND_TEST.md)) | **4 of 5** verdicts, 0 of 2 incompatible accepted, 11 of 12 operating points within 0.03 m³/h | — | — |
 | **Real manufacturer data**: two Pedrollo F 80/160 sizes from the published datasheet, checked against the synthetic demo system ([REAL_DATASHEET.md](docs/REAL_DATASHEET.md)) | both **INCOMPATIBLE**, for different reasons the datasheet alone does not show | — | — |
+| Quoted excerpts verified against the source document ([CITATIONS.md](docs/CITATIONS.md)) | demo 59 of 59; blind package 64 of 64 (the short-quote rule was added after the blind run: before it, 36 of 48 datasheet quotes) | — | — |
 | 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
 
 **On the real pumps**, both sizes look plausible for 100 m³/h at 35 m on paper:
@@ -210,6 +216,7 @@ nothing prints it.
 | MCP server (HTTP) | `.venv\Scripts\python -m equiva.mcp_server --http --port 8765` |
 | List and call MCP tools from a real MCP client | `.venv\Scripts\python scripts\mcp_demo_client.py verify_operating_envelope` |
 | Agent stand-in chaining the tools end to end | `.venv\Scripts\python scripts\amber_standin.py --scripted` (no LLM) or without `--scripted` (Gemini function calling) |
+| Citation verification counts | `.venv\Scripts\python scripts\measure_citations.py` (writes docs\CITATIONS.md) |
 | Benchmark on unseen generated cases | `.venv\Scripts\python scripts\run_benchmark.py --n 280 --seed 2026 --out docs\RESULTS.md` |
 | Regenerate the synthetic documents | `.venv\Scripts\python scripts\make_demo_docs.py` |
 | Tests | `.venv\Scripts\python -m pytest -q` |
@@ -406,7 +413,7 @@ of Equiva's code.
 .venv\Scripts\python -m pytest -q
 ```
 
-The suite has 418 tests at submission (417 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
+The suite has 421 tests (420 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
 form, never from the function under test. Each case in spec §20 has a named test, including:
 - ambiguous units and contradictory revisions
 - duplicate and prompt-injection supplier e-mails

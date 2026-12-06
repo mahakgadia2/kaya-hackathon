@@ -63,6 +63,14 @@ def excerpt_on_page(excerpt: str | None, pages: list[tuple[int, str]], page: int
         return False, None
     ex = _norm(excerpt)
     if len(ex) < 6:
+        # A short quote ("460 V", "3 ph", "60 Hz") is verified only on the page it cites, and only as a whole
+        # match: "60 Hz" inside "460V60Hz" or "3 ph" inside "13 ph" does not count.
+        if len(ex) < 3 or page is None:
+            return False, None
+        rx = re.compile(r"(?<![\w.])" + re.escape(ex) + r"(?!\w)")
+        for pno, text in pages:
+            if pno == page and rx.search(_norm(text)):
+                return True, pno
         return False, None
     ordered = sorted(pages, key=lambda p: 0 if p[0] == page else 1)
     for pno, text in ordered:
