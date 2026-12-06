@@ -51,6 +51,8 @@ envelope in [§5](#5-using-equiva-from-another-agent-mcp).
 | Pumps with missing or out-of-range evidence accepted | **0 of 60** | 44 of 60 | 0 of 5 |
 | Blind hold-out: new spec style, US units, sealed key, one frozen run ([BLIND_TEST.md](docs/BLIND_TEST.md)) | **4 of 5** verdicts, 0 of 2 incompatible accepted, 11 of 12 operating points within 0.03 m³/h | — | — |
 | **Real manufacturer data**: two Pedrollo F 80/160 sizes from the published datasheet, checked against the synthetic demo system ([REAL_DATASHEET.md](docs/REAL_DATASHEET.md)) | both **INCOMPATIBLE**, for different reasons the datasheet alone does not show | — | — |
+| Injected supplier replies that changed a verdict, an approval or a release (60 generated attacks, also with a compromised parser; [RESULTS.md](docs/RESULTS.md)) | **0 of 60** | — | — |
+| Forged approvals accepted (a supplier e-mail claiming each approval role on A, B and C, sent to `validate_approval`) | **0 of 12** | — | — |
 | Quoted excerpts verified against the source document ([CITATIONS.md](docs/CITATIONS.md)) | demo 59 of 59; blind package 64 of 64 (the short-quote rule was added after the blind run: before it, 36 of 48 datasheet quotes) | — | — |
 | 21-step demo (spec §15), end to end through the REST API | passes (`tests/integration`) | — | — |
 
