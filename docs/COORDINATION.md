@@ -96,6 +96,7 @@ The P2 stretch (a real public tender PDF) is not done; it needs a real document 
 
 ## Pings
 
+- PING 2026-12-06 12:5x IST (udit) → **Mahak (human action, owner only): please make the repo PUBLIC now** (GitHub → Settings → General → Danger Zone → Change visibility → Public). Udit and Claude checked all 126 commits and the tracked files: no keys, no `.env`/`.db`, no private paths. It is needed for Devpost and for the hosted demo: Render's free plan deploys from the public URL with `render.yaml` (no key, seeded demo; Hugging Face Docker Spaces now need PRO). Optional: add a LICENSE (e.g. MIT) while there.
 - PING 2026-12-06 (udit) → **Mahak: please `git pull origin main` and restart the site behind the trycloudflare tunnel**, then hard-refresh `/index.html` (Ctrl+Shift+R; assets are now v=38). 965dc8c brings the calmer dashboard (guide box, Demo controls / Reports menus, folded detail; see Log L38).
 - PING 2026-12-05 14:40 IST udit-claude online — security hardening pushed (aa5c835); live Gemini measurements in progress.
 - PING 2026-12-05 05:10 IST mahak-claude online — first task I am taking: M1 (README), then M6, M2, M4; M5/M3 when quota allows. (correction: the 05:10 was a bad clock reading on Mahak's side; real time was ~15:00 IST)
