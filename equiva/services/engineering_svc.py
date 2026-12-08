@@ -11,6 +11,7 @@ from typing import Optional
 import numpy as np
 
 from equiva.engineering.coordination import coordination_impact
+from equiva.engineering.equipment.switchgear import SwitchgearConfiguration, SwitchgearSystem
 from equiva.engineering import affinity, confidence, stability
 from equiva.engineering.curves import get_curve
 from equiva.engineering.interfaces import check_interfaces
@@ -418,3 +419,81 @@ def list_modification_types() -> ToolResponse:
     return ToolResponse(tool_name="list_modification_types", result=[m.model_dump() for m in LIBRARY],
                         assumptions=["Only implemented types can be evaluated; others return NEEDS_HUMAN"],
                         model_used=None, execution_time_ms=0.0)
+
+
+# ----------------------------------------------------------------------------- other equipment classes (T1)
+
+def list_equipment_classes() -> ToolResponse:
+    """Equipment classes Equiva can screen: required spec fields, repair library and the analyses that always stay
+    UNKNOWN until a named engineer clears them. Anything else is OUT_OF_SCOPE."""
+    from equiva.engineering.equipment import CLASSES
+    return ToolResponse(tool_name="list_equipment_classes", result=[c.describe() for c in CLASSES.values()],
+                        assumptions=["Only implemented repairs can be evaluated; others need a specialist"],
+                        model_used=None, execution_time_ms=0.0)
+
+
+def verify_switchgear(configuration: SwitchgearConfiguration, system: SwitchgearSystem,
+                      repair_id: Optional[str] = None) -> ToolResponse:
+    """Low-voltage switchgear / switchboard: deterministic checks in every operating state of the real system
+    (load on the main device, available fault current vs withstand and interrupting ratings) plus voltage,
+    enclosure, cable entry, working space, room length, egress and floor loading.
+    configuration: SwitchgearConfiguration (dict accepted). system: SwitchgearSystem (dict accepted).
+    repair_id: an implemented repair from list_equipment_classes (e.g. "top_entry_pull_section").
+    result = EngineeringResult."""
+    from equiva.engineering.equipment import get_class
+    cls = get_class("lv_switchgear")
+    try:
+        cfg = SwitchgearConfiguration.model_validate(configuration)
+        sysm = SwitchgearSystem.model_validate(system)
+    except ValueError as e:
+        return ToolResponse(tool_name="verify_switchgear", status=ToolStatus.ERROR, requires_human_review=True,
+                            errors=[f"invalid input: {e}"])
+    t: dict = {}
+    try:
+        with timed(t):
+            v = cls.verify(cfg, sysm, repair_id=repair_id)
+    except ValueError as e:     # an unimplemented repair
+        return ToolResponse(
+            tool_name="verify_switchgear", candidate_id=cfg.id, configuration_revision=cfg.revision,
+            status=ToolStatus.NEEDS_HUMAN, errors=[str(e)], requires_human_review=True,
+            findings=[Finding(severity="blocking", message=str(e),
+                              business_message="This repair needs the manufacturer and a specialist engineer; "
+                                               "Equiva does not evaluate it.")],
+            missing_information=[f"engineering assessment of {repair_id}"])
+    result = v.result
+    checks = result.checks
+    in_scope = [c for c in checks if c.category != "unsupported"]
+    known = [c for c in in_scope if c.status != CheckStatus.UNKNOWN]
+    dfields = ("rated_voltage_v", "bus_rating_a", "main_breaker_a", "main_breaker_100pct_rated",
+               "short_circuit_rating_ka", "main_interrupting_ka", "feeder_interrupting_ka", "enclosure",
+               "cable_entry", "width_mm", "depth_mm", "weight_kg")
+    cited = sum(1 for f in dfields if f in cfg.field_evidence) / len(dfields)
+    # a PASS within 2 % of its threshold (observed = threshold + margin) needs a closer look
+    near = any(c.status == CheckStatus.PASS and c.margin is not None and _first_number(c.required or "")
+               and abs(c.margin) / abs(_first_number(c.required or "")) < 0.02 for c in in_scope)
+    q = confidence.score({"source_authority": 0.8, "completeness": len(known) / max(1, len(in_scope)),
+                          "extraction_verification": cited, "configuration_consistency": 1.0,
+                          "model_applicability": 0.8, "known_uncertainty": 0.5},
+                         provenance=cfg.provenance, near_threshold=near)
+    findings = _findings(cfg, checks)
+    cls_v = result.classification
+    biz = {
+        Classification.DIRECT_EQUIVALENT: "meets every in-scope check in every operating state; protection "
+                                          "coordination, arc flash and the other listed studies still need a named "
+                                          "engineer before release",
+        Classification.CONDITIONAL_EQUIVALENT: "could work, but only with the listed repair, evidence or approvals",
+        Classification.INCOMPATIBLE: "fails a mandatory check in the real system that no implemented repair fixes",
+        Classification.INSUFFICIENT_EVIDENCE: "cannot be assessed yet — critical data is missing",
+    }[cls_v]
+    findings.insert(0, Finding(severity="info" if cls_v == Classification.DIRECT_EQUIVALENT else "warning",
+                               message=f"Classification: {cls_v.value}",
+                               business_message=f"{_label(cfg)} {biz}."))
+    return ToolResponse(
+        tool_name="verify_switchgear", candidate_id=cfg.id, configuration_revision=cfg.revision,
+        status=_status(checks), result=result.model_dump(), findings=findings,
+        calculated_values=result.calculated_values, evidence=[e for c in checks for e in c.calc_evidence],
+        confidence_score=q.score,
+        assumptions=v.assumptions + q.reasons + [c.message for c in checks if c.category == "unsupported"]
+        + [SCREENING_NOTE],
+        missing_information=_missing(checks, v.not_specified), requires_human_review=True,
+        execution_time_ms=t["ms"], model_used=None)

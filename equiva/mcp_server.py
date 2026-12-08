@@ -27,7 +27,8 @@ server = MCPServer(
     name="equiva",
     title="Equiva - Proof Before Procurement",
     instructions=(
-        "Specialist agents for engineering-aware equipment substitution (centrifugal chilled-water pumps). "
+        "Specialist agents for engineering-aware equipment substitution (centrifugal chilled-water pumps and "
+        "low-voltage switchgear). "
         "All tools return a ToolResponse envelope with evidence, confidence_score (evidence quality, not a "
         "probability) and requires_human_review. Engineering numbers are deterministic. Demo data is synthetic."
     ),
@@ -51,6 +52,8 @@ TOOLS: list[Callable] = [
     engineering_svc.evaluate_modification,
     engineering_svc.screen_speed_or_impeller_change,
     engineering_svc.list_modification_types,
+    engineering_svc.list_equipment_classes,
+    engineering_svc.verify_switchgear,
     # Agent 4 — sourcing
     product_svc.discover_vendors,
     product_svc.generate_rfq,

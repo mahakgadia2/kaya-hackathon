@@ -1,0 +1,72 @@
+{
+  "_note": "SYNTHETIC project data for SWGR-1: single-line sources, operating states and room E-2. Not a real project. Values a switchboard spec rarely states; each is cited to this file.",
+  "_provenance": "SYNTHETIC_DEMO",
+  "equipment_class": "lv_switchgear",
+  "sources": [
+    {
+      "name": "TX-A",
+      "kind": "transformer",
+      "kva": 2500,
+      "voltage_v": 480,
+      "impedance_pct": 5.75,
+      "impedance_neg_tolerance_pct": 7.5,
+      "_source": "single-line diagram E-001 [SYNTHETIC]: 2500 kVA, 13.8 kV - 480Y/277 V, Z = 5.75 %"
+    },
+    {
+      "name": "GEN-A",
+      "kind": "generator",
+      "kva": 750,
+      "voltage_v": 480,
+      "subtransient_reactance_pu": 0.18,
+      "_source": "single-line diagram E-001 [SYNTHETIC]: standby generator 750 kVA, X\"d = 0.18 pu, closed-transition retransfer"
+    },
+    {
+      "name": "MOTORS-A",
+      "kind": "motors",
+      "motor_fla_a": 400,
+      "contribution_multiplier": 4,
+      "_source": "load schedule E-601 [SYNTHETIC]: 400 A running motor load (CRAH fans, pumps); 4 x FLA contribution is an engineering assumption"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "normal_2n_shared",
+      "continuous_load_a": 875,
+      "sources": [
+        "TX-A",
+        "MOTORS-A"
+      ],
+      "_source": "load schedule E-601 [SYNTHETIC]: 1750 A IT + mechanical load shared by sides A and B"
+    },
+    {
+      "name": "partner_side_out",
+      "continuous_load_a": 1750,
+      "sources": [
+        "TX-A",
+        "MOTORS-A"
+      ],
+      "transformer_at_min_impedance": true,
+      "_source": "2N design basis [SYNTHETIC]: side A carries the whole 1750 A load when side B is out"
+    },
+    {
+      "name": "closed_transition_retransfer",
+      "continuous_load_a": 1750,
+      "sources": [
+        "TX-A",
+        "GEN-A",
+        "MOTORS-A"
+      ],
+      "transformer_at_min_impedance": true,
+      "_source": "sequence of operation E-701 [SYNTHETIC]: generator paralleled with utility for < 100 ms during retransfer"
+    }
+  ],
+  "room": {
+    "name": "Electrical Room E-2",
+    "length_mm": 6000,
+    "depth_mm": 3600,
+    "floor_rating_kpa": 12,
+    "entrances": 2,
+    "working_space_condition": 2,
+    "_source": "architectural plan A-201 and structural note S-001 [SYNTHETIC]"
+  }
+}

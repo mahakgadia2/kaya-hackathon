@@ -4,7 +4,9 @@
                         equipment_type?)
 
 Runs, in order, the same specialists the web app runs (so the verdict matches it):
-  0. scope gate — anything that is not a centrifugal pump is handed to a human, never guessed
+  0. scope gate — centrifugal pumps run the steps below; low-voltage switchgear / switchboards (equipment_type, or a
+     spec that names a switchboard, gives a main bus rating and never mentions a pump) run _screen_switchgear;
+     anything else is handed to a human, never guessed
   1. extract_requirements (spec -> requirements, scenarios, suction; page-cited)
   2. system model = spec values (cited) + project data for what a spec rarely states (suction pipe ID, ...)
   3. candidate configuration = catalogue entry or the datasheet's own values, + a curve table (CSV) if given,
@@ -219,14 +221,17 @@ def screen_substitution(spec_path: str, datasheet_path: Optional[str] = None, cu
         _check_document("spec_path", spec_path)
         for ds in [d.strip() for d in (datasheet_path or "").split(";") if d.strip()]:
             _check_document("datasheet_path", ds)
+        if _is_switchgear(spec_path, equipment_type):
+            return _screen_switchgear(spec_path, datasheet_path, project_data_path, equipment_type, steps, warnings,
+                                      done, refuse)
         project = _project_data(project_data_path)
     except InputProblem as e:
         return refuse(str(e))
 
     reason = _scope(spec_path, equipment_type)
     if reason:
-        msg = (f"Out of scope: {reason}. Equiva verifies centrifugal pumps only; this request needs a human engineer "
-               "or a specialist for that equipment type. Nothing was screened.")
+        msg = (f"Out of scope: {reason}. Equiva verifies centrifugal pumps and low-voltage switchgear only; this "
+               "request needs a human engineer or a specialist for that equipment type. Nothing was screened.")
         return done(ToolStatus.NEEDS_HUMAN, {"verdict": OUT_OF_SCOPE, "plain_summary": msg, "steps": []},
                     [Finding(severity="blocking", message=msg, business_message=msg)],
                     missing_information=["a human engineer or a specialist for this equipment type"])
@@ -316,3 +321,104 @@ def screen_substitution(spec_path: str, datasheet_path: Optional[str] = None, cu
                                              if modes else "No language steps were needed"],
         missing_information=list(ver.missing_information),
         model_used=next((s["model_used"] for s in steps if s["model_used"]), None))
+
+
+# ----------------------------------------------------------------------------- low-voltage switchgear (T1)
+
+_SWGR_WORDS = ("switchgear", "switchboard")
+_NOT_LV = ("medium voltage", "medium-voltage", "high voltage", "high-voltage", "mv ", "hv ")
+
+
+def _is_switchgear(spec_path: str, equipment_type: Optional[str]) -> bool:
+    if equipment_type:
+        return any(w in equipment_type.lower() for w in _SWGR_WORDS)
+    from equiva.engineering.equipment.switchgear_reader import looks_like_switchgear
+    return looks_like_switchgear(spec_path)
+
+
+def _screen_switchgear(spec_path: str, datasheet_path: Optional[str], project_data_path: Optional[str],
+                       equipment_type: Optional[str], steps: list, warnings: list[str], done, refuse) -> ToolResponse:
+    """Spec + one datasheet + project data (single-line sources, operating states, room) -> verdict. The reader is
+    rule-based (no model); the numbers come from engineering/equipment/switchgear.py."""
+    from equiva.engineering.equipment.switchgear_reader import (MODE, ProjectDataError, build_system,
+                                                                read_datasheet)
+    t = (equipment_type or "").lower() + " "
+    if any(k in t for k in _NOT_LV):
+        msg = (f"Out of scope: equipment type '{equipment_type}' is not low-voltage switchgear. Equiva screens "
+               "switchgear up to 600 V only; this needs a specialist engineer. Nothing was screened.")
+        return done(ToolStatus.NEEDS_HUMAN, {"verdict": OUT_OF_SCOPE, "plain_summary": msg, "steps": []},
+                    [Finding(severity="blocking", message=msg, business_message=msg)],
+                    missing_information=["a specialist engineer for this equipment type"])
+    sheets = [d.strip() for d in (datasheet_path or "").split(";") if d.strip()]
+    if len(sheets) != 1:
+        return refuse("switchgear screening needs exactly one supplier datasheet PDF (datasheet_path); "
+                      f"got {len(sheets)}")
+    t0 = time.perf_counter()
+    try:
+        system, w = build_system(spec_path, project_data_path)
+    except ProjectDataError as e:
+        return refuse(str(e))
+    warnings += w
+    steps.append({"tool": "switchgear_reader.read_spec+project_data", "status": "OK", "mode": MODE,
+                  "ms": round((time.perf_counter() - t0) * 1000, 2), "model_used": None})
+    if system.nominal_voltage_v is not None and system.nominal_voltage_v > 600:
+        msg = (f"Out of scope: the specification states {system.nominal_voltage_v:g} V, above the 600 V class "
+               "Equiva screens. Nothing was screened.")
+        return done(ToolStatus.NEEDS_HUMAN, {"verdict": OUT_OF_SCOPE, "plain_summary": msg, "steps": steps},
+                    [Finding(severity="blocking", message=msg, business_message=msg)],
+                    missing_information=["a specialist engineer for medium-voltage switchgear"])
+    t0 = time.perf_counter()
+    cfg, w = read_datasheet(sheets[0])
+    warnings += w
+    steps.append({"tool": "switchgear_reader.read_datasheet", "status": "OK", "mode": MODE,
+                  "ms": round((time.perf_counter() - t0) * 1000, 2), "model_used": None})
+    ver = engineering_svc.verify_switchgear(cfg, system)
+    _step(steps, "verify_switchgear", ver, "DETERMINISTIC")
+    er = ver.result or {}
+    verdict = getattr(er.get("classification"), "value", er.get("classification"))
+    from equiva.engineering.equipment import get_class
+    implemented = get_class("lv_switchgear").implemented_repairs()
+    repairs = sorted({c["resolvable_by_modification"] for c in er.get("checks", [])
+                      if c["status"] == "FAIL" and c["resolvable_by_modification"] in implemented})
+    after = None
+    if repairs:
+        rep = engineering_svc.verify_switchgear(cfg, system, repair_id=repairs[0])
+        _step(steps, f"verify_switchgear[{repairs[0]}]", rep, "DETERMINISTIC")
+        after = {"repair_id": repairs[0], "engineering_result": rep.result,
+                 "verdict": getattr((rep.result or {}).get("classification"), "value",
+                                    (rep.result or {}).get("classification"))}
+    label = f"{cfg.manufacturer} {cfg.model}".strip()
+
+    def where(c: dict) -> str:
+        return c["requirement_key"] + (f" [{c['scenario']}]" if c.get("scenario") else "")
+
+    parts = [f"{label}: {verdict} — {_PLAIN.get(verdict, 'see findings')}."]
+    faults = {k.split("[", 1)[1].rstrip("]"): v for k, v in er.get("calculated_values", {}).items()
+              if k.startswith("available_fault_ka[")}
+    if faults:
+        parts.append("Available fault current by operating state: "
+                     + "; ".join(f"{k} {v:.2f} kA" for k, v in faults.items()) + ".")
+    fails = [c for c in er.get("checks", []) if c["status"] == "FAIL" and c["mandatory"]]
+    if fails:
+        parts.append("Fails: " + "; ".join(f"{where(c)}: {c['message']}" for c in fails) + ".")
+    unknown = [where(c) for c in er.get("checks", []) if c["status"] == "UNKNOWN" and c["mandatory"]
+               and c["category"] != "unsupported"]
+    if unknown:
+        parts.append("Cannot be checked yet: " + ", ".join(unknown) + ".")
+    if after:
+        parts.append(f"With {after['repair_id']}: {after['verdict']}.")
+    parts.append("Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are "
+                 "not computed and need a named engineer.")
+    parts.append(engineering_svc.SCREENING_NOTE)
+    findings = [Finding(severity="info" if verdict == "DIRECT_EQUIVALENT" else "warning",
+                        message=f"Verdict: {verdict}", business_message=" ".join(parts))] + list(ver.findings)
+    return done(
+        ToolStatus.OK if verdict == "DIRECT_EQUIVALENT" else ToolStatus.NEEDS_HUMAN,
+        {"verdict": verdict, "equipment_class": "lv_switchgear", "plain_summary": " ".join(parts), "steps": steps,
+         "system_model": system.model_dump(mode="json"), "configuration": cfg.model_dump(mode="json"),
+         "engineering_result": er, "repair": after, "warnings": warnings},
+        findings, candidate_id=cfg.id, configuration_revision=cfg.revision,
+        calculated_values=ver.calculated_values, evidence=ver.evidence, confidence_score=ver.confidence_score,
+        assumptions=list(ver.assumptions) + [f"Documents read in mode {MODE} (regular expressions, quotes verified "
+                                             "against the page; no model)"],
+        missing_information=list(ver.missing_information), model_used=None)
