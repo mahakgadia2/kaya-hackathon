@@ -1,0 +1,397 @@
+{
+  "_note": "SYNTHETIC T2 blind set: inputs only (no answers).",
+  "pumps": [
+    {
+      "case": "Q1-1",
+      "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q1-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+    },
+    {
+      "case": "Q1-2",
+      "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q1-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+    },
+    {
+      "case": "Q1-3",
+      "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q1-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+    },
+    {
+      "case": "Q1-4",
+      "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q1-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+    },
+    {
+      "case": "Q1-5",
+      "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q1-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+    },
+    {
+      "case": "Q2-1",
+      "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q2-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+    },
+    {
+      "case": "Q2-2",
+      "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q2-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+    },
+    {
+      "case": "Q2-3",
+      "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q2-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+    },
+    {
+      "case": "Q2-4",
+      "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q2-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+    },
+    {
+      "case": "Q2-5",
+      "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q2-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+    },
+    {
+      "case": "Q3-1",
+      "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q3-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+    },
+    {
+      "case": "Q3-2",
+      "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q3-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+    },
+    {
+      "case": "Q3-3",
+      "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q3-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+    },
+    {
+      "case": "Q3-4",
+      "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q3-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+    },
+    {
+      "case": "Q3-5",
+      "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q3-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+    },
+    {
+      "case": "Q4-1",
+      "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q4-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+    },
+    {
+      "case": "Q4-2",
+      "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q4-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+    },
+    {
+      "case": "Q4-3",
+      "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q4-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+    },
+    {
+      "case": "Q4-4",
+      "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q4-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+    },
+    {
+      "case": "Q4-5",
+      "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q4-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+    },
+    {
+      "case": "Q5-1",
+      "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q5-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+    },
+    {
+      "case": "Q5-2",
+      "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q5-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+    },
+    {
+      "case": "Q5-3",
+      "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q5-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+    },
+    {
+      "case": "Q5-4",
+      "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q5-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+    },
+    {
+      "case": "Q5-5",
+      "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q5-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+    },
+    {
+      "case": "Q6-1",
+      "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q6-1_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+    },
+    {
+      "case": "Q6-2",
+      "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q6-2_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+    },
+    {
+      "case": "Q6-3",
+      "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q6-3_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+    },
+    {
+      "case": "Q6-4",
+      "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q6-4_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+    },
+    {
+      "case": "Q6-5",
+      "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+      "datasheet": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+      "curve_table": "data/blind/t2/pumps/Q6-5_curve.csv",
+      "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+    }
+  ],
+  "switchgear": [
+    {
+      "case": "S1-1",
+      "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+    },
+    {
+      "case": "S1-2",
+      "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+    },
+    {
+      "case": "S1-3",
+      "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+    },
+    {
+      "case": "S1-4",
+      "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+    },
+    {
+      "case": "S1-5",
+      "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+    },
+    {
+      "case": "S2-1",
+      "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+    },
+    {
+      "case": "S2-2",
+      "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+    },
+    {
+      "case": "S2-3",
+      "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+    },
+    {
+      "case": "S2-4",
+      "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+    },
+    {
+      "case": "S2-5",
+      "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+    },
+    {
+      "case": "S3-1",
+      "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+    },
+    {
+      "case": "S3-2",
+      "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+    },
+    {
+      "case": "S3-3",
+      "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+    },
+    {
+      "case": "S3-4",
+      "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+    },
+    {
+      "case": "S3-5",
+      "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+    },
+    {
+      "case": "S4-1",
+      "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+    },
+    {
+      "case": "S4-2",
+      "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+    },
+    {
+      "case": "S4-3",
+      "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+    },
+    {
+      "case": "S4-4",
+      "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+    },
+    {
+      "case": "S4-5",
+      "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+    },
+    {
+      "case": "S5-1",
+      "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+    },
+    {
+      "case": "S5-2",
+      "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+    },
+    {
+      "case": "S5-3",
+      "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+    },
+    {
+      "case": "S5-4",
+      "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+    },
+    {
+      "case": "S5-5",
+      "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+    },
+    {
+      "case": "S6-1",
+      "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+    },
+    {
+      "case": "S6-2",
+      "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+    },
+    {
+      "case": "S6-3",
+      "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+    },
+    {
+      "case": "S6-4",
+      "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+    },
+    {
+      "case": "S6-5",
+      "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+      "datasheet": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+      "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+    }
+  ]
+}

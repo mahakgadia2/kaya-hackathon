@@ -1,0 +1,8 @@
+{
+  "_note": "SYNTHETIC BLIND TEST project data (what specs rarely state).",
+  "suction": {
+    "suction_pipe_id_mm": 154.1,
+    "density_kg_m3": 999.7,
+    "p_vapor_kpa": 1.2
+  }
+}
