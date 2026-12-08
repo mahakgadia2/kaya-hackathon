@@ -40,6 +40,18 @@ recorded verdicts would have been quota artefacts. It wrote no results file. Its
   - a forecast option and a new tool were added.
 - The switchgear reader and `screen_substitution` are unchanged. Each results file records its commit.
 
+**Amendment 2, 12:12 IST, before any scoring or reveal.** The switchgear part ran at 12:10 IST on commit `8aed7f3`:
+- All 30 Equiva verdicts were recorded (no model needed).
+- Every baseline call failed with 404, because `gemini-2.5-flash` is "no longer available to new users". The 30
+  baselines are recorded as not run.
+- The switchgear baseline is therefore run once more, as a supplementary part
+  (`docs/BLIND_T2_RESULTS_switchgear_baseline.json`), on `gemini-3.5-flash-lite`:
+  - it is the free model this key can still call (a one-call probe of `gemini-3.6/3.7/3.8-flash` returned 429/503);
+  - Equiva's switchgear answers in that file are recomputed and must match the first file;
+  - the scorer takes Equiva from the first file and the baseline from the second.
+- `gemini-3.5-flash-lite` is a lighter model than the `gemini-3.5-flash` used for the pump baseline. The switchgear
+  comparison therefore favours Equiva, and the score says so.
+
 Honest limits, stated up front: the same agent wrote the generator and the code under test, so "unseen" means
 written after the code was frozen, not written by a stranger. The pump cases need a live model to read the
 documents; the switchgear cases use a rule-based reader and no model.
