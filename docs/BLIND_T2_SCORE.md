@@ -4,7 +4,7 @@
 
 Key sha256 `28a1e2c039f0f329ab246cdc207df3dda9e64ac56766ae206de3dfad1a3f95e2` (matches the hash published in docs/BLIND_T2.md before the run).
 - pumps run: `docs\BLIND_T2_RESULTS_pumps.json`, commit `0bc79be`, Equiva model `gemini-3.5-flash`, baseline model `gemini-3.5-flash-lite`, started 2026-12-08T13:32:07; model calls recorded in that file {'failed': 1, 'live': 53, 'cached': 36}.
-- switchgear run: `docs\BLIND_T2_RESULTS_switchgear.json`, commit `8aed7f3`, Equiva model none (rule-based reader), baseline model `gemini-3.5-flash-lite` (from `docs\BLIND_T2_RESULTS_switchgear_baseline.json`), started 2026-12-08T12:09:42; model calls recorded in that file {'failed': 30, 'live': 0, 'cached': 0}; these are the first baseline attempt's calls, recorded as not run, and the scored baseline comes from the supplementary file.
+- switchgear run: `docs\BLIND_T2_RESULTS_switchgear.json`, commit `8aed7f3`, Equiva model none (rule-based reader), baseline model `gemini-3.5-flash-lite` (from `docs\BLIND_T2_RESULTS_switchgear_baseline.json`), started 2026-12-08T12:09:42; model calls recorded in that file {'failed': 30, 'live': 0, 'cached': 0}; baseline answers in that file, if any, are not scored: the scored baseline comes from the supplementary file.
 
 | | Equiva | One-prompt LLM baseline |
 |---|---|---|

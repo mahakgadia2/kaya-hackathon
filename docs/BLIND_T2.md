@@ -104,6 +104,13 @@ per-case lists:
 These misses stay as recorded. A fix made after the reveal can be re-run only under a new name, labelled as tuned on
 this set.
 
+**Labelled re-run with reader v2 (not the frozen run).** Reader v2 was committed at 12:16 IST, before the key was
+revealed. It was tuned on the real public documents in [REAL_T2.md](REAL_T2.md), not on this set. Its switchgear cases
+were re-run once (`docs/BLIND_T2_RESULTS_switchgear_v2_reader.json`, commit `740473b`) and scored with the same
+baseline ([BLIND_T2_SCORE_v2_reader.md](BLIND_T2_SCORE_v2_reader.md)). Verdicts and field counts are identical to the
+frozen run: 18 of 30, 0 of 17 unsafe accepted, 332 of 416 fields. The v2 fixes target option lists and metering lines
+in master specifications, so they neither help nor hurt on these datasheets. The empty-field gaps remain.
+
 ## What is in the set
 
 | | Pumps (30) | Switchgear (30) |

@@ -233,8 +233,8 @@ def main() -> None:
         r = runs[p]
         eq_model = ("none (rule-based reader)" if p == "switchgear" else f"`{r.get('model')}`")
         calls = (f"model calls recorded in that file {r.get('model_calls_total')}"
-                 + ("; these are the first baseline attempt's calls, recorded as not run, and the scored baseline"
-                    " comes from the supplementary file" if r.get('baseline_file') else ""))
+                 + ("; baseline answers in that file, if any, are not scored: the scored baseline comes from the"
+                    " supplementary file" if r.get('baseline_file') else ""))
         md.append(f"- {p} run: `{r.get('file')}`, commit `{r.get('commit')}`, Equiva model {eq_model}, "
                   f"baseline model `{r.get('baseline_model')}`"
                   f"{' (from `' + r['baseline_file'] + '`)' if r.get('baseline_file') else ''}, started {r.get('started')}; "
