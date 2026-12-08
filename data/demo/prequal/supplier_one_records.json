@@ -1,0 +1,130 @@
+{
+  "_note": "SYNTHETIC prequalification records; each cites a line of the dossier PDF next to this file.",
+  "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+  "records": [
+    {
+      "check": "licence",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p1 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 1,
+        "excerpt": "Licence status: Active; valid until 2028-03-31"
+      },
+      "licence_status": "active",
+      "licence_expiry": "2028-03-31"
+    },
+    {
+      "check": "licence",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p1 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 1,
+        "excerpt": "Licence scope: electrical and mechanical contractor, Class A"
+      },
+      "licence_scope": "electrical and mechanical contractor"
+    },
+    {
+      "check": "safety",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p2 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 2,
+        "excerpt": "Experience modification rate (EMR) for policy year 2026: 0.82"
+      },
+      "emr": 0.82
+    },
+    {
+      "check": "safety",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p2 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 2,
+        "excerpt": "Total recordable incident rate (TRIR) 1.9 against an industry average of 2.8"
+      },
+      "trir": 1.9,
+      "trir_industry_average": 2.8
+    },
+    {
+      "check": "safety",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p2 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 2,
+        "excerpt": "Zero fatalities in the last three years (2023-2025)"
+      },
+      "fatalities_3y": 0
+    },
+    {
+      "check": "financial",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p3 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 3,
+        "excerpt": "Current ratio: 1.6"
+      },
+      "current_ratio": 1.6
+    },
+    {
+      "check": "financial",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p3 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 3,
+        "excerpt": "The auditor reports no material uncertainty related to going concern."
+      },
+      "going_concern_doubt": false
+    },
+    {
+      "check": "legal",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p4 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 4,
+        "excerpt": "Search for the licensee returned no matching records."
+      },
+      "search_result": "no_matches"
+    },
+    {
+      "check": "legal",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p4 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 4,
+        "excerpt": "Public procurement exclusion list [SYNTHETIC]: not debarred."
+      },
+      "debarred": false
+    },
+    {
+      "check": "sanctions",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p5 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 5,
+        "excerpt": "Screened on 2026-12-01: no match."
+      },
+      "screening_result": "no_match",
+      "screened_on": "2026-12-01"
+    },
+    {
+      "check": "sanctions",
+      "vendor_name": "DEMO Supplier One [SYNTHETIC]",
+      "source": {
+        "title": "supplier_one_dossier p5 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_one_dossier.pdf",
+        "page": 5,
+        "excerpt": "List screened: DEMO Consolidated Sanctions List [SYNTHETIC]"
+      },
+      "sanctions_list": "DEMO Consolidated Sanctions List"
+    }
+  ]
+}
