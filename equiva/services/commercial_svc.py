@@ -11,6 +11,7 @@ from equiva.commercial import forecast as fc
 from equiva.commercial.installed import installed_cost, load_plugs
 from equiva.commercial.leveling import condition_flags, level
 from equiva.commercial.lifecycle import lifecycle_cost
+from equiva.commercial.prequalify import PrequalPolicy, VendorRecord, parse_date, prequalify
 from equiva.commercial.ranking import rank
 from equiva.commercial.schedule import ScheduleError, compute_schedule
 from equiva.engineering import confidence
@@ -237,3 +238,73 @@ def rank_substitutions(candidates: list[dict]) -> ToolResponse:
                         assumptions=[r["tie_break"], READINESS_NOTE,
                                      "Ranking is decision support; it does not approve or release anything"],
                         requires_human_review=True, execution_time_ms=t["ms"], model_used=None)
+
+
+def prequalify_vendor(vendor_name: str, records: Optional[list[VendorRecord]] = None,
+                      records_path: Optional[str] = None, as_of: Optional[str] = None,
+                      policy: Optional[PrequalPolicy] = None) -> ToolResponse:
+    """Vendor prequalification scorecard: licence, safety, financial health, legal history, sanctions, each
+    pass / flag / fail / not_run, built only from the supplied records. Each record carries a quote from a supplied
+    document (verified on its page) or a cited public URL; a value not in its quote, or a record about another
+    company, is rejected. A check with no usable evidence is not_run. Disagreeing sources are shown, not resolved.
+    records: VendorRecord list. records_path: JSON file with {"records": [...]} (e.g. data/demo/prequal/*.json).
+    as_of: YYYY-MM-DD (default today). policy: the buyer's thresholds (defaults stated in the response).
+    result = Scorecard {vendor_name, as_of, overall: pass|review|fail|not_run, checks: [...], rejected_records}"""
+    import json as _json
+    from equiva.agents import docs
+    t: dict = {}
+    try:
+        recs = list(records or [])
+        if records_path:
+            raw = _json.loads(docs.resolve(records_path).read_text(encoding="utf-8-sig"))
+            items = raw.get("records", []) if isinstance(raw, dict) else raw
+            if not isinstance(items, list):
+                raise ValueError("records file must hold a list of records")
+            recs += [VendorRecord.model_validate(r) for r in items]
+        day = parse_date(as_of)
+    except (docs.DocumentAccessDenied, FileNotFoundError) as e:
+        return _error("prequalify_vendor", f"records_path: {e}")
+    except ValueError as e:     # bad JSON, bad record, bad date
+        return _error("prequalify_vendor", f"invalid input: {e}")
+    with timed(t):
+        sc = prequalify(vendor_name, recs, day, policy)
+    findings = []
+    for c in sc.checks:
+        if c.status == "fail":
+            findings.append(Finding(severity="blocking", message=f"{c.check}: " + "; ".join(c.reasons),
+                                    business_message=f"{vendor_name} fails the {c.check} check: "
+                                                     + "; ".join(c.reasons) + "."))
+        elif c.status in ("flag", "not_run"):
+            findings.append(Finding(severity="warning", message=f"{c.check}: {c.status} - " + "; ".join(c.reasons),
+                                    business_message=f"{c.check.capitalize()} needs review: "
+                                                     + "; ".join(c.reasons) + "."))
+    for r in sc.rejected_records:
+        findings.append(Finding(severity="warning", message=f"rejected {r['check']} record: {r['reason']}"))
+    findings.insert(0, Finding(severity="info" if sc.overall == "pass" else "warning",
+                               message=f"Prequalification: {sc.overall}",
+                               business_message=f"{vendor_name}: prequalification {sc.overall} ("
+                               + ", ".join(f"{c.check} {c.status}" for c in sc.checks) + ")."))
+    n_ok = sum(1 for c in sc.checks if c.status != "not_run")
+    verified = [e for c in sc.checks for e in c.evidence if e["verification"].startswith("quote verified")]
+    total = sum(len(c.evidence) for c in sc.checks)
+    q = confidence.score({"source_authority": 0.7, "completeness": n_ok / len(sc.checks),
+                          "extraction_verification": len(verified) / total if total else 0.0,
+                          "configuration_consistency": 0.0 if any(c.conflicts for c in sc.checks) else 1.0,
+                          "model_applicability": 1.0, "known_uncertainty": 0.5},
+                         mandatory=False)
+    p = sc.policy
+    return ToolResponse(
+        tool_name="prequalify_vendor", status=ToolStatus.OK if sc.overall == "pass" else ToolStatus.NEEDS_HUMAN,
+        result=sc.model_dump(mode="json"), findings=findings, confidence_score=q.score,
+        assumptions=[f"Buyer policy (defaults unless supplied): EMR pass <= {p.emr_pass_max:g}, fail > "
+                     f"{p.emr_fail_above:g}; current ratio flag < {p.current_ratio_flag_below:g}; licence expiry "
+                     f"warning {p.licence_expiry_warning_days} days; sanctions screening older than "
+                     f"{p.sanctions_max_age_days} days is stale",
+                     "Built only from the supplied records; Equiva searched nothing and fetched no URL",
+                     "Cited public URLs are recorded as cited; their quotes were not checked against the live page",
+                     "Decision support only: a human decides whether to qualify this vendor"] + q.reasons,
+        missing_information=[f"{c.check}: evidence (none usable supplied)" for c in sc.checks
+                             if c.status == "not_run"]
+        + [f"{c.check}: which source is current ({', '.join(x['field'] for x in c.conflicts)})"
+           for c in sc.checks if c.conflicts],
+        requires_human_review=True, execution_time_ms=t["ms"], model_used=None)

@@ -66,6 +66,8 @@ TOOLS: list[Callable] = [
     commercial_svc.calculate_commissioning_readiness,
     commercial_svc.forecast_readiness,
     commercial_svc.rank_substitutions,
+    # Vendor prequalification (scorecard from supplied or cited evidence only)
+    commercial_svc.prequalify_vendor,
     # Governance (read-only checks; nothing here can release a PO)
     governance_svc.check_release,
     governance_svc.validate_approval,

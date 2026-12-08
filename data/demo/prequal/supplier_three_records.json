@@ -1,0 +1,73 @@
+{
+  "_note": "SYNTHETIC prequalification records; each cites a line of the dossier PDF next to this file.",
+  "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+  "records": [
+    {
+      "check": "safety",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p1 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 1,
+        "excerpt": "Experience modification rate (EMR) for policy year 2026: 1.31"
+      },
+      "emr": 1.31
+    },
+    {
+      "check": "financial",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p2 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 2,
+        "excerpt": "Current ratio: 0.8"
+      },
+      "current_ratio": 0.8
+    },
+    {
+      "check": "financial",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p2 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 2,
+        "excerpt": "The auditor draws attention to a material uncertainty related to going concern."
+      },
+      "going_concern_doubt": true
+    },
+    {
+      "check": "legal",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p3 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 3,
+        "excerpt": "2 open cases: contract dispute and unpaid subcontractor claim."
+      },
+      "open_cases": 2
+    },
+    {
+      "check": "sanctions",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p4 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 4,
+        "excerpt": "Screened on 2026-12-03: possible match on a director's name; manual review required."
+      },
+      "screening_result": "possible_match",
+      "screened_on": "2026-12-03"
+    },
+    {
+      "check": "sanctions",
+      "vendor_name": "DEMO Supplier Three [SYNTHETIC]",
+      "source": {
+        "title": "supplier_three_dossier p4 [SYNTHETIC]",
+        "file_or_url": "data/demo/prequal/supplier_three_dossier.pdf",
+        "page": 4,
+        "excerpt": "List screened: DEMO Consolidated Sanctions List [SYNTHETIC]"
+      },
+      "sanctions_list": "DEMO Consolidated Sanctions List"
+    }
+  ]
+}
