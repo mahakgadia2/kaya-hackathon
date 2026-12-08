@@ -344,6 +344,17 @@ def order_handoff(case_id: str, candidate_id: Optional[str] = None):
         raise HTTPException(404, str(e))
 
 
+@app.get("/api/cases/{case_id}/stress-test")
+def stress_test(case_id: str):
+    """What-if slider: each verified pump's worst-day flow as the system's resistance is scaled (80-160 %), and the
+    point where it drops below the minimum flow. Read-only; never changes a verdict."""
+    from equiva.workflow import stress
+    try:
+        return stress.resistance_sweep(case_id)
+    except KeyError as e:
+        raise HTTPException(404, f"case not found: {e}")
+
+
 @app.post("/api/cases/{case_id}/candidates/{cid}/hold")
 def request_hold(case_id: str, cid: str, x_demo_role: Optional[str] = Header(None),
                  x_demo_user: Optional[str] = Header(None)):

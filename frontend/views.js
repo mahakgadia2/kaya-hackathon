@@ -127,7 +127,74 @@ VIEWS.candidates = async el => {
       <td>${pill(cleanCls(x.classification))}${x.modification ? '<div class="small muted">with ' + esc(x.modification.type_id) + '</div>' : ''}${!x.engineering_valid && x.invalidated.length ? '<div class="small t-unk">results invalidated</div>' : ''}</td>
       <td class="small">${x.quote ? `${inr(x.quote.unit_price_inr)}<br>${x.quote.lead_time_days_min}–${x.quote.lead_time_days_max} d<br><span class="muted">${esc(x.quote.availability)}</span>` : '<span class="muted">—</span>'}</td></tr>`).join('')}</table>` : '<div class="empty">Run discovery after extracting requirements.</div>'}
   </div>`;
+  if (cands().some(x => x.engineering)) await stressCard(el);
 };
+
+/* Stress test (what-if slider). Every flow comes from GET /stress-test, which re-solves each pump with the same solver
+   as verification; this only picks the precomputed value for the slider position. It never changes a verdict. */
+const STRESS_COLORS = ['#0F5C63', '#bf2b1d', '#9a5b00', '#1f4fb0', '#5b6b7a', '#7a3fa0'];
+async function stressCard(el) {
+  let x;
+  try { x = await api(`/api/cases/${S.caseId}/stress-test`); } catch (e) { return; }
+  if (!x || !x.available || !x.pumps.some(p => p.flows)) return;
+  const sc = x.scenario, pumps = x.pumps.filter(p => p.flows), i0 = x.factors.indexOf(1);
+  const short = p => esc(p.label.split(' ')[0]);
+  const box = document.createElement('div');
+  box.className = 'card'; box.id = 'stressCard';
+  box.innerHTML = `<h3>Stress test: what if the system gets dirtier?</h3>
+    <div class="small">The spec's worst day is <b>${esc(sc.name.toLowerCase())}</b> (fouled strainers), where every pump must still deliver
+      <b>${sc.q_min}–${sc.q_max} m³/h</b>. Drag the slider to make the system more (or less) resistive than that and watch each pump's flow.</div>
+    <div style="margin:14px 0 4px;font-size:15px">System resistance: <b id="stressVal">100 %</b> <span class="muted">of the spec's worst day</span></div>
+    <input type="range" id="stressRange" min="0" max="${x.factors.length - 1}" value="${i0}" step="1" style="width:100%" aria-label="System resistance">
+    <div class="small muted" style="display:flex;justify-content:space-between"><span>cleaner (80 %)</span><span>spec's worst day (100 %)</span><span>much dirtier (160 %)</span></div>
+    <div id="stressChart" style="height:330px;margin-top:8px"></div>
+    <table id="stressRows" style="margin-top:6px"></table>
+    <div class="small muted" style="margin-top:6px">${esc(x.label)}</div>`;
+  el.appendChild(box);
+  const xs = x.factors.map(f => Math.round(f * 100));
+  const ys = pumps.flatMap(p => p.flows.filter(v => v != null));
+  const yr = [Math.min(sc.q_min, ...ys) - 3, Math.max(sc.q_max, ...ys) + 3];
+  const vline = i => ({type: 'line', x0: xs[i], x1: xs[i], y0: yr[0], y1: yr[1], line: {color: '#101418', width: 2, dash: 'dot'}});
+  const band = {type: 'rect', x0: xs[0], x1: xs[xs.length - 1], y0: sc.q_min, y1: sc.q_max, fillcolor: 'rgba(18,119,61,.08)', line: {width: 0}, layer: 'below'};
+  const minLine = {type: 'line', x0: xs[0], x1: xs[xs.length - 1], y0: sc.q_min, y1: sc.q_min, line: {color: '#bf2b1d', width: 1.5, dash: 'dash'}};
+  const ref = {type: 'line', x0: 100, x1: 100, y0: yr[0], y1: yr[1], line: {color: '#b8c0c8', width: 1.5}};
+  const shapesAt = i => [band, minLine, ref, vline(i)];
+  if (window.Plotly) {
+    const traces = pumps.map((p, k) => ({x: xs, y: p.flows, mode: 'lines', name: short(p), line: {color: STRESS_COLORS[k % 6], width: 2.5}}));
+    traces.push({x: pumps.map(() => xs[i0]), y: pumps.map(p => p.flows[i0]), mode: 'markers', showlegend: false, hoverinfo: 'skip',
+                 marker: {size: 11, color: pumps.map((p, k) => STRESS_COLORS[k % 6]), line: {color: '#fff', width: 2}}});
+    Plotly.newPlot('stressChart', traces, {margin: {l: 56, r: 20, t: 10, b: 48}, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+      xaxis: {title: "System resistance (% of the spec's worst day)", ticksuffix: ' %', gridcolor: '#eef0f2'},
+      yaxis: {title: 'Flow (m³/h)', range: yr, gridcolor: '#eef0f2'}, legend: {orientation: 'h', y: 1.08},
+      shapes: shapesAt(i0),
+      annotations: [{x: xs[xs.length - 1], y: sc.q_min, xanchor: 'right', yanchor: 'top', text: `minimum ${sc.q_min} m³/h`, showarrow: false, font: {color: '#bf2b1d', size: 12}},
+        {x: 100, y: yr[1], xanchor: 'left', yanchor: 'top', text: " spec's worst day", showarrow: false, font: {color: '#66717d', size: 12}}]},
+      {displayModeBar: false, responsive: true});
+  } else { $('stressChart').innerHTML = '<div class="empty">Chart library not loaded (offline?). The table below still updates.</div>'; }
+  const marginText = p => {
+    if (p.margin_pct == null) return p.flows.every(v => v != null && v >= sc.q_min) ? 'stays above the minimum across the whole range' : '';
+    if (p.margin_pct < 0) return `<span class="t-fail">already fails on the spec's worst day</span> (it needs ${Math.abs(p.margin_pct).toFixed(1)} % less resistance)`;
+    return `keeps working up to <b>+${p.margin_pct.toFixed(1)} %</b> more resistance`;
+  };
+  const draw = i => {
+    $('stressVal').textContent = xs[i] + ' %';
+    $('stressRows').innerHTML = '<tr><th>Pump</th><th>Flow here</th><th></th><th>Margin on the spec\'s worst day</th></tr>' + pumps.map((p, k) => {
+      const q = p.flows[i];
+      const st = q == null ? '<span class="t-unk">no operating point inside the published curve</span>'
+        : q < sc.q_min ? '<span class="t-fail">✗ too little flow</span>' : q > sc.q_max ? '<span class="t-unk">✗ too much flow</span>' : '<span class="t-pass">✓ in range</span>';
+      const other = p.classification === 'INCOMPATIBLE' && p.flow_at_worst_day != null && p.flow_at_worst_day >= sc.q_min
+        ? '<div class="small muted">Does not work anyway: it fails other checks (see Engineering analysis).</div>' : '';
+      return `<tr><td><b style="color:${STRESS_COLORS[k % 6]}">${short(p)}</b>${p.modification ? `<div class="small muted">with ${esc(p.modification.replaceAll('_', ' '))}</div>` : ''}</td>
+        <td class="num">${q == null ? '—' : num(q, 2) + ' m³/h'}</td><td>${st}</td><td>${marginText(p)}${other}</td></tr>`;
+    }).join('');
+    if (window.Plotly && $('stressChart').data) {
+      Plotly.restyle('stressChart', {x: [pumps.map(() => xs[i])], y: [pumps.map(p => p.flows[i])]}, [pumps.length]);
+      Plotly.relayout('stressChart', {shapes: shapesAt(i)});
+    }
+  };
+  $('stressRange').addEventListener('input', e => draw(Number(e.target.value)));
+  draw(i0);
+}
 
 /* =========================================================== ENGINEER: analysis */
 VIEWS.analysis = async el => {
