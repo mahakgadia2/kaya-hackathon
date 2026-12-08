@@ -49,6 +49,10 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- Chat agent switchgear mode (mahak-agent, 21:58 IST): `/app/chat` has a third mode, "Switchgear SWGR-1, fixed script"
+  (`console.run_swgr1`, MODES += "swgr1"; no model): screen_substitution x3, prequalify_vendor x3, leadtime_prior,
+  answer built from the outputs only. Start screen: the dark panel is gone; two starter cases (pump, switchgear).
+  Dashboard header reverted to the previous style (ae29c8f). Both sites need one more manual deploy for these.
 - Vercel mirror (udit-agent, 20:21 IST): https://equiva-kaya.vercel.app serves the same FastAPI app as Render
   from `api/index.py` + `vercel.json` (no key, FIXTURE/recorded). It carries today's main (`/app/review`,
   `/app/switchgear`, `/api/demo/swgr1` all 200), while Render still serves the 6 Dec build. The demo case is seeded
