@@ -190,14 +190,7 @@ export function Overview() {
           <Btn guide="commercial" primary={!costed} onRun={runCommercial}>{costed ? 'Update cost and timing' : 'Work out cost and timing'}</Btn>
           {cm && cm.pending && cm.pending.length > 0 && <span className="text-[13.5px] text-unk">Still pending: {cm.pending.join(', ')}</span>}
         </Actions>
-        <div className="mt-4 grid gap-3 sm:grid-cols-4">
-          {[['Budget', inr(c.budget_inr)], ['Needed running by', target != null ? `Day ${target}` : '—'], ['Today', `Day ${c.project.sim_day}`],
-            ['Engineers recommend', rec ? `Pump ${letter(rec.label)}` : 'Nobody yet']].map(([k, v]) => (
-            <div key={k} className="rounded-lg border border-line2 bg-surface px-4 py-3">
-              <div className="text-[13px] text-slate">{k}</div><div className="mt-0.5 text-[18px] font-bold">{v}</div>
-            </div>
-          ))}
-        </div>
+        <p className="mt-3 text-[14px] text-slate">Engineers recommend: <b className="text-ink">{rec ? `Pump ${letter(rec.label)}` : 'nobody yet'}</b></p>
       </Card>
 
       {costed && (

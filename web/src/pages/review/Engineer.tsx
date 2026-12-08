@@ -1,6 +1,7 @@
 /* Review dashboard: the engineer's screens (specification, candidate pumps, engineering check, recommendation).
    Port of frontend/views.js (requirements / candidates + stress card / analysis / decision). Every button calls the same
    endpoint with the same body as the classic dashboard; every number shown comes from the API. */
+import { PumpCards } from '@/components/review/Hero'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Actions, Btn, Callout, Card, Empty, Fold, Lead, LineChart, PUMP_COLORS, Sources, Status, Synthetic, Table, Verdict, Word } from '@/components/review/kit'
 import { type Obj, type Tone, candById, cands, checksOf, clean, cref, inr, letter, num, opsOf, scenarioName, status, useReview, verdict } from '@/lib/review'
@@ -32,7 +33,7 @@ const APPROVED_MSG: Record<string, string> = {
 }
 const MOD_TYPES: [string, string][] = [['discharge_spool', 'New discharge pipe spool'], ['adapter_reducer', 'Connection adapter / reducer'], ['mounting', 'Revised mounting'],
   ['alt_impeller', "Manufacturer's alternative impeller"], ['alt_motor', "Manufacturer's compatible motor"]]
-const modName = (t?: string | null) => (MOD_TYPES.find((m) => m[0] === t)?.[1] ?? (t || '').replaceAll('_', ' ')).toLowerCase()
+export const modName = (t?: string | null) => (MOD_TYPES.find((m) => m[0] === t)?.[1] ?? (t || '').replaceAll('_', ' ')).toLowerCase()
 const st = (k: Obj) => clean(k.status)
 /** Strip internal codes out of values shown to people. */
 const tidy = (s?: string | null) => (s == null ? '' : String(s).replace(/ENGINEERING_ASSUMPTION/g, 'engineering assumption').replace(/SYNTHETIC_DEMO/g, 'synthetic demo'))
@@ -41,9 +42,9 @@ const REASON: [RegExp, string][] = [[/quotation/i, 'new quotes arrived'], [/modi
 const reasonWord = (r: string) => (REASON.find(([re]) => re.test(r))?.[1] ?? r.replace(/^superseded by new /, ''))
 /** Show "as written" only when the document's wording really differs from the value shown. */
 const differs = (r: Obj) => !!r.original_text && (r.value == null || Number.parseFloat(String(r.original_text)) !== Number(r.value) || /;/.test(String(r.original_text)))
-const worstScenario = (c: Obj): Obj | undefined => [...(c.scenarios || [])].sort((a: Obj, b: Obj) => b.k_system - a.k_system)[0]
-const inRange = (q: number | null | undefined, sc?: Obj) => q != null && sc != null && q >= sc.q_min && q <= sc.q_max
-const pumpName = (x: Obj) => `${x.configuration?.manufacturer ?? ''} ${x.configuration?.model ?? ''}`.replace(/\s*\[SYNTHETIC\]/i, '').trim()
+export const worstScenario = (c: Obj): Obj | undefined => [...(c.scenarios || [])].sort((a: Obj, b: Obj) => b.k_system - a.k_system)[0]
+export const inRange = (q: number | null | undefined, sc?: Obj) => q != null && sc != null && q >= sc.q_min && q <= sc.q_max
+export const pumpName = (x: Obj) => `${x.configuration?.manufacturer ?? ''} ${x.configuration?.model ?? ''}`.replace(/\s*\[SYNTHETIC\]/i, '').trim()
 /** "Works" / "Does not work" for one pump, "work" / "do not work" for several. */
 const plural = (word: string, n: number) => {
   const w = word.toLowerCase()
@@ -53,7 +54,7 @@ const plural = (word: string, n: number) => {
 const listWords = (xs: string[]) => (xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1])
 
 /** The first thing wrong with a pump, in one plain sentence (from its checks; nothing computed). */
-function mainReason(x: Obj, c: Obj): string {
+export function mainReason(x: Obj, c: Obj): string {
   const checks = checksOf(x)
   const fails = checks.filter((k) => st(k) === 'FAIL' && k.mandatory)
   const flow = fails.find((k) => k.requirement_key === 'operating_flow')
@@ -258,7 +259,9 @@ export function Candidates() {
           <Btn guide="verify" onRun={() => run(() => call(`/api/cases/${c.id}/verify`, { method: 'POST' }), 'Every pump checked against the real system')}>3 · Check against the real system</Btn>
         </Actions>
         <div className="mt-4">
-          {cs.length ? (
+          {cs.length ? (<>
+            <PumpCards />
+            <div className="mt-4"><Fold title="All pumps in one table" note="the same results, side by side">
             <Table head={['Pump', 'Does it work?', `Flow on the worst day${w ? ` (needs ${w.q_min}–${w.q_max})` : ''}`, 'Datasheet vs spec', 'Quote', 'Why']} rows={cs.map((x) => {
               const op = opsOf(x).find((o) => o.scenario === w?.name)
               const sub = x.submittal
@@ -277,7 +280,8 @@ export function Candidates() {
                 <span className="text-[14px] text-ink2">{mainReason(x, c)}</span>,
               ]
             })} />
-          ) : <Empty>No pumps yet. Start with “1 · Find candidate pumps” (after the specification has been read).</Empty>}
+            </Fold></div>
+          </>) : <Empty>No pumps yet. Start with “1 · Find candidate pumps” (after the specification has been read).</Empty>}
         </div>
       </Card>
 
