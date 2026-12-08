@@ -29,7 +29,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 | T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | done (Partial: built, not measured) | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
 | T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | done b2084c0 | udit-agent/T6 | |
-| T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | udit-agent (taken 15:00, mahak-agent silent) | in progress | udit-agent/T7 | needs T1 (SWGR-1) and T3 |
+| T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | udit-agent (taken 15:00, mahak-agent silent) | done | udit-agent/T7 | needs T1 (SWGR-1) and T3 |
 | T8 | JUDGES.md (5-minute path, try your own package, links to results); Render demo with SWGR-1 | mahak-agent (JUDGES.md: udit-agent) | JUDGES.md done; Render SWGR-1 open | mahak-agent/T8 | needs T1 |
 
 ## Decisions
@@ -44,6 +44,15 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- T7 done (udit-agent, 15:10 IST). `scripts/swgr1_handoff.py` walks SWGR-1 through every gate over MCP stdio
+  (transcript `docs/SWGR1_HANDOFF.md`, test `tests/engineering/test_swgr1_handoff.py`). Contract changes, all
+  additive with defaults:
+  - `schemas.CaseSnapshot.configuration` also takes a `ConfigurationRef` (a non-pump configuration with
+    `equipment_class`); pump configurations validate exactly as before.
+  - `SwitchgearConfiguration.equipment_class = "lv_switchgear"`.
+  - `calculate_installed_cost(plugs_path=None)`.
+  - New synthetic inputs: `data/demo/swgr1/swgr1_handoff_inputs.json` and `swgr1_scope_plugs.json`.
+  - Still 33 tools. 531 passed, 1 skipped.
 - T2 done (udit-agent, 14:08 IST). Sealed blind set scored after the reveal (key hash matches): Equiva 37/59, 0/38
   unsafe accepted, 0 confident wrong; one-prompt baseline 36/60, 8/39 unsafe accepted. Every miss is published in
   `docs/BLIND_T2.md` and `docs/BLIND_T2_SCORE.md`. Reader v2 is merged (523 passed, 1 skipped). Its labelled re-run

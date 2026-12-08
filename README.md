@@ -268,6 +268,9 @@ spec, one datasheet and a project JSON (fault sources, operating states, room); 
 
 - `.mcp.json` registers the server for Claude Code in this folder. Any MCP client can launch
   `python -m equiva.mcp_server`, or connect over HTTP with `--http`.
+- `python scripts/swgr1_handoff.py` is a worked example. A scripted agent stand-in (not Amber, no model) takes the
+  synthetic switchboard case through screening, costing, forecasting, ranking and every approval gate to an allowed
+  release. A supplier change then blocks release again. Transcript: [docs/SWGR1_HANDOFF.md](docs/SWGR1_HANDOFF.md).
 - Every one of the 33 tools returns the same envelope:
 
 ```json
@@ -482,7 +485,7 @@ of Equiva's code.
 .venv\Scripts\python -m pytest -q
 ```
 
-The suite has 528 tests (527 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
+The suite has 532 tests (531 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
 form, never from the function under test. Each case in spec §20 has a named test, including:
 - ambiguous units and contradictory revisions
 - duplicate and prompt-injection supplier e-mails

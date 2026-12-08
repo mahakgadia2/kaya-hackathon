@@ -110,6 +110,7 @@ class SwitchgearSystem(BaseModel):
 
 class SwitchgearConfiguration(BaseModel):
     id: str
+    equipment_class: Literal["lv_switchgear"] = "lv_switchgear"   # lets governance take it as a ConfigurationRef
     manufacturer: str
     model: str
     configuration_code: str = ""

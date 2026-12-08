@@ -540,6 +540,17 @@ class ReleaseGateResult(BaseModel):
     blocking_reasons: list[str] = Field(default_factory=list)
 
 
+class ConfigurationRef(BaseModel):
+    """A non-pump equipment configuration that approvals are pinned to, e.g. a SwitchgearConfiguration as a dict.
+    Governance reads only id, configuration_code and revision. equipment_class is required, so a malformed pump
+    configuration is still refused rather than accepted as a reference."""
+    model_config = {"extra": "allow", "from_attributes": True}
+    id: str
+    equipment_class: str
+    configuration_code: str = ""
+    revision: int = 1
+
+
 class CaseSnapshot(BaseModel):
     """Everything governance needs to judge one candidate in one case (built by the orchestrator from the DB).
     Governance functions are pure over this snapshot."""
@@ -547,7 +558,7 @@ class CaseSnapshot(BaseModel):
     state: WorkflowState
     current_day: int = 0
     candidate_id: Optional[str] = None
-    configuration: Optional[PumpConfiguration] = None
+    configuration: Optional[ConfigurationRef | PumpConfiguration] = Field(default=None, union_mode="left_to_right")
     requirements_revision: int = 1
     engineering_result: Optional[EngineeringResult] = None   # latest VALID result for this config revision
     modification: Optional[ModificationPlan] = None          # applied modification, if any

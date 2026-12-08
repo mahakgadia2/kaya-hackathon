@@ -51,6 +51,21 @@ resolved. The sanctions screening is 98 days old.
 .venv\Scripts\python -c "from equiva.services.commercial_svc import leadtime_prior as l; r=l('lv_switchgear', 40); print(r.findings[0].business_message); print(r.evidence[0].file_or_url)"
 ```
 
+**An agent takes the switchboard through every gate, over MCP** (about 8 s, no model, transcript in
+[docs/SWGR1_HANDOFF.md](docs/SWGR1_HANDOFF.md)):
+
+```
+.venv\Scripts\python scripts\swgr1_handoff.py
+```
+
+A scripted procurement-agent stand-in (not Amber, no model) does five things, using 30 tool calls:
+- screens A, B and C, pre-qualifies their suppliers, costs and forecasts them, and ranks them;
+- is refused when a manager tries to approve B and when a supplier e-mail claims manager approval;
+- watches C's release stay blocked until an engineer clears the five analyses Equiva cannot compute and the
+  approvals are recorded;
+- gets release allowed;
+- sees release blocked again when the supplier downgrades C's main breaker in datasheet revision 2.
+
 ## 3. Try your own package
 
 - **A pump:** spec PDF, supplier datasheet, curve table (CSV with units in the column names) and a small project

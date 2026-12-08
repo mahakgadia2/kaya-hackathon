@@ -1,0 +1,32 @@
+{
+  "_provenance": "SYNTHETIC_DEMO",
+  "_note": "SYNTHETIC inputs for the SWGR-1 hand-off walk (scripts/swgr1_handoff.py). Every company, price, lead time and notice here is invented for the demo and labelled [SYNTHETIC]; no real supplier was contacted. The supplier-to-candidate assignment reuses the synthetic prequalification dossiers in data/demo/prequal/.",
+  "case_id": "case_swgr1_demo",
+  "target_day": 300,
+  "suppliers": {
+    "A": {"vendor_name": "DEMO Supplier Two [SYNTHETIC]", "records_path": "data/demo/prequal/supplier_two_records.json"},
+    "B": {"vendor_name": "DEMO Supplier Three [SYNTHETIC]", "records_path": "data/demo/prequal/supplier_three_records.json"},
+    "C": {"vendor_name": "DEMO Supplier One [SYNTHETIC]", "records_path": "data/demo/prequal/supplier_one_records.json"}
+  },
+  "quotes": {
+    "A": {"unit_price_inr": 4800000, "quantity": 1, "freight_inr": 60000, "lead_time_days_min": 280, "lead_time_days_max": 322,
+          "lead_time_trigger": "from PO", "validity_until_day": 30, "incoterm": "DAP site [SYNTHETIC]"},
+    "B": {"unit_price_inr": 3900000, "quantity": 1, "freight_inr": 60000, "lead_time_days_min": 140, "lead_time_days_max": 168,
+          "lead_time_trigger": "from PO", "validity_until_day": 30, "incoterm": "DAP site [SYNTHETIC]"},
+    "C": {"unit_price_inr": 4400000, "quantity": 1, "freight_inr": 60000, "lead_time_days_min": 224, "lead_time_days_max": 238,
+          "lead_time_trigger": "from PO", "validity_until_day": 30, "incoterm": "DAP site [SYNTHETIC]"}
+  },
+  "installation_and_commissioning_inr": 250000,
+  "pull_section": {"type_id": "top_entry_pull_section", "cost_inr": 350000, "extra_days": 0,
+                   "install_days_min": 4, "install_days_max": 8,
+                   "_source": "DEMO-MFR-CHARLIE datasheet option, priced in the synthetic quote [SYNTHETIC]"},
+  "activities": {
+    "install": {"name": "Set in place, bolt bus splices, terminate cables", "min": 10, "max": 16},
+    "test": {"name": "Field testing and energisation", "min": 5, "max": 10}
+  },
+  "revision_2": {
+    "candidate": "C",
+    "changes": {"main_breaker_100pct_rated": false},
+    "notice": "Supplier notice [SYNTHETIC]: the 100 %-rated 2000 A main breaker frame is on allocation; we will ship the standard (80 %-rated) 2000 A frame. Datasheet revision 2 follows."
+  }
+}

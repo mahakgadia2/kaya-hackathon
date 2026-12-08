@@ -1,0 +1,6 @@
+{
+  "_note": "SWGR-1 demo scope file for calculate_installed_cost / level_bids. Only freight is required scope, and every synthetic SWGR-1 quote prices it. No switchgear plug costs are assumed: the pump demo's plugs (baseplate, coupling guard, ...) do not apply to a switchboard. A real project would list its own excluded-scope estimates here.",
+  "currency": "INR",
+  "plugs": {},
+  "required_scope": ["freight"]
+}

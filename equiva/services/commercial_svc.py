@@ -113,13 +113,17 @@ def calculate_installed_cost(quote: QuoteRevision, modification: Optional[Modifi
                              annual_hours_by_scenario: Optional[dict[str, float]] = None,
                              electricity_inr_per_kwh: Optional[float] = None,
                              discount_rate: Optional[float] = None,
-                             evaluation_years: Optional[int] = None) -> ToolResponse:
+                             evaluation_years: Optional[int] = None,
+                             plugs_path: Optional[str] = None) -> ToolResponse:
     """result = CostBreakdown. Unknown components stay unknown (installed_total_inr=None).
+    plugs_path: scope plug file for excluded required scope (default: the pump demo's data/demo/scope_plugs.json;
+    data/demo/swgr1/swgr1_scope_plugs.json for the switchgear demo).
     Lifecycle energy: pass electrical_kw_by_scenario + annual_hours_by_scenario (from verify_candidate's
     calculated_values / the scenarios), or a precomputed annual_energy_kwh, plus tariff, rate and years."""
     t: dict = {}
     with timed(t):
-        cb = installed_cost(quote, modification, installation_and_commissioning_inr)
+        cb = installed_cost(quote, modification, installation_and_commissioning_inr,
+                            plugs=load_plugs(plugs_path) if plugs_path else None)
         lc_assumptions: list[str] = []
         missing = list(cb.unknown_components)
         if electrical_kw_by_scenario and annual_hours_by_scenario:
