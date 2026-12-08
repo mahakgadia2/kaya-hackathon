@@ -49,6 +49,8 @@ def demo_args(tool: str, cfg_id: str = "cfg_C") -> dict:
     if tool == "forecast_readiness":
         return {"candidate_id": q.candidate_id, "activities": acts, "quote": q.model_dump(mode="json"),
                 "target_day": 21}
+    if tool == "leadtime_prior":
+        return {"category": "lv_switchgear", "target_weeks": 40}
     return {}
 
 
