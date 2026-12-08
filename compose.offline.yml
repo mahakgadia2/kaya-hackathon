@@ -1,0 +1,26 @@
+# Private deployment (T5): Equiva + a local Ollama model, so supplier documents never leave your network.
+#   docker compose -f compose.offline.yml up -d
+#   docker compose -f compose.offline.yml exec ollama ollama pull qwen2.5:7b     # once; any model with JSON output
+#   open http://127.0.0.1:7860
+# Engineering, commercial and governance numbers are deterministic code and need no model either way.
+# NOT MEASURED: this file was written without Docker or Ollama on the build machine (see docs/PRIVATE_DEPLOYMENT.md).
+services:
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+  equiva:
+    build: .
+    depends_on:
+      - ollama
+    environment:
+      EQUIVA_LLM_PROVIDER: ollama
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      GEMINI_API_KEY: ""
+    ports:
+      - "127.0.0.1:7860:7860"
+volumes:
+  ollama:

@@ -5,7 +5,8 @@ They never produce engineering or commercial numbers that are used without deter
 
     obj, meta = generate_json(prompt, MySchema, agent="spec_intel", tool="extract_requirements")
 
-- Gemini (google-genai) with JSON-schema structured output.
+- Gemini (google-genai) with JSON-schema structured output; or, with EQUIVA_LLM_PROVIDER=ollama, a local Ollama
+  model with the same JSON-schema contract (private deployment, T5: documents never leave the machine).
 - Disk cache keyed by (model, prompt, schema, images) in .llm_cache/ for reproducibility + free-tier limits.
 - Retries with exponential backoff on rate limits / transient errors.
 - Every call is logged to AgentExecutionLog with model, tokens, latency and a cost note.
@@ -103,7 +104,7 @@ def generate_json(prompt: str, schema: Type[T], *, images: Optional[list[str | P
                   case_id: Optional[str] = None, use_cache: bool = True, max_retries: int = 4) -> tuple[T, LLMMeta]:
     """Return (validated schema instance, meta). Raises LLMUnavailable when no live model can be used and
     the cache has no entry."""
-    model = config.GEMINI_MODEL or "unset"
+    model = config.llm_model()
     imgs = [Path(p) for p in (images or [])]
     key = _cache_key(model, system, prompt, schema, imgs)
     cache_file = CACHE_DIR / f"{key}.json"
@@ -111,13 +112,15 @@ def generate_json(prompt: str, schema: Type[T], *, images: Optional[list[str | P
     use_cache = use_cache and config.LLM_CACHE_ON
     if use_cache and cache_file.exists():
         data = json.loads(cache_file.read_text(encoding="utf-8"))
-        meta = LLMMeta(model=data.get("model"), provider="gemini", latency_ms=0.0,
+        meta = LLMMeta(model=data.get("model"), provider=config.LLM_PROVIDER, latency_ms=0.0,
                        input_tokens=data.get("input_tokens"), output_tokens=data.get("output_tokens"),
                        cached=True, cost_note=cost_note(None, None, cached=True))
         obj = schema.model_validate(data["parsed"])
         _log(agent, tool, meta, "OK", "cache hit", case_id)
         return obj, meta
 
+    if config.LLM_PROVIDER == "ollama":
+        return _ollama_json(prompt, schema, imgs, system, model, cache_file, agent, tool, case_id, max_retries)
     if not config.llm_available():
         raise LLMUnavailable("GEMINI_API_KEY / GEMINI_MODEL not configured")
 
@@ -170,6 +173,55 @@ def generate_json(prompt: str, schema: Type[T], *, images: Optional[list[str | P
     meta = LLMMeta(model=model, provider="gemini", latency_ms=0.0, cost_note="call failed")
     _log(agent, tool, meta, "ERROR", f"{type(last_err).__name__}: {str(last_err)[:300]}", case_id)
     raise LLMUnavailable(f"Gemini call failed: {last_err}") from last_err
+
+
+def _ollama_json(prompt: str, schema: Type[T], imgs: list[Path], system: str, model: str, cache_file: Path,
+                 agent: str, tool: str, case_id: Optional[str], max_retries: int) -> tuple[T, LLMMeta]:
+    """One call to a local Ollama server (/api/chat, structured output via `format` = the JSON schema,
+    temperature 0). Same contract as the Gemini path: validated schema instance, cache, log, LLMUnavailable."""
+    import base64
+    import urllib.error
+    import urllib.request
+
+    if not config.OLLAMA_MODEL:
+        raise LLMUnavailable("EQUIVA_LLM_PROVIDER=ollama but OLLAMA_MODEL is not set")
+    user: dict = {"role": "user", "content": prompt}
+    if imgs:
+        user["images"] = [base64.b64encode(p.read_bytes()).decode("ascii") for p in imgs]
+    body = json.dumps({"model": config.OLLAMA_MODEL, "stream": False, "format": schema.model_json_schema(),
+                       "options": {"temperature": 0},
+                       "messages": ([{"role": "system", "content": system}] if system else []) + [user]}).encode()
+    last_err: Optional[Exception] = None
+    for attempt in range(max_retries):
+        t0 = time.perf_counter()
+        try:
+            req = urllib.request.Request(f"{config.OLLAMA_HOST}/api/chat", data=body,
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=600) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            latency = round((time.perf_counter() - t0) * 1000, 1)
+            parsed = schema.model_validate_json(data["message"]["content"])
+            itok, otok = data.get("prompt_eval_count"), data.get("eval_count")
+            meta = LLMMeta(model=model, provider="ollama", latency_ms=latency, input_tokens=itok,
+                           output_tokens=otok, cost_note="local model, no API charge (hardware not costed)")
+            if config.LLM_CACHE_ON:
+                CACHE_DIR.mkdir(exist_ok=True)
+                cache_file.write_text(json.dumps({"model": model, "input_tokens": itok, "output_tokens": otok,
+                                                  "parsed": parsed.model_dump(mode="json")}, indent=1),
+                                      encoding="utf-8")
+            _log(agent, tool, meta, "OK", f"{schema.__name__} extracted", case_id)
+            return parsed, meta
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:   # server not running: no retry
+            last_err = e
+            break
+        except Exception as e:  # malformed JSON / schema mismatch / transient server error
+            last_err = e
+            if attempt == max_retries - 1:
+                break
+            time.sleep(min(2 ** attempt, 8))
+    meta = LLMMeta(model=model, provider="ollama", latency_ms=0.0, cost_note="call failed")
+    _log(agent, tool, meta, "ERROR", f"{type(last_err).__name__}: {str(last_err)[:300]}", case_id)
+    raise LLMUnavailable(f"Ollama call failed ({config.OLLAMA_HOST}, {config.OLLAMA_MODEL}): {last_err}") from last_err
 
 
 def generate_text(prompt: str, *, system: str = "", agent: str = "llm", tool: str = "generate_text",
