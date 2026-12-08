@@ -88,7 +88,7 @@ export default function Landing() {
               <Link to="/chat" className="group inline-flex items-center gap-2 rounded-lg bg-mark px-5 py-3 text-[15px] font-bold text-ink shadow-[0_8px_24px_-10px_rgba(255,216,74,.6)] transition-colors hover:bg-[#ffe37a]">
                 Watch an agent use Equiva <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
-              <a href="/index.html" className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/10">
+              <a href="/app/review" className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:border-white/50 hover:bg-white/10">
                 Open the review dashboard <ArrowUpRight className="size-4" aria-hidden />
               </a>
             </div>

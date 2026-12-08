@@ -265,7 +265,7 @@ export default function Chat() {
               <SquarePen className="size-4" /><span className="hidden sm:inline">New chat</span>
             </button>
             <Link to="/" className="hidden rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-ink2 hover:bg-surface md:inline-flex">About Equiva</Link>
-            <a href="/index.html" className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:bg-surface">
+            <a href="/app/review" className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-[13px] font-semibold hover:bg-surface">
               <span className="hidden sm:inline">Review dashboard</span><span className="sm:hidden">Dashboard</span><ArrowUpRight className="size-3.5" />
             </a>
           </div>

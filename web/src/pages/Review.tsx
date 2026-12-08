@@ -113,7 +113,7 @@ export default function Review() {
   const unread = bell.filter((n) => !n.read).length
 
   return (
-    <div className="min-h-screen bg-surface text-ink">
+    <div className="min-h-screen overflow-x-clip bg-surface text-ink">
       {/* top bar */}
       <header className="sticky top-0 z-30 border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">

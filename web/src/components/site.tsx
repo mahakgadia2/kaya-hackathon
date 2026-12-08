@@ -30,7 +30,7 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
           )}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <a href="/index.html" className="hidden items-center gap-1 rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-[#c9ced4] hover:bg-surface sm:inline-flex">
+          <a href="/app/review" className="hidden items-center gap-1 rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-[#c9ced4] hover:bg-surface sm:inline-flex">
             Review dashboard <ArrowUpRight className="size-3.5" aria-hidden />
           </a>
           {active !== 'console' && (
@@ -61,7 +61,7 @@ export function SiteFooter() {
           <ul className="space-y-1.5">
             <li><Link className="hover:text-white hover:underline" to="/chat">Agent demo (chat)</Link></li>
             <li><Link className="hover:text-white hover:underline" to="/tools">Call a tool yourself</Link></li>
-            <li><a className="hover:text-white hover:underline" href="/index.html">Review dashboard</a></li>
+            <li><a className="hover:text-white hover:underline" href="/app/review">Review dashboard</a></li>
             <li><a className="hover:text-white hover:underline" href="/docs">REST API reference</a></li>
           </ul>
         </div>

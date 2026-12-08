@@ -27,6 +27,9 @@ const APPROVAL_NAME: Record<string, string> = {
   TECHNICAL: 'Engineering recommendation', COMMERCIAL: 'Spend approval', PROCUREMENT: 'Quote and terms verified',
   MODIFICATION: 'Change approved', ENGINEERING_CLEARANCE: 'Engineer sign-off',
 }
+const APPROVED_MSG: Record<string, string> = {
+  TECHNICAL: 'Pump recommended: technical approval recorded', MODIFICATION: 'Spool change approved',
+}
 const MOD_TYPES: [string, string][] = [['discharge_spool', 'New discharge pipe spool'], ['adapter_reducer', 'Connection adapter / reducer'], ['mounting', 'Revised mounting'],
   ['alt_impeller', "Manufacturer's alternative impeller"], ['alt_motor', "Manufacturer's compatible motor"]]
 const modName = (t?: string | null) => (MOD_TYPES.find((m) => m[0] === t)?.[1] ?? (t || '').replaceAll('_', ' ')).toLowerCase()
@@ -648,7 +651,7 @@ export function Recommendation() {
   const ver = c.approvals.length + ':' + (sel ? `${sel.configuration_revision}:${sel.classification}` : '')
   const { data: gate } = useGet<Obj>(sel ? `/api/cases/${c.id}/release-gate?candidate_id=${sel.id}` : null, [ver, c.purchase_orders.length])
   const approval = (kind: string, decision: string) => sel && run(() => call(`/api/cases/${c.id}/approvals`, { body: { kind, decision, candidate_id: sel.id, comments: text } }),
-    `${APPROVAL_NAME[kind] ?? kind}: ${decision.toLowerCase()}`)
+    decision === 'APPROVED' ? (APPROVED_MSG[kind] ?? `${APPROVAL_NAME[kind] ?? kind} recorded`) : `${APPROVAL_NAME[kind] ?? kind}: ${decision.toLowerCase().replaceAll('_', ' ')}`)
   const g = gate && gate.status !== 'STUB' ? gate.result : null
   const reasons: string[] = (g?.blocking_reasons || []).map((r: string) => {
     const m = r.match(/^unresolved mandatory check \(needs evidence or ENGINEERING_CLEARANCE\):\s*[\w:@ /-]+ —\s*([^:]+):\s*(.*)$/i)
