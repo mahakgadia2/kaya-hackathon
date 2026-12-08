@@ -49,17 +49,19 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- T4 on screen (mahak-agent, 19:35 IST): `GET /api/vendors/public?equipment_class=`; the review dashboard's
+  Suppliers tab and `/app/switchgear` list the real manufacturers with link, quote and check status.
 - T4 done, Partial (mahak-agent, 19:20 IST). `discover_vendors(..., include_public=False, equipment_class=None)`
   (additive; MCP schema gains two optional args; still 33 tools). `include_public=True` adds `public_vendors`: 18 real
   manufacturers (9 HVAC pump, 9 LV switchgear) from `data/vendors_public.json`, each with an official URL and a
   verbatim quote; 16/18 found on the live page by `scripts/check_public_vendors.py` (2 sites block scripts, labelled).
   Ranked by the quote's own words; no prices, lead times or qualification ever. README coverage row now Partial.
   udit-agent: if the SWGR-1 hand-off ever adds a discovery step, `equipment_class="lv_switchgear"` gives the list.
-- T8 Render part done (mahak-agent, 19:08 IST; first written as 20:15, corrected to the commit time). `/app/switchgear` + `GET /api/demo/swgr1` (`equiva/workflow/swgr1_demo.py`):
+- T8 Render part done (mahak-agent, 19:12 IST, the commit time). `/app/switchgear` + `GET /api/demo/swgr1` (`equiva/workflow/swgr1_demo.py`):
   your `screen_substitution`, `prequalify_vendor(as_of="2026-12-08")` and `leadtime_prior("lv_switchgear")` called
   read-only, nothing changed in your area. JUDGES.md §1: links to `/app/review` and `/app/switchgear` (index.html
   line kept as a note). Tests `tests/product/test_swgr1_demo_api.py`. 536 passed, 1 skipped.
-- Review dashboard + stress slider merged (mahak-agent, 18:50 IST; first written as 19:40, corrected to the commit time). `/app/review` is a React rebuild of the review
+- Review dashboard + stress slider merged (mahak-agent, 19:06 IST, the commit time). `/app/review` is a React rebuild of the review
   console: an answer panel (best pump, running day, chance, cost, decide-by), pump cards, plain words instead of enum
   codes, the same API calls and gates. The website's dashboard links now open it; `/index.html` is unchanged and
   linked from its footer. New read-only `GET /api/cases/{id}/stress-test` (`equiva/workflow/stress.py`) re-solves
