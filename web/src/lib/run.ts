@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { streamRun, type Brief, type Obj, type RunEvent, type ToolResponse } from './api'
 
+export const SWGR1_TASK = 'Switchboard SWGR-1 for the data centre is late; three substitutes are quoted. Which one will really work in our system, can we trust the supplier, and what must happen before ordering?'
 export const RECORDED_TASK = 'CHWP-001 chilled-water pump for Data Centre Alpha is late; find a substitute that will work in the real system and tell me what must happen before ordering.'
 
 export interface CallData {

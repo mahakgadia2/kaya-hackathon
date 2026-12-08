@@ -165,7 +165,7 @@ def brief(outputs: list[tuple[str, dict, dict]]) -> dict:
             "target_day": (top or {}).get("target_day") or TARGET_DAY}
 
 
-MODES = ("recorded", "scripted", "live")
+MODES = ("recorded", "scripted", "swgr1", "live")
 
 
 def live_enabled() -> bool:
@@ -190,6 +190,9 @@ def modes() -> list[dict]:
                    "now, over MCP."},
         {"id": "scripted", "label": "Fixed script", "model": None, "available": True,
          "detail": "No model at all: a fixed plan calls the tools in a set order. Shows the tools alone."},
+        {"id": "swgr1", "label": "Switchgear SWGR-1, fixed script", "model": None, "available": True,
+         "detail": "No model: a fixed plan screens three substitute switchboards, pre-qualifies each supplier and checks "
+                   "the market lead time, over MCP. Synthetic case."},
         {"id": "live", "label": "Gemini, live", "model": config.GEMINI_MODEL or None, "available": live_enabled(),
          "detail": "A real model picks the tools for your own task. Off unless the server is started with "
                    "EQUIVA_CONSOLE_LIVE=1 and a key."},
@@ -208,6 +211,8 @@ async def run_agent(emit: Callable[[dict], None], mode: str = "recorded", prompt
         raise ValueError(f"unknown mode {mode!r}")
     if mode == "live" and not live_enabled():
         raise PermissionError("Live mode is off on this server.")
+    if mode == "swgr1":
+        return await run_swgr1(emit, params)
     st = _standin()
     from google.genai import types
     from mcp import ClientSession
@@ -349,6 +354,86 @@ async def run_agent(emit: Callable[[dict], None], mode: str = "recorded", prompt
         footer = final.split(ans, 1)[-1].strip("\n") if ans else final
         emit({"type": "done", "footer": footer, "calls": state["step"]})
     return final
+
+
+SWGR1_TASK = ("Switchboard SWGR-1 for the data centre is late; three substitutes are quoted. Which one will really work in "
+              "our system, can we trust the supplier, and what must happen before ordering?")
+
+
+def swgr1_summary(outputs: list[tuple[str, dict, dict]], quotes: dict) -> str:
+    """The answer, built only from the tool outputs (and the labelled synthetic quotes). No model."""
+    WORD = {"DIRECT_EQUIVALENT": "works as offered", "CONDITIONAL_EQUIVALENT": "works, but only with a change",
+            "INCOMPATIBLE": "does not work", "INSUFFICIENT_EVIDENCE": "cannot be judged yet"}
+    PQ = {"pass": "pre-qualified", "review": "needs review", "fail": "fails pre-qualification", "not_run": "not checked"}
+    screens = [o for n, _, o in outputs if n == "screen_substitution"]
+    pqs = [o for n, _, o in outputs if n == "prequalify_vendor"]
+    lt = next((o for n, _, o in outputs if n == "leadtime_prior"), {})
+    lines, unknown = [], []
+    for key, sc, pq in zip("ABC", screens, pqs):
+        r = sc.get("result") or {}
+        cfg = r.get("configuration") or {}
+        name = f"{str(cfg.get('manufacturer', '')).replace(' [SYNTHETIC]', '')} {cfg.get('model', '')}".strip()
+        blocking = [f.get("business_message", "") for f in sc.get("findings", []) if f.get("severity") == "blocking"]
+        why = blocking[0].split(": ", 1)[-1] if blocking else "It passes every check Equiva can run."
+        why = why if why.endswith(".") else why + "."
+        q = quotes.get(key) or {}
+        weeks = (f"{round(q['lead_time_days_min'] / 7)}-{round(q['lead_time_days_max'] / 7)} weeks"
+                 if q.get("lead_time_days_min") else "no lead time quoted")
+        overall = ((pq.get("result") or {}).get("overall"))
+        lines.append(f"{key} ({name}): {WORD.get(r.get('verdict'), r.get('verdict'))}. {why} "
+                     f"Supplier: {PQ.get(overall, overall)}. Quoted {weeks} (synthetic).")
+        for c in (r.get("engineering_result") or {}).get("checks", []):
+            if str(c.get("status", "")).endswith("UNKNOWN") and c.get("requirement_key") not in unknown:
+                unknown.append(c.get("requirement_key"))
+    out = ["Answer from Equiva's tools (no model; every statement below comes from a tool output):", ""] + lines
+    if lt.get("findings"):
+        out += ["", "Market context: " + lt["findings"][0].get("business_message", "") +
+                (f" Source: {lt['evidence'][0].get('file_or_url')}" if lt.get("evidence") else "")]
+    if unknown:
+        out += ["", "Before anything is ordered, a named engineer must clear what Equiva cannot check: " +
+                ", ".join(u.replace("_", " ") for u in unknown) + ". Then the technical, commercial and "
+                "procurement approvals. Nothing was approved, sent or ordered."]
+    return "\n".join(out)
+
+
+async def run_swgr1(emit: Callable[[dict], None], params=None) -> str:
+    """Switchgear SWGR-1, fixed script over MCP: screen A/B/C, pre-qualify each supplier, market lead time."""
+    from mcp import ClientSession
+    from mcp.client.stdio import stdio_client
+    from equiva.config import REPO_ROOT
+    st = _standin()
+    d = REPO_ROOT / "data" / "demo" / "swgr1"
+    inputs = json.loads((d / "swgr1_handoff_inputs.json").read_text(encoding="utf-8"))
+    files = {"A": "SWGR1_A_DEMO-MFR-ALPHA.pdf", "B": "SWGR1_B_DEMO-MFR-BRAVO.pdf", "C": "SWGR1_C_DEMO-MFR-CHARLIE.pdf"}
+    plan: list[tuple[str, dict]] = []
+    for k, fn in files.items():
+        plan.append(("screen_substitution", {"spec_path": str(d / "SWGR1_spec_section_26_24_13.pdf"),
+                                             "datasheet_path": str(d / fn),
+                                             "project_data_path": str(d / "swgr1_project_data.json")}))
+    for k in files:
+        sup = inputs["suppliers"][k]
+        plan.append(("prequalify_vendor", {"vendor_name": sup["vendor_name"],
+                                           "records_path": str(REPO_ROOT / sup["records_path"]), "as_of": "2026-12-08"}))
+    plan.append(("leadtime_prior", {"category": "lv_switchgear"}))
+    emit({"type": "start", "mode": "swgr1", "prompt": SWGR1_TASK, "model": None, "recorded_on": None, "source": None})
+    outputs: list[tuple[str, dict, dict]] = []
+    async with stdio_client(params or server_params(_temp_db("equiva_console_swgr1_"))) as (r, w):
+        async with ClientSession(r, w) as session:
+            await session.initialize()
+            tools = (await session.list_tools()).tools
+            emit({"type": "connected", "transport": "MCP over stdio", "tools": len(tools), "names": [t.name for t in tools]})
+            for step, (name, args) in enumerate(plan, 1):
+                emit({"type": "call_start", "step": step, "tool": name, "by": "script", "raw_args": None,
+                      "reconstructed": None, "args": args})
+                t0 = time.perf_counter()
+                res = await session.call_tool(name, args)
+                out = st.payload(res)
+                outputs.append((name, args, out))
+                emit({"type": "call_end", "step": step, "tool": name, "ms": round((time.perf_counter() - t0) * 1000, 1),
+                      "is_error": _is_error(res), "response": out})
+    summary = swgr1_summary(outputs, inputs.get("quotes", {}))
+    emit({"type": "done", "summary": summary, "footer": None, "calls": len(plan)})
+    return summary
 
 
 async def run2(emit: Callable[[dict], None], params=None) -> str:

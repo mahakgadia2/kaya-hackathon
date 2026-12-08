@@ -35,7 +35,7 @@ export interface Brief {
   release: { allowed: boolean; items: { kind: 'clearance' | 'approval' | 'other'; label: string; spool: boolean; text: string }[] } | null
 }
 
-export interface Mode { id: 'recorded' | 'scripted' | 'live'; label: string; model: string | null; available: boolean; detail: string }
+export interface Mode { id: 'recorded' | 'scripted' | 'swgr1' | 'live'; label: string; model: string | null; available: boolean; detail: string }
 export interface ToolInfo { name: string; description: string; input_schema?: Obj; uses_case_db?: boolean }
 export interface RefInfo { name: string; about: string }
 

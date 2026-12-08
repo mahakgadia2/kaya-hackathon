@@ -3,7 +3,7 @@ import { ArrowUp, ArrowUpRight, Bot, ChevronDown, ChevronRight, Loader2, Lock, M
 import { Link } from 'react-router-dom'
 import { getJSON, type Mode } from '@/lib/api'
 import { firstFinding, mdLite, STATUS } from '@/lib/format'
-import { RECORDED_TASK, useRun, type CallData, type Item, type RunState } from '@/lib/run'
+import { RECORDED_TASK, SWGR1_TASK, useRun, type CallData, type Item, type RunState } from '@/lib/run'
 import { ArgsTable, Callout, ChecksList, Pre, ResponseView, Section } from '@/components/console/ResponseView'
 import { Status, Tag } from '@/components/site'
 import { FindingsCard } from '@/components/chat/FindingsCard'
@@ -11,6 +11,7 @@ import { FindingsCard } from '@/components/chat/FindingsCard'
 const FALLBACK_MODES: Mode[] = [
   { id: 'recorded', label: 'Gemini, recorded run', model: 'gemini', available: true, detail: 'Replays the tool choices Gemini made in a recorded live run. Every tool runs again now.' },
   { id: 'scripted', label: 'Fixed script', model: null, available: true, detail: 'No model: a fixed plan calls the tools in a set order.' },
+  { id: 'swgr1', label: 'Switchgear SWGR-1, fixed script', model: null, available: true, detail: 'No model: screens three substitute switchboards, pre-qualifies each supplier and checks the market lead time.' },
   { id: 'live', label: 'Gemini, live', model: null, available: false, detail: 'Off on this server.' },
 ]
 const PACES = [{ v: 1600, label: 'Presenting' }, { v: 700, label: 'Normal' }, { v: 0, label: 'Instant' }]
@@ -167,7 +168,7 @@ function ItemBlock({ item, s }: { item: Extract<Block, { kind: 'item' }>['item']
       <div className="flex flex-wrap items-center gap-2 border-b border-line2 px-4 py-2.5 text-[14px] font-bold">
         <ShieldCheck className="size-4" />{item.summary ? 'Summary from the tool outputs' : 'Checked before ordering'}
       </div>
-      <div className="px-4 py-2">{item.footer ? <ChecksList footer={item.footer} /> : item.summary ? <Pre value={item.summary} /> : null}</div>
+      <div className="px-4 py-2">{item.footer ? <ChecksList footer={item.footer} /> : item.summary ? (s.mode === 'swgr1' ? <div className="py-2 text-[14.5px] leading-relaxed whitespace-pre-wrap text-ink">{item.summary}</div> : <Pre value={item.summary} />) : null}</div>
       <div className="flex items-center gap-2 border-t border-line2 bg-surface/70 px-4 py-2.5 text-[13px] font-semibold text-ink2 rounded-b-xl">
         <Check className="size-4 text-pass" /> {item.calls} MCP tool calls, all executed just now. Nothing was approved, sent or ordered.
       </div>
@@ -244,8 +245,10 @@ export default function Chat() {
   const blocks = useMemo(() => toBlocks(s.items), [s.items])
   const live = mode === 'live'
   const busy = s.phase === 'running' || s.phase === 'paused'
-  const task = live ? draft.trim() : RECORDED_TASK
+  const taskFor = (m: Mode['id']) => (m === 'swgr1' ? SWGR1_TASK : RECORDED_TASK)
+  const task = live ? draft.trim() : taskFor(mode)
   const send = () => { if (!task || busy) return; follow.current = true; setStarted(true); run(mode, task) }
+  const startWith = (m: Mode['id']) => { if (busy) return; setMode(m); follow.current = true; setStarted(true); run(m, taskFor(m)) }
   const reset = () => { if (busy) return; setStarted(false); setDraft(RECORDED_TASK) }
 
   return (
@@ -274,24 +277,14 @@ export default function Chat() {
 
       <main className="mx-auto w-full max-w-[860px] flex-1 px-4 pb-8 sm:px-6">
         {!started ? (
-          <div className="flex min-h-[calc(100dvh-260px)] flex-col justify-center py-10">
-            <div className="on-dark relative overflow-hidden rounded-3xl bg-teal-ink px-7 py-10 text-white shadow-[0_24px_60px_-30px_rgba(11,47,54,.8)] sm:px-10 sm:py-12">
-              <div className="grid-tex pointer-events-none absolute inset-0" aria-hidden />
-              <div className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-teal-2/30 blur-3xl" aria-hidden />
-              <div className="relative">
-                <p className="text-[13px] font-semibold text-mist">Procurement agent · uses Equiva over MCP</p>
-                <h1 className="mt-3 text-[clamp(1.9rem,4vw,2.6rem)] leading-tight font-extrabold tracking-[-0.03em]">What do you need to <span className="hl">source</span>?</h1>
-                <p className="mt-3 max-w-[58ch] text-[15.5px] leading-relaxed text-white/80">
-                  This agent finds substitutes for late equipment. Before it recommends anything, it asks Equiva’s specialist tools whether
-                  the substitute will really work in your system, what it costs installed, and when it can be in service.
-                </p>
-              </div>
-            </div>
-            <button onClick={() => { setDraft(RECORDED_TASK); send() }}
-              className="group mt-6 max-w-[680px] rounded-2xl border border-[#cfe9e3] bg-white px-5 py-4 text-left shadow-[0_10px_30px_-22px_rgba(11,47,54,.5)] transition-colors hover:border-teal-2 hover:bg-aqua-2">
-              <span className="flex items-center justify-between text-[12.5px] font-semibold text-teal">Try the demo case <ArrowUp className="size-4 rotate-45 transition-transform group-hover:translate-x-0.5" /></span>
-              <span className="mt-1 block text-[15px] font-semibold text-ink">{RECORDED_TASK}</span>
-            </button>
+          <div className="flex min-h-[calc(100dvh-260px)] flex-col justify-center gap-4 py-10">
+            {([['recorded', 'Try the pump case (chilled-water pump CHWP-001)', RECORDED_TASK], ['swgr1', 'Try the switchgear case (switchboard SWGR-1)', SWGR1_TASK]] as const).map(([m, label, text]) => (
+              <button key={m} onClick={() => startWith(m)}
+                className="group max-w-[680px] rounded-2xl border border-[#cfe9e3] bg-white px-5 py-4 text-left shadow-[0_10px_30px_-22px_rgba(11,47,54,.5)] transition-colors hover:border-teal-2 hover:bg-aqua-2">
+                <span className="flex items-center justify-between text-[12.5px] font-semibold text-teal">{label} <ArrowUp className="size-4 rotate-45 transition-transform group-hover:translate-x-0.5" /></span>
+                <span className="mt-1 block text-[15px] font-semibold text-ink">{text}</span>
+              </button>
+            ))}
           </div>
         ) : (
           <div className="space-y-6 pt-8">
@@ -305,7 +298,7 @@ export default function Chat() {
                 {s.mode === 'recorded' && s.recordedOn && (
                   <p className="text-[12.5px] text-slate">Replaying the tool choices Gemini made in a live run on {s.recordedOn}. Every Equiva tool runs again now, over MCP{s.tools ? ` (${s.tools} tools connected)` : ''}.</p>
                 )}
-                {s.mode === 'scripted' && <p className="text-[12.5px] text-slate">No model in this mode: a fixed plan calls Equiva’s tools in order.</p>}
+                {(s.mode === 'scripted' || s.mode === 'swgr1') && <p className="text-[12.5px] text-slate">No model in this mode: a fixed plan calls Equiva’s tools in order.</p>}
                 {blocks.map((b) => b.kind === 'tools' ? <ToolGroup key={b.key} b={b} s={s} /> : <ItemBlock key={b.key} item={b.item} s={s} />)}
                 {busy && (
                   <p className="flex items-center gap-2 text-[13.5px] text-slate" aria-live="polite">
@@ -325,7 +318,7 @@ export default function Chat() {
         <div className="mx-auto max-w-[860px] px-4 pb-4 sm:px-6">
           <form onSubmit={(e) => { e.preventDefault(); send() }}
             className="rounded-2xl border border-line bg-white shadow-[0_1px_0_#eef0f2,0_10px_30px_-18px_rgba(16,20,24,.3)] focus-within:border-teal-2">
-            <textarea value={live ? draft : RECORDED_TASK} readOnly={!live} rows={2} maxLength={2000} aria-label="Message"
+            <textarea value={live ? draft : taskFor(mode)} readOnly={!live} rows={2} maxLength={2000} aria-label="Message"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } }}
               className={`block w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[15px] leading-relaxed outline-none ${live ? '' : 'text-ink2'}`} />
