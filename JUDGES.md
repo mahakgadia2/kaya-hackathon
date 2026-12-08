@@ -71,7 +71,7 @@ Every number is produced by a committed script into a committed file. Misses are
 |---|---|---|
 | Real public switchgear documents (10 PDFs): field accuracy, invented values, citation validity | [docs/REAL_T2.md](docs/REAL_T2.md) | real documents, truth written down before the run |
 | Real manufacturer pump data (Pedrollo F 80/160) against the demo system | [docs/REAL_DATASHEET.md](docs/REAL_DATASHEET.md) | real product data, synthetic system |
-| Sealed blind set, 30 pumps + 30 switchgear, against a one-prompt LLM baseline | [docs/BLIND_T2.md](docs/BLIND_T2.md), score in docs/BLIND_T2_SCORE.md | consistency check (synthetic, key sealed by hash) |
+| Sealed blind set, 30 pumps + 30 switchgear, against a one-prompt LLM baseline | [docs/BLIND_T2.md](docs/BLIND_T2.md), score in [docs/BLIND_T2_SCORE.md](docs/BLIND_T2_SCORE.md) | consistency check (synthetic, key sealed by hash, revealed after the run) |
 | 280 generated pump cases vs datasheet matching and an LLM-only comparison | [docs/RESULTS.md](docs/RESULTS.md) | consistency check (generated) |
 | Earlier blind hold-out ("Hospital Beta") | [docs/BLIND_TEST.md](docs/BLIND_TEST.md) | consistency check (synthetic) |
 | Quotes verified against source pages | [docs/CITATIONS.md](docs/CITATIONS.md) | measured |
