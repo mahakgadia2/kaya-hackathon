@@ -66,3 +66,35 @@ Run 2026-12-08T11:58:35 IST on commit `9bba1ef` by `scripts/run_real_t2.py`. No 
 | [vertiv2](https://www.vertiv.com/492e42/globalassets/images/vertiv-e_i-lvswitchgear-br-en-na-sl-70902-web_366894_0.pdf) (datasheet) | Vertiv | 17 | 0 | 1 | 0 |
 
 Each field outcome, quote and page is in `docs/REAL_T2_RESULTS.json`. Misses are published as misses and are not fixed under this run's name.
+
+## After the run: reader v2 (tuned on these documents, so not a blind result)
+
+The four patterns above were fixed in the reader:
+- options in square brackets and values next to an 'or' (also across a line break) are reported and left empty;
+- several values on one line are a conflict;
+- metering, instrument-transformer, coil and relay lines no longer set the system voltage, phases, wires or frequency;
+- a heading that names switchboards or section 26 24 13 is enough to recognise a switchgear spec, unless a pump is
+  mentioned.
+
+New generic tests are in `tests/engineering/test_switchgear_reader_v2.py`. They use synthetic text and values
+unrelated to these documents. The same 10 documents were then re-run once with
+`scripts/run_real_t2.py --out docs/REAL_T2_RESULTS_v2.json`. **Because the fixes were made after seeing these misses,
+the v2 numbers show the fixes work on the documents that motivated them; they are not a fresh measurement.** A fresh
+set of documents would be needed for that.
+
+| Measure | First run (v1, recorded) | v2 (after fixes) |
+|---|---|---|
+| Field accuracy | 93/106 (88%; 95 % CI 80%–93%) | 103/106 (97%; 95 % CI 92%–99%) |
+| Stated values found | 6/7 (86%; 95 % CI 49%–97%) | 6/7 (86%; 95 % CI 49%–97%) |
+| Fields with no single value left empty | 87/99 (88%; 95 % CI 80%–93%) | 97/99 (98%; 95 % CI 93%–99%) |
+| Extracted values that are wrong | 12/18 (67%; 95 % CI 44%–84%) | 2/8 (25%; 95 % CI 7%–59%) |
+| Quotes on the cited page | 19/19 | 9/9 |
+| Specs recognised as switchgear | 0/8 (0%; 95 % CI 0%–32%) | 6/8 (75%; 95 % CI 41%–93%) |
+
+Remaining v2 misses:
+
+| Document | Field | Outcome | Truth | Read | Quote |
+|---|---|---|---|---|---|
+| uh2018 | wires | false_extraction | None | 4 | 6) Data update time 0.817 S (4 wire) |
+| nu | wires | missed | 4 | None |  |
+| ufgs | frequency_hz | false_extraction | None | 60.0 | IEEE C57.13.  Provide single ratio transformers, 60 hertz, [_____] to |

@@ -4,6 +4,12 @@ Deterministic (regular expressions, no model). Every value it returns sits insid
 cites: the value is parsed out of that quote (never from elsewhere) and the quote is checked against the page
 (docs.excerpt_on_page) before it is used. A length or weight without a stated unit is not guessed. A field stated twice with different values is a conflict: it is reported
 and left empty (UNKNOWN), never resolved. Anything the patterns do not find stays empty (UNKNOWN).
+Since reader v2 (after the T2 real-document run, docs/REAL_T2.md), a value is not taken as THE requirement when:
+- it is one of several values on the same line ('[480Y/277 V] [208Y/120 V]', 'IP31- IP54'): a conflict;
+- it sits in square brackets (an editor's option in a master spec) or next to an 'or' ('480/277 or 208/120',
+  'Type 1 or 3R'): an option, reported, left empty;
+- it describes metering, instrument transformers, coils or relays rather than the system (phases, wires,
+  frequency and voltage only).
 Extraction mode is reported as RULE_BASED.
 """
 from __future__ import annotations
@@ -172,34 +178,62 @@ _REQ_KEY = {"nominal_voltage_v": "nominal_voltage", "voltage_to_ground_v": "nomi
             "enclosure": "enclosure", "cable_entry_required": "cable_entry"}
 
 
-def _candidates(text: str) -> list[tuple[str, bool]]:
-    """(text, is_pair): every line, plus 'label line + next line' when the label line carries no number and is
-    short (a table cell split from its value). Pairs are used for a field only if no single line gave it."""
+def _candidates(text: str) -> list[tuple[str, bool, str]]:
+    """(text, is_pair, previous line): every line, plus 'label line + next line' when the label line carries no
+    number and is short (a table cell split from its value). Pairs are used for a field only if no single line gave
+    it. The previous line lets a value that continues an 'or' from the line before be recognised as an option."""
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    out = [(ln, False) for ln in lines]
+    out = [(ln, False, prev) for prev, ln in zip([""] + lines, lines)]
     for a, b in zip(lines, lines[1:]):
         if not re.search(r"\d", a) and len(a) <= 45 and not a.endswith("."):
-            out.append((f"{a} {b}", True))
+            out.append((f"{a} {b}", True, ""))
     return out
+
+
+# System fields describe the supply, not the meter, instrument transformers, coils or relays on it.
+_SYSTEM_FIELDS = {"nominal_voltage_v", "voltage_to_ground_v", "phases", "wires", "frequency_hz", "rated_voltage_v"}
+_NOT_SYSTEM = (r"\bmeter(?:s|ing)?\b|\bmonitor(?:s|ing)?\b|\binstrument|potential\s+transformer|current\s+transformer|"
+               r"\b[PC]Ts?\b|\bcoils?\b|\brelays?\b|\bper\s+phase\b|\bphase\s+total\b|\b\d-phase\s+(?:total|average)\b|"
+               r"phase[- ](?:protection|loss|failure|unbalance)|\bsecondary\b|\bcycles?\s+(?:time|past|prior)\b")
+
+
+def _is_option(cand: str, m: re.Match, prev: str) -> bool:
+    """An editor's option or one of several alternatives, not a stated requirement."""
+    a, b = cand[:m.start()], cand[m.end():]
+    if a.count("[") > a.count("]"):                                    # inside [ ... ]
+        return True
+    if re.match(r"\s*\]?\s*(?:or|and/or)\b", b, re.I) or re.search(r"\b(?:or|and/or)\s*\[?\s*$", a, re.I):
+        return True
+    return not a.strip() and bool(re.search(r"\b(?:or|and/or)\s*$", prev, re.I))
 
 
 def _scan(path: str, rules: list[Rule], source_type: str, title: str,
           provenance: DataProvenance) -> tuple[dict[str, Any], dict[str, EvidenceReference], list[str]]:
     pages = docs.page_texts(path)
     found: dict[str, list[tuple[Any, EvidenceReference, bool]]] = {}
+    options: dict[str, list[str]] = {}
     for pno, text in pages:
-        for cand, is_pair in _candidates(text):
+        for cand, is_pair, prev in _candidates(text):
             for field, rx, parse, exclude in rules:
                 if exclude and re.search(exclude, cand, re.IGNORECASE):
                     continue
-                m = re.search(rx, cand, re.IGNORECASE)
-                if not m:
+                if field in _SYSTEM_FIELDS and re.search(_NOT_SYSTEM, cand, re.IGNORECASE):
                     continue
-                try:
-                    value = parse(m, cand)
-                except (ValueError, TypeError, IndexError):
-                    value = None
-                if value is None:
+                vals = []
+                for m in re.finditer(rx, cand, re.IGNORECASE):
+                    try:
+                        value = parse(m, cand)
+                    except (ValueError, TypeError, IndexError):
+                        value = None
+                    if value is None:
+                        continue
+                    if _is_option(cand, m, prev):
+                        options.setdefault(field, []).append(f"p{pno}: \"{cand}\"")
+                        vals = []
+                        break
+                    if value not in vals:
+                        vals.append(value)
+                if not vals:
                     continue
                 ok, _ = docs.excerpt_on_page(cand, pages, pno)     # the quote is really on the cited page
                 if not ok:
@@ -207,10 +241,15 @@ def _scan(path: str, rules: list[Rule], source_type: str, title: str,
                 ev = EvidenceReference(source_type=source_type, document_title=title, file_or_url=path, page=pno,
                                        excerpt=cand, extraction_method=ExtractionMethod.DETERMINISTIC,
                                        provenance=provenance)
-                found.setdefault(field, []).append((value, ev, is_pair))
+                for value in vals:                     # several values on one line -> a conflict below
+                    found.setdefault(field, []).append((value, ev, is_pair))
     values: dict[str, Any] = {}
     evidence: dict[str, EvidenceReference] = {}
     warnings: list[str] = []
+    for field, quotes in options.items():
+        if field not in found:
+            warnings.append(f"{Path(path).name}: {field} given only as an option or alternative ({'; '.join(quotes)})"
+                            " - left UNKNOWN; ask which one applies")
     for field, hits in found.items():
         singles = [h for h in hits if not h[2]]
         hits = singles or hits
@@ -326,15 +365,22 @@ def build_system(spec_path: str, project_data_path: Optional[str]) -> tuple[Swit
                             room=room, requirements=reqs, **fields), warnings
 
 
+_TITLE = r"\b(?:section\s+26\s?24\s?(?:13|00)|switchboards?\b|low[- ]voltage\s+switchgear|26\s?23\s?00)"
+
+
 def looks_like_switchgear(spec_path: str) -> bool:
-    """Strong signal only: names a switchboard / switchgear as the equipment, gives a main bus rating, and never
-    mentions a pump. A transformer spec that mentions a 'switchgear interface' does not qualify."""
+    """Strong signal only, and never when a pump is mentioned. Either the document's heading (the first lines of
+    page 1) names switchboards / LV switchgear / section 26 24 13, or it names them anywhere and gives a main bus
+    rating. A transformer spec that mentions a 'switchgear interface' does not qualify."""
     pages = docs.page_texts(spec_path)
     low = " ".join(t for _, t in pages).lower()
     if "pump" in low:
         return False
-    named = re.search(r"\b(?:section\s+26\s+2[34]\s+\d\d|switchboards?\b|low[- ]voltage\s+switchgear)", low)
+    head = " ".join([ln for ln in (pages[0][1] if pages else "").splitlines() if ln.strip()][:15]).lower()
+    if re.search(_TITLE, head):
+        return True
+    named = re.search(_TITLE, low)
     bus_rules = [r for r in _SYSTEM if r[0] == "bus_rating_a"]
     bus = any(re.search(rx, cand, re.IGNORECASE) and not (ex and re.search(ex, cand, re.IGNORECASE))
-              for _, text in pages for cand, _ in _candidates(text) for _, rx, _, ex in bus_rules)
+              for _, text in pages for cand, _, _ in _candidates(text) for _, rx, _, ex in bus_rules)
     return bool(named and bus)
