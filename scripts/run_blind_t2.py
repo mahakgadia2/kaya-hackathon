@@ -177,7 +177,8 @@ def main() -> None:
         a.out = str(OUT.with_name(f"BLIND_T2_RESULTS_{a.only}.json"))
     out = Path(a.out)
     official = {OUT.resolve(), OUT.with_name("BLIND_T2_RESULTS_pumps.json").resolve(),
-                OUT.with_name("BLIND_T2_RESULTS_switchgear.json").resolve()}
+                OUT.with_name("BLIND_T2_RESULTS_switchgear.json").resolve(),
+                OUT.with_name("BLIND_T2_RESULTS_switchgear_baseline.json").resolve()}
     if out.exists() and out.resolve() in official:
         sys.exit(f"{out} exists: the frozen run is recorded once. Use --out for a labelled re-run.")
     manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
