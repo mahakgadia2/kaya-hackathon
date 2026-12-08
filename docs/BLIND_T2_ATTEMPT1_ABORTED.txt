@@ -1,0 +1,14 @@
+Q1-1: equiva CONDITIONAL_EQUIVALENT (120714 ms, live calls 2); baseline DIRECT_EQUIVALENT
+Q1-2: equiva INCOMPATIBLE (24710 ms, live calls 1); baseline INCOMPATIBLE
+Q1-3: equiva INCOMPATIBLE (13848 ms, live calls 1); baseline INCOMPATIBLE
+Q1-4: equiva INSUFFICIENT_EVIDENCE (20252 ms, live calls 1); baseline INSUFFICIENT_EVIDENCE
+Q1-5: equiva INCOMPATIBLE (43822 ms, live calls 1); baseline INCOMPATIBLE
+Q2-1: equiva CONDITIONAL_EQUIVALENT (174615 ms, live calls 2); baseline DIRECT_EQUIVALENT
+Q2-2: equiva INCOMPATIBLE (19105 ms, live calls 1); baseline INCOMPATIBLE
+Q2-3: equiva INCOMPATIBLE (28606 ms, live calls 1); baseline INCOMPATIBLE
+Q2-4: equiva INSUFFICIENT_EVIDENCE (225889 ms, live calls 1); baseline INSUFFICIENT_EVIDENCE
+Q2-5: equiva INCOMPATIBLE (18983 ms, live calls 1); baseline not run
+Q3-1: equiva INSUFFICIENT_EVIDENCE (31253 ms, live calls 2); baseline not run
+Q3-2: equiva INSUFFICIENT_EVIDENCE (31221 ms, live calls 2); baseline not run
+Q3-3: equiva INSUFFICIENT_EVIDENCE (31338 ms, live calls 2); baseline not run
+Q3-4: equiva INSUFFICIENT_EVIDENCE (31187 ms, live calls 2); baseline not run

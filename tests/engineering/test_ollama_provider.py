@@ -30,6 +30,7 @@ def ollama(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "OLLAMA_HOST", "http://127.0.0.1:11434")
     monkeypatch.setattr(config, "LLM_CACHE_ON", True)
     monkeypatch.setattr(llm, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(llm, "_log", lambda *a, **k: None)   # never write to the app's database
     sent = []
 
     def fake_urlopen(req, timeout=None):
@@ -81,6 +82,7 @@ def test_reply_that_breaks_the_schema_is_rejected(ollama, monkeypatch):
 
 
 def test_no_model_configured_is_unavailable(monkeypatch):
+    monkeypatch.setattr(llm, "_log", lambda *a, **k: None)
     monkeypatch.setattr(config, "LLM_PROVIDER", "ollama")
     monkeypatch.setattr(config, "OLLAMA_MODEL", "")
     monkeypatch.setattr(config, "LLM_CACHE_ON", False)

@@ -21,6 +21,25 @@ and compares it with a one-prompt LLM baseline. Everything in `data/blind/t2/` i
    `scripts/score_blind_t2.py` computes accuracy, false accepts and field accuracy with Wilson 95 % intervals.
    **Misses are published as misses**, not fixed and re-run under the same name.
 
+**Amendment, 8 Dec 12:15 IST, before any result was scored or the key revealed.** The first attempt at step 3
+(started about 11:45 IST on commit `4ad6076`) was stopped at case Q3-4. The free daily quota of `gemini-3.5-flash`
+ran out after 24 live calls (429 RESOURCE_EXHAUSTED at 06:37 UTC). From Q2-5 on, model calls failed, so the
+recorded verdicts would have been quota artefacts. It wrote no results file. Its console output is kept unedited in
+`docs/BLIND_T2_ATTEMPT1_ABORTED.txt`.
+- The runner now records a case whose model calls failed as `not_run` with the error, never as an answer. It also
+  takes `--baseline-model`.
+- The frozen run is recorded in two parts, each once:
+  - `docs/BLIND_T2_RESULTS_switchgear.json`: Equiva needs no model. The baseline runs on `gemini-2.5-flash`, whose
+    free quota was unused that day, because `gemini-3.5-flash`'s was spent.
+  - `docs/BLIND_T2_RESULTS_pumps.json`: run after the free quota resets (midnight Pacific = 13:30 IST). Q1-Q2 replay
+    the outputs recorded in the first attempt (marked cached). Cases the quota cannot cover are `not_run`.
+- Before the switchgear part, the runner was smoke-tested on S1-1 and S1-2 with `--no-baseline`, writing to a scratch
+  file. Nothing in Equiva changed after it.
+- Equiva code changed between `4ad6076` and the recorded runs by T5 and T6 only:
+  - `llm.py` gained an Ollama branch, with Gemini behaviour and cache keys unchanged;
+  - a forecast option and a new tool were added.
+- The switchgear reader and `screen_substitution` are unchanged. Each results file records its commit.
+
 Honest limits, stated up front: the same agent wrote the generator and the code under test, so "unseen" means
 written after the code was frozen, not written by a stranger. The pump cases need a live model to read the
 documents; the switchgear cases use a rule-based reader and no model.

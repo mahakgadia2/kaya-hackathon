@@ -1,10 +1,15 @@
 """T2 blind set: run every case once through Equiva and through a one-prompt LLM baseline, and record the answers.
 
     .venv/Scripts/python scripts/run_blind_t2.py [--only pumps|switchgear] [--no-baseline] [--limit N]
+                                                 [--baseline-model NAME]
 
 This script knows nothing about the expected answers: the key is sealed (SHA-256 in docs/BLIND_T2.md) and is
-published only after this script's output is committed. It writes docs/BLIND_T2_RESULTS.json (and refuses to
-overwrite it); scripts/score_blind_t2.py compares it with the key after the reveal.
+published only after this script's output is committed. It writes docs/BLIND_T2_RESULTS.json, or
+docs/BLIND_T2_RESULTS_<kind>.json with --only (each recorded once: it refuses to overwrite them);
+scripts/score_blind_t2.py compares them with the key after the reveal.
+A case whose language steps hit a failed model call (free-tier quota, network) is recorded as "not_run" with the
+error, never as an answer. --baseline-model runs the baseline on another model (e.g. when the first model's daily
+free quota is spent); the model used is recorded per answer.
 
 Equiva   = screening_svc.screen_substitution (the MCP tool). Pumps: language steps use the configured Gemini
            model (or recorded outputs); numbers are deterministic. Switchgear: rule-based reader, no model.
@@ -113,7 +118,10 @@ def run_equiva(kind: str, c: dict) -> dict:
                     evidence.append({"field": item.get("requirement_key"),
                                      **{k: e.get(k) for k in ("file_or_url", "page", "excerpt")}})
     calls = CALLS[n0:]
-    return {"verdict": res.get("verdict"), "status": getattr(r.status, "value", r.status), "errors": r.errors,
+    failed = [x for x in calls if x["status"] != "OK"]
+    return {"not_run": (f"{len(failed)} of {len(calls)} model calls failed ({failed[0]['status']}); "
+                        "language steps did not run, so the verdict is not Equiva's answer") if failed else None,
+            "verdict": res.get("verdict"), "status": getattr(r.status, "value", r.status), "errors": r.errors,
             "ms": ms, "fields": fields, "evidence": evidence,
             "calculated_values": {k: v for k, v in (r.calculated_values or {}).items()
                                   if isinstance(v, (int, float, str, bool)) or v is None},
@@ -122,10 +130,13 @@ def run_equiva(kind: str, c: dict) -> dict:
             "unknowns": [f"{x['requirement_key']}@{x.get('scenario')}" for x in er.get("checks", [])
                          if x.get("status") == "UNKNOWN" and x.get("mandatory") and x.get("category") != "unsupported"],
             "modes": sorted({s.get("mode") for s in res.get("steps", []) if s.get("mode")}),
-            "model_calls": {"live": sum(1 for x in calls if not x["cached"]),
+            "model_calls": {"failed": len(failed), "live": sum(1 for x in calls if not x["cached"] and x["status"] == "OK"),
                             "cached": sum(1 for x in calls if x["cached"]),
                             "latency_ms_live": round(sum(x["latency_ms"] or 0 for x in calls if not x["cached"]), 1)},
             "plain_summary": res.get("plain_summary")}
+
+
+BASELINE_MODEL = ""
 
 
 def run_baseline(kind: str, c: dict) -> dict:
@@ -135,11 +146,16 @@ def run_baseline(kind: str, c: dict) -> dict:
     prompt = BASELINE_PROMPT.format(spec=_text(c["spec"]), datasheet=_text(c["datasheet"]),
                                     project=(ROOT / c["project_data"]).read_text(encoding="utf-8"), curve=curve)
     t0 = time.perf_counter()
+    saved = config.GEMINI_MODEL
+    if BASELINE_MODEL:
+        config.GEMINI_MODEL = BASELINE_MODEL
     try:
         ans, meta = llm.generate_json(prompt, BaselineAnswer, agent="baseline_one_prompt", tool="blind_t2_baseline",
                                       case_id=c["case"])
     except Exception as e:   # quota, network, no key: not run, never scored as wrong
-        return {"label": None, "not_run": f"{type(e).__name__}: {str(e)[:160]}"}
+        return {"label": None, "model": config.GEMINI_MODEL, "not_run": f"{type(e).__name__}: {str(e)[:160]}"}
+    finally:
+        config.GEMINI_MODEL = saved
     return {"label": ans.label, "reason": ans.reason, "cached": meta.cached, "latency_ms": meta.latency_ms,
             "wall_ms": round((time.perf_counter() - t0) * 1000, 1), "input_tokens": meta.input_tokens,
             "output_tokens": meta.output_tokens, "model": meta.model}
@@ -153,13 +169,21 @@ def main() -> None:
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--manifest", default=str(MANIFEST), help="another manifest (smoke tests on demo files)")
     ap.add_argument("--pause", type=float, default=4.0, help="seconds between live baseline calls (free tier)")
+    ap.add_argument("--baseline-model", default="", help="model for the baseline only (default: GEMINI_MODEL)")
     a = ap.parse_args()
+    global BASELINE_MODEL
+    BASELINE_MODEL = a.baseline_model.strip()
+    if a.only and a.out == str(OUT):
+        a.out = str(OUT.with_name(f"BLIND_T2_RESULTS_{a.only}.json"))
     out = Path(a.out)
-    if out.exists() and out.resolve() == OUT.resolve():
+    official = {OUT.resolve(), OUT.with_name("BLIND_T2_RESULTS_pumps.json").resolve(),
+                OUT.with_name("BLIND_T2_RESULTS_switchgear.json").resolve()}
+    if out.exists() and out.resolve() in official:
         sys.exit(f"{out} exists: the frozen run is recorded once. Use --out for a labelled re-run.")
     manifest = json.loads(Path(a.manifest).read_text(encoding="utf-8"))
     rec = {"commit": _git(), "started": dt.datetime.now().isoformat(timespec="seconds"),
-           "model": config.GEMINI_MODEL, "llm_available": config.llm_available(),
+           "model": config.GEMINI_MODEL, "baseline_model": BASELINE_MODEL or config.GEMINI_MODEL,
+           "only": a.only, "llm_available": config.llm_available(),
            "machine": f"{platform.system()} {platform.release()}, {platform.processor()}, Python "
                       f"{platform.python_version()}", "pumps": {}, "switchgear": {}}
     for kind in ("pumps", "switchgear"):
@@ -169,12 +193,14 @@ def main() -> None:
             e = run_equiva(kind, c)
             b = None if a.no_baseline else run_baseline(kind, c)
             rec[kind][c["case"]] = {"inputs": c, "equiva": e, "baseline": b}
-            print(f"{c['case']}: equiva {e['verdict']} ({e['ms']:.0f} ms, live calls {e['model_calls']['live']})"
+            print(f"{c['case']}: equiva {e['verdict']}{' NOT RUN' if e['not_run'] else ''} ({e['ms']:.0f} ms, "
+                  f"live calls {e['model_calls']['live']}, failed {e['model_calls']['failed']})"
                   + ("" if b is None else f"; baseline {b.get('label') or 'not run'}"), flush=True)
             if b and not b.get("cached") and b.get("label") and a.pause:
                 time.sleep(a.pause)
     rec["finished"] = dt.datetime.now().isoformat(timespec="seconds")
-    rec["model_calls_total"] = {"live": sum(1 for x in CALLS if not x["cached"]),
+    rec["model_calls_total"] = {"failed": sum(1 for x in CALLS if x["status"] != "OK"),
+                                "live": sum(1 for x in CALLS if not x["cached"] and x["status"] == "OK"),
                                 "cached": sum(1 for x in CALLS if x["cached"])}
     out.write_text(json.dumps(rec, indent=2, default=str) + "\n", encoding="utf-8")
     print("wrote", out)
