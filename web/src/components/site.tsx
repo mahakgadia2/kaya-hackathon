@@ -28,6 +28,7 @@ export function SiteNav({ active }: { active?: 'home' | 'console' }) {
           ) : (
             <NavLink className={link} to="/">Overview</NavLink>
           )}
+          <NavLink className={link} to="/switchgear">Switchgear case</NavLink>
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <a href="/app/review" className="hidden items-center gap-1 rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-[#c9ced4] hover:bg-surface sm:inline-flex">

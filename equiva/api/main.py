@@ -344,6 +344,14 @@ def order_handoff(case_id: str, candidate_id: Optional[str] = None):
         raise HTTPException(404, str(e))
 
 
+@app.get("/api/demo/swgr1")
+def demo_swgr1():
+    """The synthetic switchboard case SWGR-1 for the website: A/B/C screened by screen_substitution, each supplier's
+    prequalification scorecard and the cited market lead-time prior. Read-only, deterministic, no model."""
+    from equiva.workflow import swgr1_demo
+    return swgr1_demo.build()
+
+
 @app.get("/api/cases/{case_id}/stress-test")
 def stress_test(case_id: str):
     """What-if slider: each verified pump's worst-day flow as the system's resistance is scaled (80-160 %), and the

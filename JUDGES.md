@@ -10,7 +10,12 @@ source page. Missing data stays UNKNOWN, and UNKNOWN never passes.
 - https://equiva.onrender.com/app/chat: a procurement agent (a labelled stand-in, not Kaya's Amber) calls Equiva's
   tools. Open any tool call to see its full input and response. The first visit after a quiet spell takes about
   50 s to wake.
-- https://equiva.onrender.com/index.html: the review dashboard for the pump demo case. Follow the yellow guide box.
+- https://equiva.onrender.com/app/review: the review dashboard for the pump demo case. The dark panel at the top
+  always shows the current answer, and its yellow line says whose turn it is and what to press next. (The classic
+  dashboard is still at /index.html.)
+- https://equiva.onrender.com/app/switchgear: the second equipment class, low-voltage switchgear case SWGR-1
+  [SYNTHETIC]. A, B and C are screened live (deterministic, no model); B, the fastest quote, fails because its
+  80 %-rated main breaker would carry 2187.5 A against 2000 A with one feed out.
 - The site runs with no API key: language steps replay recorded model outputs, labelled as recorded.
 
 ## 2. Run it (3 minutes, Windows, Python 3.12, no key needed)

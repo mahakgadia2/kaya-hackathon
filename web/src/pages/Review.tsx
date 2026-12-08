@@ -193,6 +193,7 @@ export default function Review() {
           Demo role switcher, not authentication. All data is synthetic; supplier e-mail is simulated; nothing is ever ordered.
           {health && <> AI mode: {health.llm_mode === 'LIVE' ? `live (${health.model})` : `no key, recorded ${health.model ?? ''} answers replayed where available`}.</>}
           {' '}<a className="font-semibold text-teal hover:underline" href="/index.html">Open the classic dashboard</a>
+          {' · '}<a className="font-semibold text-teal hover:underline" href="/app/switchgear">Second case: switchgear SWGR-1</a>
         </p>
       </main>
 
