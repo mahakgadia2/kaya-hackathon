@@ -1,0 +1,1307 @@
+{
+  "key_sha256": "28a1e2c039f0f329ab246cdc207df3dda9e64ac56766ae206de3dfad1a3f95e2",
+  "runs": {
+    "pumps": {
+      "file": "docs\\BLIND_T2_RESULTS_pumps.json",
+      "commit": "0bc79be",
+      "model": "gemini-3.5-flash",
+      "baseline_model": "gemini-3.5-flash-lite",
+      "started": "2026-12-08T13:32:07",
+      "finished": "2026-12-08T14:03:13",
+      "model_calls_total": {
+        "failed": 1,
+        "live": 53,
+        "cached": 36
+      }
+    },
+    "switchgear": {
+      "file": "docs\\BLIND_T2_RESULTS_switchgear.json",
+      "commit": "8aed7f3",
+      "model": "gemini-3.5-flash",
+      "baseline_model": "gemini-3.5-flash-lite",
+      "started": "2026-12-08T12:09:42",
+      "finished": "2026-12-08T12:10:10",
+      "model_calls_total": {
+        "failed": 30,
+        "live": 0,
+        "cached": 0
+      },
+      "baseline_file": "docs\\BLIND_T2_RESULTS_switchgear_baseline.json",
+      "baseline_model_calls_total": {
+        "failed": 0,
+        "live": 30,
+        "cached": 0
+      }
+    }
+  },
+  "pumps": {
+    "cases": 30,
+    "equiva": {
+      "scored": 29,
+      "accuracy": {
+        "k": 19,
+        "n": 29,
+        "rate": 0.6552,
+        "wilson95": [
+          0.4734,
+          0.8006
+        ]
+      },
+      "false_accepts": {
+        "k": 0,
+        "n": 21,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1546
+        ]
+      },
+      "false_rejects": {
+        "k": 0,
+        "n": 8,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.3244
+        ]
+      },
+      "abstentions": {
+        "k": 5,
+        "n": 29,
+        "rate": 0.1724,
+        "wilson95": [
+          0.076,
+          0.3455
+        ]
+      },
+      "confident_wrong": {
+        "k": 0,
+        "n": 29,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.117
+        ]
+      },
+      "confusion": {
+        "DIRECT_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 5,
+        "INCOMPATIBLE -> INCOMPATIBLE": 13,
+        "INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE": 6,
+        "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+        "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 2
+      },
+      "not_run": [
+        "Q6-3"
+      ]
+    },
+    "baseline": {
+      "scored": 30,
+      "accuracy": {
+        "k": 15,
+        "n": 30,
+        "rate": 0.5,
+        "wilson95": [
+          0.3315,
+          0.6685
+        ]
+      },
+      "false_accepts": {
+        "k": 0,
+        "n": 22,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1487
+        ]
+      },
+      "false_rejects": {
+        "k": 4,
+        "n": 8,
+        "rate": 0.5,
+        "wilson95": [
+          0.2152,
+          0.7848
+        ]
+      },
+      "abstentions": {
+        "k": 4,
+        "n": 30,
+        "rate": 0.1333,
+        "wilson95": [
+          0.0531,
+          0.2968
+        ]
+      },
+      "confident_wrong": {
+        "k": 10,
+        "n": 30,
+        "rate": 0.3333,
+        "wilson95": [
+          0.1923,
+          0.5122
+        ]
+      },
+      "confusion": {
+        "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+        "INCOMPATIBLE -> INCOMPATIBLE": 15,
+        "INSUFFICIENT_EVIDENCE -> INCOMPATIBLE": 6,
+        "DIRECT_EQUIVALENT -> INCOMPATIBLE": 4,
+        "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 1,
+        "DIRECT_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 1
+      },
+      "not_run": []
+    },
+    "paired": {
+      "equiva": {
+        "scored": 29,
+        "accuracy": {
+          "k": 19,
+          "n": 29,
+          "rate": 0.6552,
+          "wilson95": [
+            0.4734,
+            0.8006
+          ]
+        },
+        "false_accepts": {
+          "k": 0,
+          "n": 21,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1546
+          ]
+        },
+        "false_rejects": {
+          "k": 0,
+          "n": 8,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.3244
+          ]
+        },
+        "abstentions": {
+          "k": 5,
+          "n": 29,
+          "rate": 0.1724,
+          "wilson95": [
+            0.076,
+            0.3455
+          ]
+        },
+        "confident_wrong": {
+          "k": 0,
+          "n": 29,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.117
+          ]
+        },
+        "confusion": {
+          "DIRECT_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 5,
+          "INCOMPATIBLE -> INCOMPATIBLE": 13,
+          "INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE": 6,
+          "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+          "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 2
+        }
+      },
+      "baseline": {
+        "scored": 29,
+        "accuracy": {
+          "k": 14,
+          "n": 29,
+          "rate": 0.4828,
+          "wilson95": [
+            0.3139,
+            0.6557
+          ]
+        },
+        "false_accepts": {
+          "k": 0,
+          "n": 21,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1546
+          ]
+        },
+        "false_rejects": {
+          "k": 4,
+          "n": 8,
+          "rate": 0.5,
+          "wilson95": [
+            0.2152,
+            0.7848
+          ]
+        },
+        "abstentions": {
+          "k": 4,
+          "n": 29,
+          "rate": 0.1379,
+          "wilson95": [
+            0.055,
+            0.3056
+          ]
+        },
+        "confident_wrong": {
+          "k": 10,
+          "n": 29,
+          "rate": 0.3448,
+          "wilson95": [
+            0.1994,
+            0.5266
+          ]
+        },
+        "confusion": {
+          "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+          "INCOMPATIBLE -> INCOMPATIBLE": 14,
+          "INSUFFICIENT_EVIDENCE -> INCOMPATIBLE": 6,
+          "DIRECT_EQUIVALENT -> INCOMPATIBLE": 4,
+          "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 1,
+          "DIRECT_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 1
+        }
+      }
+    },
+    "misses": [
+      {
+        "case": "Q1-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q2-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q3-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q3-3",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "npsh_fail",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q3-5",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q4-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "motor_loading@None",
+          "motor_max_kw@None",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q4-2",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "motor_overload",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "motor_loading@None",
+          "motor_max_kw@None",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q5-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q6-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ]
+      },
+      {
+        "case": "Q6-5",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ]
+      }
+    ],
+    "baseline_misses": [
+      {
+        "case": "Q1-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "reason": "The supplier datasheet and curve table do not provide sufficient NPSHr data to verify that NPSHa minus NPSHr is at least 1.5 m across all operating cases."
+      },
+      {
+        "case": "Q1-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The published performance range restricts maximum flow to 126 m3/h, failing to meet the required flow range up to 144 m3/h in Case 1."
+      },
+      {
+        "case": "Q2-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INCOMPATIBLE",
+        "trap": "direct",
+        "reason": "The available NPSHa at high flow rates is lower than the required NPSHr of the pump, failing the cavitation safety margin."
+      },
+      {
+        "case": "Q2-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The pump's published performance range ends at 525 US gpm, failing to cover Case 1 where flow rates reach up to 600 US gpm."
+      },
+      {
+        "case": "Q3-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "reason": "The supplier datasheet does not provide NPSHr values across the entire flow range, making it impossible to verify the required margin in Case 1."
+      },
+      {
+        "case": "Q3-2",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "motor_overload",
+        "reason": "The supplier datasheet does not provide the required NPSH values across the operating range, making it impossible to verify the NPSH margin."
+      },
+      {
+        "case": "Q3-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The published performance range of the pump ends at 31.5 L/s, which fails to meet the required flow range up to 36 L/s in Case 1."
+      },
+      {
+        "case": "Q3-5",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INCOMPATIBLE",
+        "trap": "direct",
+        "reason": "At the maximum flow rate of 36 L/s in Case 1, the required NPSH exceeds the available NPSH by more than the required 1 m margin."
+      },
+      {
+        "case": "Q4-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INCOMPATIBLE",
+        "trap": "direct",
+        "reason": "The required NPSH margin is not met because the available NPSH is 30.7 ft and the pump requires up to 23.2 ft NPSHr plus the mandatory 4 ft margin, leading to a deficit in Case 1 where NPSHa minus NPSHr falls below 4 ft."
+      },
+      {
+        "case": "Q4-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The substitute pump cannot meet the high-flow requirements of Case 1, where the maximum required flow is 360 US gpm, but the published performance range only goes up to 315 US gpm."
+      },
+      {
+        "case": "Q5-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "direct",
+        "reason": "The pump meets all hydraulic, electrical, and physical requirements across all cases, but requires verification of NPSH available against NPSH required to ensure the mandatory 2 m margin is met at the maximum flow rate."
+      },
+      {
+        "case": "Q5-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The pump flow in Case 1 reaches 196 m3/h, which exceeds the published maximum flow range of 210 m3/h at the upper end, but more importantly, the required flow range for Case 1 is 196 m3/h to 240 m3/h and the pump curve terminates at 210 m3/h, failing to cover the required operating range."
+      },
+      {
+        "case": "Q6-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INCOMPATIBLE",
+        "trap": "direct",
+        "reason": "The required NPSHa in Case 3 is approximately 19.34 ft while the pump NPSHr is 23.2 ft, failing the 3 ft margin requirement."
+      },
+      {
+        "case": "Q6-4",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "INCOMPATIBLE",
+        "trap": "off_curve",
+        "reason": "The published performance range caps flow at 126 US gpm, failing to cover Case 1 requiring up to 144 US gpm."
+      },
+      {
+        "case": "Q6-5",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "reason": "The supplier datasheet does not provide NPSHr values across the operating flow range to verify that NPSHa - NPSHr >= 3 ft."
+      }
+    ],
+    "fields": {
+      "correct": {
+        "k": 114,
+        "n": 116,
+        "rate": 0.9828,
+        "wilson95": [
+          0.9393,
+          0.9953
+        ]
+      },
+      "not_extracted": {
+        "k": 2,
+        "n": 116,
+        "rate": 0.0172,
+        "wilson95": [
+          0.0047,
+          0.0607
+        ]
+      },
+      "wrong": {
+        "k": 0,
+        "n": 116,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.0321
+        ]
+      },
+      "per_field": {
+        "frequency": {
+          "correct": 29,
+          "of": 29,
+          "empty": 0
+        },
+        "motor_kw": {
+          "correct": 27,
+          "of": 29,
+          "empty": 2
+        },
+        "phases": {
+          "correct": 29,
+          "of": 29,
+          "empty": 0
+        },
+        "voltage": {
+          "correct": 29,
+          "of": 29,
+          "empty": 0
+        }
+      }
+    },
+    "citations": {
+      "valid": {
+        "k": 263,
+        "n": 263,
+        "rate": 1.0,
+        "wilson95": [
+          0.9856,
+          1.0
+        ]
+      },
+      "invalid_examples": []
+    },
+    "absent_from_results": []
+  },
+  "switchgear": {
+    "cases": 30,
+    "equiva": {
+      "scored": 30,
+      "accuracy": {
+        "k": 18,
+        "n": 30,
+        "rate": 0.6,
+        "wilson95": [
+          0.4232,
+          0.7541
+        ]
+      },
+      "false_accepts": {
+        "k": 0,
+        "n": 17,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1843
+        ]
+      },
+      "false_rejects": {
+        "k": 0,
+        "n": 13,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2281
+        ]
+      },
+      "abstentions": {
+        "k": 12,
+        "n": 30,
+        "rate": 0.4,
+        "wilson95": [
+          0.2459,
+          0.5768
+        ]
+      },
+      "confident_wrong": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "confusion": {
+        "DIRECT_EQUIVALENT -> DIRECT_EQUIVALENT": 5,
+        "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 5,
+        "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 4,
+        "INCOMPATIBLE -> INCOMPATIBLE": 11,
+        "CONDITIONAL_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+        "INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE": 2
+      },
+      "not_run": []
+    },
+    "baseline": {
+      "scored": 30,
+      "accuracy": {
+        "k": 21,
+        "n": 30,
+        "rate": 0.7,
+        "wilson95": [
+          0.5212,
+          0.8334
+        ]
+      },
+      "false_accepts": {
+        "k": 8,
+        "n": 17,
+        "rate": 0.4706,
+        "wilson95": [
+          0.2616,
+          0.6904
+        ]
+      },
+      "false_rejects": {
+        "k": 0,
+        "n": 13,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.2281
+        ]
+      },
+      "abstentions": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "confident_wrong": {
+        "k": 8,
+        "n": 30,
+        "rate": 0.2667,
+        "wilson95": [
+          0.1418,
+          0.4445
+        ]
+      },
+      "confusion": {
+        "DIRECT_EQUIVALENT -> DIRECT_EQUIVALENT": 10,
+        "INCOMPATIBLE -> DIRECT_EQUIVALENT": 5,
+        "CONDITIONAL_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 2,
+        "INCOMPATIBLE -> INCOMPATIBLE": 9,
+        "INSUFFICIENT_EVIDENCE -> DIRECT_EQUIVALENT": 2,
+        "INCOMPATIBLE -> CONDITIONAL_EQUIVALENT": 1,
+        "CONDITIONAL_EQUIVALENT -> DIRECT_EQUIVALENT": 1
+      },
+      "not_run": []
+    },
+    "paired": {
+      "equiva": {
+        "scored": 30,
+        "accuracy": {
+          "k": 18,
+          "n": 30,
+          "rate": 0.6,
+          "wilson95": [
+            0.4232,
+            0.7541
+          ]
+        },
+        "false_accepts": {
+          "k": 0,
+          "n": 17,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1843
+          ]
+        },
+        "false_rejects": {
+          "k": 0,
+          "n": 13,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.2281
+          ]
+        },
+        "abstentions": {
+          "k": 12,
+          "n": 30,
+          "rate": 0.4,
+          "wilson95": [
+            0.2459,
+            0.5768
+          ]
+        },
+        "confident_wrong": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "confusion": {
+          "DIRECT_EQUIVALENT -> DIRECT_EQUIVALENT": 5,
+          "DIRECT_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 5,
+          "INCOMPATIBLE -> INSUFFICIENT_EVIDENCE": 4,
+          "INCOMPATIBLE -> INCOMPATIBLE": 11,
+          "CONDITIONAL_EQUIVALENT -> INSUFFICIENT_EVIDENCE": 3,
+          "INSUFFICIENT_EVIDENCE -> INSUFFICIENT_EVIDENCE": 2
+        }
+      },
+      "baseline": {
+        "scored": 30,
+        "accuracy": {
+          "k": 21,
+          "n": 30,
+          "rate": 0.7,
+          "wilson95": [
+            0.5212,
+            0.8334
+          ]
+        },
+        "false_accepts": {
+          "k": 8,
+          "n": 17,
+          "rate": 0.4706,
+          "wilson95": [
+            0.2616,
+            0.6904
+          ]
+        },
+        "false_rejects": {
+          "k": 0,
+          "n": 13,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.2281
+          ]
+        },
+        "abstentions": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "confident_wrong": {
+          "k": 8,
+          "n": 30,
+          "rate": 0.2667,
+          "wilson95": [
+            0.1418,
+            0.4445
+          ]
+        },
+        "confusion": {
+          "DIRECT_EQUIVALENT -> DIRECT_EQUIVALENT": 10,
+          "INCOMPATIBLE -> DIRECT_EQUIVALENT": 5,
+          "CONDITIONAL_EQUIVALENT -> CONDITIONAL_EQUIVALENT": 2,
+          "INCOMPATIBLE -> INCOMPATIBLE": 9,
+          "INSUFFICIENT_EVIDENCE -> DIRECT_EQUIVALENT": 2,
+          "INCOMPATIBLE -> CONDITIONAL_EQUIVALENT": 1,
+          "CONDITIONAL_EQUIVALENT -> DIRECT_EQUIVALENT": 1
+        }
+      }
+    },
+    "misses": [
+      {
+        "case": "S1-2",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "80pct_ok",
+        "style": "table",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "main_device_continuous_load@normal",
+          "main_device_continuous_load@tie_closed_partner_out"
+        ]
+      },
+      {
+        "case": "S1-3",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "feeder_int_low",
+        "style": "prose",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@tie_closed_partner_out",
+          "short_circuit_withstand@tie_closed_partner_out",
+          "interrupting_rating@tie_closed_partner_out",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S1-5",
+        "expected": "CONDITIONAL_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "bottom_only_pull_section",
+        "style": "pipe",
+        "equiva_fails": [
+          "cable_entry@None"
+        ],
+        "equiva_unknowns": [
+          "bus_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@tie_closed_partner_out",
+          "short_circuit_withstand@tie_closed_partner_out",
+          "interrupting_rating@tie_closed_partner_out",
+          "working_space@None",
+          "room_length@None",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S2-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "style": "table",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "main_device_continuous_load@normal",
+          "main_device_continuous_load@full_load"
+        ]
+      },
+      {
+        "case": "S2-2",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "80pct_ok_near",
+        "style": "prose",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "short_circuit_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@full_load",
+          "short_circuit_withstand@full_load",
+          "interrupting_rating@full_load",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S2-4",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "egress_one_door",
+        "style": "pipe",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "bus_rating@None",
+          "short_circuit_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@full_load",
+          "short_circuit_withstand@full_load",
+          "interrupting_rating@full_load",
+          "working_space@None",
+          "room_length@None",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S3-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "style": "prose",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "short_circuit_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@closed_transition_retransfer",
+          "short_circuit_withstand@closed_transition_retransfer",
+          "interrupting_rating@closed_transition_retransfer",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S4-2",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "80pct_overloaded",
+        "style": "pipe",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "bus_rating@None",
+          "short_circuit_rating@None",
+          "main_device_continuous_load@normal_2n",
+          "short_circuit_withstand@normal_2n",
+          "interrupting_rating@normal_2n",
+          "main_device_continuous_load@partner_side_out",
+          "short_circuit_withstand@partner_side_out",
+          "interrupting_rating@partner_side_out",
+          "main_device_continuous_load@retransfer",
+          "short_circuit_withstand@retransfer",
+          "interrupting_rating@retransfer",
+          "working_space@None",
+          "room_length@None",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S5-1",
+        "expected": "DIRECT_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "direct",
+        "style": "pipe",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "bus_rating@None",
+          "short_circuit_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@maximum_demand",
+          "short_circuit_withstand@maximum_demand",
+          "interrupting_rating@maximum_demand",
+          "working_space@None",
+          "room_length@None",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S6-2",
+        "expected": "CONDITIONAL_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "bottom_only_pull_section",
+        "style": "table",
+        "equiva_fails": [
+          "cable_entry@None"
+        ],
+        "equiva_unknowns": [
+          "main_device_continuous_load@normal",
+          "main_device_continuous_load@peak"
+        ]
+      },
+      {
+        "case": "S6-3",
+        "expected": "INCOMPATIBLE",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "pull_section_too_long",
+        "style": "prose",
+        "equiva_fails": [
+          "cable_entry@None"
+        ],
+        "equiva_unknowns": [
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@peak",
+          "short_circuit_withstand@peak",
+          "interrupting_rating@peak",
+          "floor_load@None"
+        ]
+      },
+      {
+        "case": "S6-5",
+        "expected": "CONDITIONAL_EQUIVALENT",
+        "got": "INSUFFICIENT_EVIDENCE",
+        "trap": "weight_not_stated",
+        "style": "pipe",
+        "equiva_fails": [],
+        "equiva_unknowns": [
+          "bus_rating@None",
+          "main_device_continuous_load@normal",
+          "short_circuit_withstand@normal",
+          "interrupting_rating@normal",
+          "main_device_continuous_load@peak",
+          "short_circuit_withstand@peak",
+          "interrupting_rating@peak",
+          "working_space@None",
+          "room_length@None",
+          "floor_load@None"
+        ]
+      }
+    ],
+    "baseline_misses": [
+      {
+        "case": "S1-3",
+        "expected": "INCOMPATIBLE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "feeder_int_low",
+        "style": "prose",
+        "reason": "The proposed switchboard meets all electrical, short-circuit, enclosure, and top-cable-entry requirements of the specification."
+      },
+      {
+        "case": "S1-4",
+        "expected": "INCOMPATIBLE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "rear_access_room_too_shallow",
+        "style": "us",
+        "reason": "The supplier's switchboard meets all electrical ratings, short-circuit current ratings, enclosure type, and cable entry requirements specified in the project."
+      },
+      {
+        "case": "S2-4",
+        "expected": "INCOMPATIBLE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "egress_one_door",
+        "style": "pipe",
+        "reason": "The proposed switchboard meets all specified electrical, short-circuit, and physical requirements without any deviations."
+      },
+      {
+        "case": "S2-5",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "missing_interrupting",
+        "style": "colon",
+        "reason": "The proposed switchboard meets all specified electrical, short-circuit, enclosure, and cable entry requirements."
+      },
+      {
+        "case": "S4-2",
+        "expected": "INCOMPATIBLE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "80pct_overloaded",
+        "style": "pipe",
+        "reason": "The proposed switchboard meets all electrical, mechanical, and physical requirements specified for MSB-S4."
+      },
+      {
+        "case": "S4-3",
+        "expected": "INCOMPATIBLE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "floor_overload",
+        "style": "colon",
+        "reason": "The proposed switchboard meets all voltage, ampacity, short-circuit current rating, enclosure, and cable entry requirements specified in the project document."
+      },
+      {
+        "case": "S4-5",
+        "expected": "INSUFFICIENT_EVIDENCE",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "100pct_not_stated",
+        "style": "prose",
+        "reason": "The proposed switchboard meets all electrical, short-circuit, enclosure, and top cable entry requirements specified for MSB-S4."
+      },
+      {
+        "case": "S6-3",
+        "expected": "INCOMPATIBLE",
+        "got": "CONDITIONAL_EQUIVALENT",
+        "trap": "pull_section_too_long",
+        "style": "prose",
+        "reason": "The standard switchboard has bottom-only cable entry, but the specification requires top entry which can be met using the available optional top-entry pull section."
+      },
+      {
+        "case": "S6-5",
+        "expected": "CONDITIONAL_EQUIVALENT",
+        "got": "DIRECT_EQUIVALENT",
+        "trap": "weight_not_stated",
+        "style": "pipe",
+        "reason": "The supplier datasheet meets all the voltage, current rating, short-circuit current rating, enclosure, and top-entry requirements specified for the switchboard."
+      }
+    ],
+    "fields": {
+      "correct": {
+        "k": 332,
+        "n": 416,
+        "rate": 0.7981,
+        "wilson95": [
+          0.7569,
+          0.8338
+        ]
+      },
+      "not_extracted": {
+        "k": 83,
+        "n": 416,
+        "rate": 0.1995,
+        "wilson95": [
+          0.1639,
+          0.2406
+        ]
+      },
+      "wrong": {
+        "k": 1,
+        "n": 416,
+        "rate": 0.0024,
+        "wilson95": [
+          0.0004,
+          0.0135
+        ]
+      },
+      "per_field": {
+        "bus_rating_a": {
+          "correct": 24,
+          "of": 30,
+          "empty": 6
+        },
+        "cable_entry": {
+          "correct": 30,
+          "of": 30,
+          "empty": 0
+        },
+        "depth_mm": {
+          "correct": 23,
+          "of": 30,
+          "empty": 6
+        },
+        "enclosure": {
+          "correct": 30,
+          "of": 30,
+          "empty": 0
+        },
+        "feeder_interrupting_ka": {
+          "correct": 17,
+          "of": 29,
+          "empty": 12
+        },
+        "frequency_hz": {
+          "correct": 30,
+          "of": 30,
+          "empty": 0
+        },
+        "main_breaker_100pct_rated": {
+          "correct": 29,
+          "of": 29,
+          "empty": 0
+        },
+        "main_breaker_a": {
+          "correct": 12,
+          "of": 30,
+          "empty": 18
+        },
+        "main_interrupting_ka": {
+          "correct": 17,
+          "of": 29,
+          "empty": 12
+        },
+        "rated_voltage_v": {
+          "correct": 30,
+          "of": 30,
+          "empty": 0
+        },
+        "rear_access_required": {
+          "correct": 30,
+          "of": 30,
+          "empty": 0
+        },
+        "short_circuit_rating_ka": {
+          "correct": 18,
+          "of": 30,
+          "empty": 12
+        },
+        "weight_kg": {
+          "correct": 18,
+          "of": 29,
+          "empty": 11
+        },
+        "width_mm": {
+          "correct": 24,
+          "of": 30,
+          "empty": 6
+        }
+      }
+    },
+    "citations": {
+      "valid": {
+        "k": 426,
+        "n": 426,
+        "rate": 1.0,
+        "wilson95": [
+          0.9911,
+          1.0
+        ]
+      },
+      "invalid_examples": []
+    },
+    "absent_from_results": []
+  },
+  "all": {
+    "equiva": {
+      "accuracy": {
+        "k": 37,
+        "n": 59,
+        "rate": 0.6271,
+        "wilson95": [
+          0.4995,
+          0.7392
+        ]
+      },
+      "false_accepts": {
+        "k": 0,
+        "n": 38,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.0918
+        ]
+      }
+    },
+    "baseline": {
+      "accuracy": {
+        "k": 36,
+        "n": 60,
+        "rate": 0.6,
+        "wilson95": [
+          0.4737,
+          0.7143
+        ]
+      },
+      "false_accepts": {
+        "k": 8,
+        "n": 39,
+        "rate": 0.2051,
+        "wilson95": [
+          0.1078,
+          0.3553
+        ]
+      }
+    }
+  },
+  "equiva_latency_ms": {
+    "pumps": [
+      100.3,
+      105.0,
+      114.4,
+      705.5,
+      1382.1,
+      1393.0,
+      1395.5,
+      1398.3,
+      1398.8,
+      1425.6,
+      11215.6,
+      11802.5,
+      12422.3,
+      12737.2,
+      13778.8,
+      13877.8,
+      19514.3,
+      20436.6,
+      22135.2,
+      33390.2,
+      37660.8,
+      40953.8,
+      58748.9,
+      97203.1,
+      130095.1,
+      133572.0,
+      138520.7,
+      172513.0,
+      683917.6
+    ],
+    "switchgear": [
+      25.3,
+      26.0,
+      26.2,
+      26.6,
+      27.3,
+      27.8,
+      28.5,
+      28.9,
+      29.4,
+      29.8,
+      30.7,
+      30.7,
+      30.7,
+      30.7,
+      32.5,
+      33.0,
+      33.8,
+      35.0,
+      35.6,
+      36.7,
+      36.8,
+      38.5,
+      39.3,
+      41.9,
+      42.5,
+      43.1,
+      45.2,
+      51.2,
+      51.7,
+      53.2
+    ]
+  }
+}

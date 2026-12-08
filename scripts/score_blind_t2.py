@@ -231,10 +231,14 @@ def main() -> None:
           f"Key sha256 `{sha}` (matches the hash published in docs/BLIND_T2.md before the run)."]
     for p in ("pumps", "switchgear"):
         r = runs[p]
-        md.append(f"- {p} run: `{r.get('file')}`, commit `{r.get('commit')}`, Equiva model `{r.get('model')}`, "
+        eq_model = ("none (rule-based reader)" if p == "switchgear" else f"`{r.get('model')}`")
+        calls = (f"model calls recorded in that file {r.get('model_calls_total')}"
+                 + ("; these are the first baseline attempt's calls, recorded as not run, and the scored baseline"
+                    " comes from the supplementary file" if r.get('baseline_file') else ""))
+        md.append(f"- {p} run: `{r.get('file')}`, commit `{r.get('commit')}`, Equiva model {eq_model}, "
                   f"baseline model `{r.get('baseline_model')}`"
                   f"{' (from `' + r['baseline_file'] + '`)' if r.get('baseline_file') else ''}, started {r.get('started')}; "
-                  f"model calls {r.get('model_calls_total')}.")
+                  f"{calls}.")
     md += ["", "| | Equiva | One-prompt LLM baseline |", "|---|---|---|"]
     for p in ("pumps", "switchgear"):
         s = score[p]
