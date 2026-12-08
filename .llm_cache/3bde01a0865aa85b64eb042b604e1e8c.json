@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1081,
+ "output_tokens": 55,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The supplier datasheet lists a feeder breaker interrupting rating of 42 kA, which fails to meet the system short-circuit current rating requirement of 50 kA."
+ }
+}

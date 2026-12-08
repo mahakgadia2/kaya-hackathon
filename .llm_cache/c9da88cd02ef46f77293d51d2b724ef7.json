@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1058,
+ "output_tokens": 44,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The supplier datasheet specifies a system frequency of 50 Hz, whereas the switchboard specification requires 60 Hz."
+ }
+}

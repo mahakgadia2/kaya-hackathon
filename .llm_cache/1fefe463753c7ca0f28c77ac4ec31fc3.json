@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1131,
+ "output_tokens": 1154,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The specified 10 hp motor is undersized and will overload at the required duty point of 500 US gpm at 80 ft total head, which requires approximately 12.6 hp."
+ }
+}

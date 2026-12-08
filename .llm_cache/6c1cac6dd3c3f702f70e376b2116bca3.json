@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1136,
+ "output_tokens": 1875,
+ "parsed": {
+  "label": "INSUFFICIENT_EVIDENCE",
+  "reason": "The operating flow for Case 1 (low system resistance) exceeds the supplier's maximum published curve limit of 126 m3/h, leaving essential performance and NPSHr data outside the published range."
+ }
+}

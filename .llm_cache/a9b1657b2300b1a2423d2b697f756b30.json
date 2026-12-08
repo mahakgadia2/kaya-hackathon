@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1162,
+ "output_tokens": 44,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The supplier switchboard matches all specified electrical, short-circuit, enclosure, and cable entry requirements without any deficiencies."
+ }
+}

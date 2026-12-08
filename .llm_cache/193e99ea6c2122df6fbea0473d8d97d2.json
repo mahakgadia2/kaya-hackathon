@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1072,
+ "output_tokens": 52,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The specified distribution voltage is 600Y/347 V, whereas the supplier datasheet states a rated voltage of 480 V maximum."
+ }
+}

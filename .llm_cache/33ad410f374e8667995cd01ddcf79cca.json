@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1132,
+ "output_tokens": 2336,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump fails the required minimum 5 ft margin between NPSHa and NPSHr during Case 1 operation, where high flow rates result in excessive NPSHr."
+ }
+}

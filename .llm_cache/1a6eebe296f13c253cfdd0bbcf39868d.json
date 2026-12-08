@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1160,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed switchboard meets all voltage, ampacity, short-circuit current rating, enclosure, and cable entry requirements specified in the project document."
+ }
+}

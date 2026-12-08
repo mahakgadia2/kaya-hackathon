@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 994,
+ "output_tokens": 44,
+ "parsed": {
+  "label": "CONDITIONAL_EQUIVALENT",
+  "reason": "The switchboard requires the top-entry pull section option to meet the top entry requirement specified for the project."
+ }
+}

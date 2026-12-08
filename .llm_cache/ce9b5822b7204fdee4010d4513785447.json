@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1142,
+ "output_tokens": 1982,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump fails the mandatory requirement that NPSHa - NPSHr >= 1.5 m because its required NPSH (NPSHr) exceeds the available NPSH in operating Case 1."
+ }
+}

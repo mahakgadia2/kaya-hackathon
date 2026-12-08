@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 976,
+ "output_tokens": 41,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed switchboard meets all specified electrical, short-circuit, and physical requirements without any deviations."
+ }
+}

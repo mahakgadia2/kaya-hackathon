@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1008,
+ "output_tokens": 39,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The supplier datasheet states that cable entry is top only, whereas the specification requires bottom cable entry."
+ }
+}

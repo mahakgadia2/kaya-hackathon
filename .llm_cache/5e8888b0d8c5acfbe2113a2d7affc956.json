@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1117,
+ "output_tokens": 1660,
+ "parsed": {
+  "label": "INSUFFICIENT_EVIDENCE",
+  "reason": "The operating point under Case 1 (low system resistance) falls outside the supplier's published performance range of 225 to 525 US gpm, preventing verification of pump performance and motor non-overloading."
+ }
+}

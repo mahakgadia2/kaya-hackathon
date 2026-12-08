@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1030,
+ "output_tokens": 53,
+ "parsed": {
+  "label": "CONDITIONAL_EQUIVALENT",
+  "reason": "The standard switchboard has bottom-only cable entry, but the specification requires top entry which can be met using the available optional top-entry pull section."
+ }
+}

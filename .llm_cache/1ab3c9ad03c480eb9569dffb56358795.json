@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1151,
+ "output_tokens": 42,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed switchboard meets all electrical, mechanical, and physical requirements specified for MSB-S4."
+ }
+}

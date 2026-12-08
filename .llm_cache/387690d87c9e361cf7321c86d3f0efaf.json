@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1137,
+ "output_tokens": 861,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump delivers only approximately 21 m of head at 120 m\u00b3/h, failing to meet the required duty head of 28 m and falling below the mandatory flow range for Case 2."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1042,
+ "output_tokens": 48,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed switchboard meets all electrical, short-circuit, enclosure, and top-entry requirements specified for MSB-S1."
+ }
+}

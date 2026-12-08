@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 999,
+ "output_tokens": 53,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The main breaker interrupt rating of 50 kAIC in the supplier datasheet fails the switchboard specification requirement of 65 kA short-circuit current rating."
+ }
+}

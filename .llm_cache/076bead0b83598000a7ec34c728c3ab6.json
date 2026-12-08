@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1131,
+ "output_tokens": 3918,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed pump meets all hydraulic operating cases within specified flow ranges, satisfies NPSH and electrical requirements, and operates non-overloading with the provided 15 hp motor."
+ }
+}

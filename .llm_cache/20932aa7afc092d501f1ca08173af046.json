@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1082,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed switchboard has a NEMA Type 1 enclosure, but the specification requires a NEMA 12 enclosure for a dusty process area."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 988,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The supplier datasheet offers a short-circuit rating of 35 kAIC, which fails to meet the specification requirement of 42 kA."
+ }
+}

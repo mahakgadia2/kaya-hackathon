@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1001,
+ "output_tokens": 41,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed switchboard meets or exceeds all electrical, mechanical, and environmental requirements specified for the project."
+ }
+}

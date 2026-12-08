@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1137,
+ "output_tokens": 2653,
+ "parsed": {
+  "label": "DIRECT_EQUIVALENT",
+  "reason": "The proposed pump fully satisfies all hydraulic, electrical, structural, and NPSH margin requirements across all operating cases without needing modification."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 1138,
+ "output_tokens": 1078,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed 7.5 kW motor is severely undersized because the duty point of 120 m3/h at 28 m head alone requires over 11 kW of shaft power, causing motor overload across operating cases."
+ }
+}

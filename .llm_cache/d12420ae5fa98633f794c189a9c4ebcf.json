@@ -1,0 +1,194 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 757,
+ "output_tokens": 6241,
+ "parsed": {
+  "document_title": "Technical Specification Ts-07: Pumps",
+  "revisions_present": [],
+  "requirements": [
+   {
+    "key": "duty_flow",
+    "label": "Duty Flow",
+    "value_number": 120.0,
+    "value_text": null,
+    "unit_as_written": "m3/h",
+    "mandatory": false,
+    "page": 1,
+    "clause": "1",
+    "document_revision": null,
+    "excerpt": "1. Duty: 120 m3/h at 28 m total head, closed loop, net static head 0."
+   },
+   {
+    "key": "duty_head",
+    "label": "Duty Head",
+    "value_number": 28.0,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": false,
+    "page": 1,
+    "clause": "1",
+    "document_revision": null,
+    "excerpt": "1. Duty: 120 m3/h at 28 m total head, closed loop, net static head 0."
+   },
+   {
+    "key": "fluid_temp",
+    "label": "Fluid Temperature",
+    "value_number": 7.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "mandatory": false,
+    "page": 1,
+    "clause": "2",
+    "document_revision": null,
+    "excerpt": "2. Fluid: water at 7 degC."
+   },
+   {
+    "key": "motor_max_kw",
+    "label": "Maximum Motor Rating",
+    "value_number": 22.0,
+    "value_text": null,
+    "unit_as_written": "kW",
+    "mandatory": false,
+    "page": 1,
+    "clause": "4",
+    "document_revision": null,
+    "excerpt": "4. Motor non-overloading across all cases; maximum motor rating 22 kW."
+   },
+   {
+    "key": "voltage",
+    "label": "Voltage",
+    "value_number": 400.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "mandatory": false,
+    "page": 1,
+    "clause": "5",
+    "document_revision": null,
+    "excerpt": "5. Supply 400 V, 3 phase, 50 Hz."
+   },
+   {
+    "key": "phases",
+    "label": "Phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "phase",
+    "mandatory": false,
+    "page": 1,
+    "clause": "5",
+    "document_revision": null,
+    "excerpt": "5. Supply 400 V, 3 phase, 50 Hz."
+   },
+   {
+    "key": "frequency",
+    "label": "Frequency",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "mandatory": false,
+    "page": 1,
+    "clause": "5",
+    "document_revision": null,
+    "excerpt": "5. Supply 400 V, 3 phase, 50 Hz."
+   },
+   {
+    "key": "suction_abs_pressure",
+    "label": "Suction Absolute Pressure",
+    "value_number": 180.0,
+    "value_text": null,
+    "unit_as_written": "kPa(a)",
+    "mandatory": false,
+    "page": 1,
+    "clause": "6",
+    "document_revision": null,
+    "excerpt": "6. Suction absolute pressure at the flange: 180 kPa(a). NPSHa - NPSHr >= 1.5 m at every point."
+   },
+   {
+    "key": "npsh_margin",
+    "label": "NPSH Margin",
+    "value_number": 1.5,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": false,
+    "page": 1,
+    "clause": "6",
+    "document_revision": null,
+    "excerpt": "6. Suction absolute pressure at the flange: 180 kPa(a). NPSHa - NPSHr >= 1.5 m at every point."
+   },
+   {
+    "key": "flange_standard",
+    "label": "Flange Standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": "7",
+    "document_revision": null,
+    "excerpt": "7. Flanges EN 1092-1 PN16. Discharge orientation: top (vertical up)."
+   },
+   {
+    "key": "flange_pressure_class",
+    "label": "Flange Pressure Class",
+    "value_number": null,
+    "value_text": "PN16",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": "7",
+    "document_revision": null,
+    "excerpt": "7. Flanges EN 1092-1 PN16. Discharge orientation: top (vertical up)."
+   },
+   {
+    "key": "discharge_orientation",
+    "label": "Discharge Orientation",
+    "value_number": null,
+    "value_text": "top (vertical up)",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": "7",
+    "document_revision": null,
+    "excerpt": "7. Flanges EN 1092-1 PN16. Discharge orientation: top (vertical up)."
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Case 1 - low system resistance (all valves open, clean strainers)",
+    "k_system": 0.00145833,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 117.6,
+    "q_max": 144.0,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 1 - low system resistance (all valves open, clean strainers): K = 0.00145833; 117.6 m3/h to 144 m3/h."
+   },
+   {
+    "name": "Case 2 - design condition",
+    "k_system": 0.00194444,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 114.0,
+    "q_max": 126.0,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 2 - design condition: K = 0.00194444; 114 m3/h to 126 m3/h."
+   },
+   {
+    "name": "Case 3 - high system resistance (strainers fouled, valves throttled)",
+    "k_system": 0.00252778,
+    "k_flow_unit_as_written": "m3/h",
+    "q_min": 96.0,
+    "q_max": 122.4,
+    "flow_unit_as_written": "m3/h",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 3 - high system resistance (strainers fouled, valves throttled): K = 0.00252778; 96 m3/h to 122.4 m3/h."
+   }
+  ],
+  "instructions_found_in_document": []
+ }
+}
