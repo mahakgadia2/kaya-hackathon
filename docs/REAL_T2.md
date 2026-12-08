@@ -91,6 +91,10 @@ set of documents would be needed for that.
 | Quotes on the cited page | 19/19 | 9/9 |
 | Specs recognised as switchgear | 0/8 (0%; 95 % CI 0%–32%) | 6/8 (75%; 95 % CI 41%–93%) |
 
+**Reader v3** (after the blind-set reveal; see docs/BLIND_T2.md) adds `label | value` rows, table labels with the
+value on the next line and "is" sentences. Re-run on these 10 documents (`docs/REAL_T2_RESULTS_v3.json`): every
+count is the same as v2.
+
 Remaining v2 misses:
 
 | Document | Field | Outcome | Truth | Read | Quote |

@@ -373,7 +373,9 @@ Two kinds of test, kept apart:
   - Every Equiva miss was an abstention or a more cautious verdict. The causes are published per case:
     - no generated project gives a system static pressure, so the casing-pressure check is UNKNOWN;
     - a suction pressure in bar(a) and two motor ratings in US units were not read;
-    - the switchgear reader left fields empty on table, prose and pipe-delimited datasheets.
+    - the switchgear reader left fields empty on table, prose and pipe-delimited datasheets. Reader v3 fixes this
+      and gets 30 of 30 on a labelled re-run, but it was tuned on this set after the reveal
+      ([BLIND_T2_SCORE_v3_after_reveal.md](docs/BLIND_T2_SCORE_v3_after_reveal.md)).
   - The baseline accepted an overloaded 80 %-rated main, a room too shallow for rear access and a floor overload.
   - The free model quota covered every case but one; the pump run used `gemini-3.5-flash` for Equiva's reading.
 
@@ -460,8 +462,9 @@ of Equiva's code.
   variable-speed control, medium-voltage gear and other equipment are refused or flagged, not modelled.
 - **Real switchgear documents are read by rules, not a model.** On 10 public specs and product sheets the first run
   filled 12 fields wrongly from option lists and metering lines ([REAL_T2.md](docs/REAL_T2.md)). Reader v2 fixes those
-  patterns but was tuned on the same documents; on the sealed blind set the reader left the main breaker rating empty
-  in 18 of 30 switchgear datasheets, which Equiva reports as missing evidence. The procurement specialists
+  patterns but was tuned on the same documents. On the sealed blind set the frozen reader left the main breaker rating
+  empty in 18 of 30 switchgear datasheets, which Equiva reported as missing evidence. Reader v3 fixes the three
+  layouts behind that, but it was tuned on that set after the reveal, so its 30 of 30 is not a fresh measurement. The procurement specialists
   (extraction, compliance, leveling, readiness, governance) are not pump-specific.
 - **Analyses not implemented:** nozzle loads, pipe stress, foundations, hydraulic transients and electrical
   protection coordination. They are reported as UNKNOWN and need a named engineer's clearance before release.
@@ -479,7 +482,7 @@ of Equiva's code.
 .venv\Scripts\python -m pytest -q
 ```
 
-The suite has 524 tests (523 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
+The suite has 528 tests (527 pass, 1 skipped), and none calls a live model. Expected values are derived in closed
 form, never from the function under test. Each case in spec §20 has a named test, including:
 - ambiguous units and contradictory revisions
 - duplicate and prompt-injection supplier e-mails

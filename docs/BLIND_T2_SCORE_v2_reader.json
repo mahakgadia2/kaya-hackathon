@@ -34,6 +34,7 @@
       }
     }
   },
+  "label": "NOT THE FROZEN RUN. Reader v2 (committed 12:16 IST, before the key was revealed; tuned on the real public documents, not on this set). The switchgear part was re-run once; the pump part is the frozen run.",
   "pumps": {
     "cases": 30,
     "equiva": {

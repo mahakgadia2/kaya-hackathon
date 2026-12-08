@@ -1,0 +1,4911 @@
+{
+  "commit": "8bb43d8",
+  "started": "2026-12-08T14:13:41",
+  "model": "gemini-3.5-flash",
+  "baseline_model": "gemini-3.5-flash",
+  "only": "switchgear",
+  "llm_available": true,
+  "machine": "Windows 11, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, Python 3.12.10",
+  "pumps": {},
+  "switchgear": {
+    "S1-1": {
+      "inputs": {
+        "case": "S1-1",
+        "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 43.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 3000.0,
+          "main_breaker_a": 3000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4000.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 4200.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S1-1 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S1-1"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 3000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 3000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 3000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating: 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating: 65 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 4000 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 4000 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 4,200 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 53.496,
+          "main_device_duty_a[tie_closed_partner_out]": 2300.0,
+          "available_fault_ka[tie_closed_partner_out]": 57.736,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.757
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S1-1 [SYNTHETIC] BLD-SWBD-S1-1: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 53.50 kA; tie_closed_partner_out 57.74 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S1-2": {
+      "inputs": {
+        "case": "S1-2",
+        "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 26.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 3000.0,
+          "main_breaker_a": 3000.0,
+          "main_breaker_100pct_rated": false,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4000.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 4200.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "NEMA 1"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 3000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 3000 A, 80% rated (standard)"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 3000 A, 80% rated (standard)"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 65 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry top"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 4000 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 4,200 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1375.0,
+          "available_fault_ka[normal]": 53.496,
+          "main_device_duty_a[tie_closed_partner_out]": 2875.0,
+          "available_fault_ka[tie_closed_partner_out]": 57.736,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.757
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S1-2_datasheet: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 53.50 kA; tie_closed_partner_out 57.74 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S1-3": {
+      "inputs": {
+        "case": "S1-3",
+        "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 24.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 3000.0,
+          "main_breaker_a": 3000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4000.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 4200.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 3000 A and the main breaker is 3000 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 3000 A and the main breaker is 3000 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 3000 A and the main breaker is 3000 A, 100% rated."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 65 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 65 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 65 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is NEMA 1."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is top only."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 4000 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 4000 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 4,200 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 53.496,
+          "main_device_duty_a[tie_closed_partner_out]": 2300.0,
+          "available_fault_ka[tie_closed_partner_out]": 57.736,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.757
+        },
+        "fails": [
+          "interrupting_rating@normal",
+          "interrupting_rating@tie_closed_partner_out"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S1-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 53.50 kA; tie_closed_partner_out 57.74 kA. Fails: interrupting_rating [normal]: Lowest breaker interrupting rating is below the available fault current; interrupting_rating [tie_closed_partner_out]: Lowest breaker interrupting rating is below the available fault current. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S1-4": {
+      "inputs": {
+        "case": "S1-4",
+        "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.4,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 3000.0,
+          "main_breaker_a": 3000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 3799.8,
+          "depth_mm": 1524.0,
+          "weight_kg": 3999.8,
+          "rear_access_required": true
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S1-4 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S1-4"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3000 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 3000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 3000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 65,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 3000 A, 65 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 65 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA Type 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 149.6 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 149.6 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 8,818 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front and rear accessible"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 53.496,
+          "main_device_duty_a[tie_closed_partner_out]": 2300.0,
+          "available_fault_ka[tie_closed_partner_out]": 57.736,
+          "working_space_depth_needed_mm": 3664.0,
+          "floor_load_kpa": 6.774
+        },
+        "fails": [
+          "working_space@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S1-4 [SYNTHETIC] BLD-SWBD-S1-4: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 53.50 kA; tie_closed_partner_out 57.74 kA. Fails: working_space: NEC Table 110.26(A)(1): 1.07 m working space at 277 V to ground, Condition 2 - does not fit. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S1-5": {
+      "inputs": {
+        "case": "S1-5",
+        "spec": "data/blind/t2/switchgear/S1_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.3,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 3000.0,
+          "main_breaker_a": 3000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 4000.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 4200.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S1-5 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S1-5"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 3000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 3000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 3000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 65 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 4000 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight | 4,200 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          },
+          {
+            "field": "pull_section_width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) | 800 mm wide, 350 kg"
+          },
+          {
+            "field": "pull_section_weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) | 800 mm wide, 350 kg"
+          },
+          {
+            "field": "pull_section",
+            "file_or_url": "data/blind/t2/switchgear/S1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) | 800 mm wide, 350 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 53.496,
+          "main_device_duty_a[tie_closed_partner_out]": 2300.0,
+          "available_fault_ka[tie_closed_partner_out]": 57.736,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.757
+        },
+        "fails": [
+          "cable_entry@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S1-5 [SYNTHETIC] BLD-SWBD-S1-5: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Available fault current by operating state: normal 53.50 kA; tie_closed_partner_out 57.74 kA. Fails: cable_entry: Cables arrive from the top but the line-up is bottom-entry only: a top-entry pull section is offered. With top_entry_pull_section: CONDITIONAL_EQUIVALENT. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S2-1": {
+      "inputs": {
+        "case": "S2-1",
+        "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 28.1,
+        "fields": {
+          "rated_voltage_v": 240.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1200.0,
+          "main_breaker_a": 1200.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 42.0,
+          "main_interrupting_ka": 42.0,
+          "feeder_interrupting_ka": 42.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 1600.0,
+          "depth_mm": 900.0,
+          "weight_kg": 900.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "240 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "NEMA 1"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 1200 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1200 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1200 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 42 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 42 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 42 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 1600 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 900 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 900 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 700.0,
+          "available_fault_ka[normal]": 31.441,
+          "main_device_duty_a[full_load]": 930.0,
+          "available_fault_ka[full_load]": 33.942,
+          "working_space_depth_needed_mm": 1800.0,
+          "floor_load_kpa": 6.129
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S2-1_datasheet: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 31.44 kA; full_load 33.94 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S2-2": {
+      "inputs": {
+        "case": "S2-2",
+        "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 24.7,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1200.0,
+          "main_breaker_a": 1200.0,
+          "main_breaker_100pct_rated": false,
+          "short_circuit_rating_ka": 42.0,
+          "main_interrupting_ka": 42.0,
+          "feeder_interrupting_ka": 42.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 1600.0,
+          "depth_mm": 900.0,
+          "weight_kg": 900.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1200 A and the main breaker is 1200 A, 80% rated (standard)."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1200 A and the main breaker is 1200 A, 80% rated (standard)."
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1200 A and the main breaker is 1200 A, 80% rated (standard)."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 42 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 42 kA and the feeder breaker interrupting rating is 42 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 42 kA and the feeder breaker interrupting rating is 42 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is NEMA 1."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is bottom only."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 1600 mm wide x 900 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 1600 mm wide x 900 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 900 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 875.0,
+          "available_fault_ka[normal]": 31.441,
+          "main_device_duty_a[full_load]": 1162.5,
+          "available_fault_ka[full_load]": 33.942,
+          "working_space_depth_needed_mm": 1800.0,
+          "floor_load_kpa": 6.129
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S2-2_datasheet: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 31.44 kA; full_load 33.94 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S2-3": {
+      "inputs": {
+        "case": "S2-3",
+        "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.3,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1200.0,
+          "main_breaker_a": 1200.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 35.0,
+          "main_interrupting_ka": 35.0,
+          "feeder_interrupting_ka": 35.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 1600.2,
+          "depth_mm": 899.2,
+          "weight_kg": 899.9,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S2-3 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S2-3"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "1200 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 1200 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 1200 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 35,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1200 A, 35 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 35 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA Type 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: bottom only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 63.0 in wide x 35.4 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 63.0 in wide x 35.4 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 1,984 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 700.0,
+          "available_fault_ka[normal]": 31.441,
+          "main_device_duty_a[full_load]": 930.0,
+          "available_fault_ka[full_load]": 33.942,
+          "working_space_depth_needed_mm": 1799.2,
+          "floor_load_kpa": 6.133
+        },
+        "fails": [
+          "short_circuit_rating@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S2-3 [SYNTHETIC] BLD-SWBD-S2-3: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 31.44 kA; full_load 33.94 kA. Fails: short_circuit_rating: Short-circuit rating is below the spec line. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S2-4": {
+      "inputs": {
+        "case": "S2-4",
+        "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.7,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1200.0,
+          "main_breaker_a": 1200.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 42.0,
+          "main_interrupting_ka": 42.0,
+          "feeder_interrupting_ka": 42.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 2100.0,
+          "depth_mm": 900.0,
+          "weight_kg": 1100.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S2-4 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S2-4"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 1200 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 1200 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 1200 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 42 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 42 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 42 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 2100 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 900 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight | 1,100 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 700.0,
+          "available_fault_ka[normal]": 31.441,
+          "main_device_duty_a[full_load]": 930.0,
+          "available_fault_ka[full_load]": 33.942,
+          "working_space_depth_needed_mm": 1800.0,
+          "floor_load_kpa": 5.708
+        },
+        "fails": [
+          "egress@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S2-4 [SYNTHETIC] BLD-SWBD-S2-4: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 31.44 kA; full_load 33.94 kA. Fails: egress: Large equipment needs an entrance at each end of the working space. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S2-5": {
+      "inputs": {
+        "case": "S2-5",
+        "spec": "data/blind/t2/switchgear/S2_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.1,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1200.0,
+          "main_breaker_a": 1200.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 42.0,
+          "main_interrupting_ka": null,
+          "feeder_interrupting_ka": null,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 1600.0,
+          "depth_mm": 900.0,
+          "weight_kg": 900.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S2-5 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S2-5"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 1200 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 1200 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 1200 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 42 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: bottom only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 1600 mm wide x 900 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 1600 mm wide x 900 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 900 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 700.0,
+          "available_fault_ka[normal]": 31.441,
+          "main_device_duty_a[full_load]": 930.0,
+          "available_fault_ka[full_load]": 33.942,
+          "working_space_depth_needed_mm": 1800.0,
+          "floor_load_kpa": 6.129
+        },
+        "fails": [],
+        "unknowns": [
+          "interrupting_rating@normal",
+          "interrupting_rating@full_load"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S2-5 [SYNTHETIC] BLD-SWBD-S2-5: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Available fault current by operating state: normal 31.44 kA; full_load 33.94 kA. Cannot be checked yet: interrupting_rating [normal], interrupting_rating [full_load]. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S3-1": {
+      "inputs": {
+        "case": "S3-1",
+        "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 24.8,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2000.0,
+          "main_breaker_a": 2000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "NEMA 12",
+          "cable_entry": [
+            "bottom",
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2000 A and the main breaker is 2000 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2000 A and the main breaker is 2000 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2000 A and the main breaker is 2000 A, 100% rated."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 50 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 50 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 50 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is NEMA 12."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is top and bottom."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 3600 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 3600 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 3,000 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1300.0,
+          "available_fault_ka[normal]": 34.47,
+          "main_device_duty_a[closed_transition_retransfer]": 1300.0,
+          "available_fault_ka[closed_transition_retransfer]": 43.598,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.362
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S3-1_datasheet: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 34.47 kA; closed_transition_retransfer 43.60 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S3-2": {
+      "inputs": {
+        "case": "S3-2",
+        "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 24.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2000.0,
+          "main_breaker_a": 2000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom",
+            "top"
+          ],
+          "width_mm": 3599.2,
+          "depth_mm": 1524.0,
+          "weight_kg": 3000.1,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S3-2 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S3-2"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "2000 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 2000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 2000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 50,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2000 A, 50 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 50 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA Type 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top and bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 141.7 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 141.7 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 6,614 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1300.0,
+          "available_fault_ka[normal]": 34.47,
+          "main_device_duty_a[closed_transition_retransfer]": 1300.0,
+          "available_fault_ka[closed_transition_retransfer]": 43.598,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.364
+        },
+        "fails": [
+          "enclosure@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S3-2 [SYNTHETIC] BLD-SWBD-S3-2: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 34.47 kA; closed_transition_retransfer 43.60 kA. Fails: enclosure: NEMA 250 indoor ladder 1 < 2 < 12. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S3-3": {
+      "inputs": {
+        "case": "S3-3",
+        "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 24.7,
+        "fields": {
+          "rated_voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2000.0,
+          "main_breaker_a": 2000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "NEMA 12",
+          "cable_entry": [
+            "bottom",
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S3-3 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S3-3"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 480 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 2000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 2000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 2000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 50 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | NEMA 12"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | top and bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 3600 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight | 3,000 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1300.0,
+          "available_fault_ka[normal]": 34.47,
+          "main_device_duty_a[closed_transition_retransfer]": 1300.0,
+          "available_fault_ka[closed_transition_retransfer]": 43.598,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.362
+        },
+        "fails": [
+          "voltage@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S3-3 [SYNTHETIC] BLD-SWBD-S3-3: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 34.47 kA; closed_transition_retransfer 43.60 kA. Fails: voltage: Rated voltage is below the system voltage. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S3-4": {
+      "inputs": {
+        "case": "S3-4",
+        "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 25.0,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2000.0,
+          "main_breaker_a": 2000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 42.0,
+          "enclosure": "NEMA 12",
+          "cable_entry": [
+            "bottom",
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S3-4 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S3-4"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 2000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 2000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 2000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating: 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating: 42 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA 12"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top and bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 3600 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 3600 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 3,000 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1300.0,
+          "available_fault_ka[normal]": 34.47,
+          "main_device_duty_a[closed_transition_retransfer]": 1300.0,
+          "available_fault_ka[closed_transition_retransfer]": 43.598,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.362
+        },
+        "fails": [
+          "interrupting_rating@closed_transition_retransfer"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S3-4 [SYNTHETIC] BLD-SWBD-S3-4: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 34.47 kA; closed_transition_retransfer 43.60 kA. Fails: interrupting_rating [closed_transition_retransfer]: Lowest breaker interrupting rating is below the available fault current. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S3-5": {
+      "inputs": {
+        "case": "S3-5",
+        "spec": "data/blind/t2/switchgear/S3_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 26.6,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 50.0,
+          "bus_rating_a": 2000.0,
+          "main_breaker_a": 2000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "NEMA 12",
+          "cable_entry": [
+            "bottom",
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 50 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 50 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 50 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "NEMA 12"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 2000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 50 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry top and bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 3600 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 3,000 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1300.0,
+          "available_fault_ka[normal]": 34.47,
+          "main_device_duty_a[closed_transition_retransfer]": 1300.0,
+          "available_fault_ka[closed_transition_retransfer]": 43.598,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.362
+        },
+        "fails": [
+          "frequency@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S3-5_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 34.47 kA; closed_transition_retransfer 43.60 kA. Fails: frequency: Frequency do not match. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S4-1": {
+      "inputs": {
+        "case": "S4-1",
+        "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 26.2,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 4000.0,
+          "main_breaker_a": 4000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 100.0,
+          "main_interrupting_ka": 100.0,
+          "feeder_interrupting_ka": 100.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4800.6,
+          "depth_mm": 1524.0,
+          "weight_kg": 6500.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S4-1 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S4-1"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "4000 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 4000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 4000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 100,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 4000 A, 100 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 100 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA Type 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 189.0 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 189.0 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 14,330 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal_2n]": 1650.0,
+          "available_fault_ka[normal_2n]": 65.155,
+          "main_device_duty_a[partner_side_out]": 3300.0,
+          "available_fault_ka[partner_side_out]": 70.244,
+          "main_device_duty_a[retransfer]": 3300.0,
+          "available_fault_ka[retransfer]": 85.279,
+          "working_space_depth_needed_mm": 2744.0,
+          "floor_load_kpa": 8.713
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S4-1 [SYNTHETIC] BLD-SWBD-S4-1: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal_2n 65.16 kA; partner_side_out 70.24 kA; retransfer 85.28 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S4-2": {
+      "inputs": {
+        "case": "S4-2",
+        "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 24.6,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 4000.0,
+          "main_breaker_a": 4000.0,
+          "main_breaker_100pct_rated": false,
+          "short_circuit_rating_ka": 100.0,
+          "main_interrupting_ka": 100.0,
+          "feeder_interrupting_ka": 100.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4800.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 6500.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S4-2 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S4-2"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 4000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 4000 A, 80% rated (standard)"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 4000 A, 80% rated (standard)"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 100 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 100 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 100 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | top"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 4800 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight | 6,500 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal_2n]": 2062.5,
+          "available_fault_ka[normal_2n]": 65.155,
+          "main_device_duty_a[partner_side_out]": 4125.0,
+          "available_fault_ka[partner_side_out]": 70.244,
+          "main_device_duty_a[retransfer]": 4125.0,
+          "available_fault_ka[retransfer]": 85.279,
+          "working_space_depth_needed_mm": 2744.0,
+          "floor_load_kpa": 8.714
+        },
+        "fails": [
+          "main_device_continuous_load@partner_side_out",
+          "main_device_continuous_load@retransfer"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S4-2 [SYNTHETIC] BLD-SWBD-S4-2: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal_2n 65.16 kA; partner_side_out 70.24 kA; retransfer 85.28 kA. Fails: main_device_continuous_load [partner_side_out]: Main device overloaded in this state: duty 4125.0 A exceeds 4000 A (an 80 %-rated device carries at most 3200 A continuous); main_device_continuous_load [retransfer]: Main device overloaded in this state: duty 4125.0 A exceeds 4000 A (an 80 %-rated device carries at most 3200 A continuous). Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S4-3": {
+      "inputs": {
+        "case": "S4-3",
+        "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 28.2,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 4000.0,
+          "main_breaker_a": 4000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 100.0,
+          "main_interrupting_ka": 100.0,
+          "feeder_interrupting_ka": 100.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4800.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 11000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S4-3 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S4-3"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 4000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 4000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 4000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 100 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating: 100 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating: 100 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 4800 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 4800 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 11,000 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal_2n]": 1650.0,
+          "available_fault_ka[normal_2n]": 65.155,
+          "main_device_duty_a[partner_side_out]": 3300.0,
+          "available_fault_ka[partner_side_out]": 70.244,
+          "main_device_duty_a[retransfer]": 3300.0,
+          "available_fault_ka[retransfer]": 85.279,
+          "working_space_depth_needed_mm": 2744.0,
+          "floor_load_kpa": 14.746
+        },
+        "fails": [
+          "floor_load@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S4-3 [SYNTHETIC] BLD-SWBD-S4-3: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal_2n 65.16 kA; partner_side_out 70.24 kA; retransfer 85.28 kA. Fails: floor_load: Uniform floor load exceeds the floor rating. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S4-4": {
+      "inputs": {
+        "case": "S4-4",
+        "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 26.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 4000.0,
+          "main_breaker_a": 4000.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 100.0,
+          "main_interrupting_ka": 100.0,
+          "feeder_interrupting_ka": 100.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 8400.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 9000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "NEMA 1"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 4000 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 4000 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 4000 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 100 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 100 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 100 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry top"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 8400 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 9,000 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal_2n]": 1650.0,
+          "available_fault_ka[normal_2n]": 65.155,
+          "main_device_duty_a[partner_side_out]": 3300.0,
+          "available_fault_ka[partner_side_out]": 70.244,
+          "main_device_duty_a[retransfer]": 3300.0,
+          "available_fault_ka[retransfer]": 85.279,
+          "working_space_depth_needed_mm": 2744.0,
+          "floor_load_kpa": 6.894
+        },
+        "fails": [
+          "room_length@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S4-4_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal_2n 65.16 kA; partner_side_out 70.24 kA; retransfer 85.28 kA. Fails: room_length: Line-up is longer than the wall. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S4-5": {
+      "inputs": {
+        "case": "S4-5",
+        "spec": "data/blind/t2/switchgear/S4_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 24.8,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 4000.0,
+          "main_breaker_a": 4000.0,
+          "main_breaker_100pct_rated": null,
+          "short_circuit_rating_ka": 100.0,
+          "main_interrupting_ka": 100.0,
+          "feeder_interrupting_ka": 100.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 4800.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 6500.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 4000 A and the main breaker is 4000 A."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 4000 A and the main breaker is 4000 A."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 100 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 100 kA and the feeder breaker interrupting rating is 100 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 100 kA and the feeder breaker interrupting rating is 100 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is NEMA 1."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is top only."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 4800 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 4800 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 6,500 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          }
+        ],
+        "calculated_values": {
+          "available_fault_ka[normal_2n]": 65.155,
+          "available_fault_ka[partner_side_out]": 70.244,
+          "available_fault_ka[retransfer]": 85.279,
+          "working_space_depth_needed_mm": 2744.0,
+          "floor_load_kpa": 8.714
+        },
+        "fails": [],
+        "unknowns": [
+          "main_device_continuous_load@normal_2n",
+          "main_device_continuous_load@partner_side_out",
+          "main_device_continuous_load@retransfer"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S4-5_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Available fault current by operating state: normal_2n 65.16 kA; partner_side_out 70.24 kA; retransfer 85.28 kA. Cannot be checked yet: main_device_continuous_load [normal_2n], main_device_continuous_load [partner_side_out], main_device_continuous_load [retransfer]. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S5-1": {
+      "inputs": {
+        "case": "S5-1",
+        "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 25.8,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1600.0,
+          "main_breaker_a": 1600.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "IP31",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 2400.0,
+          "depth_mm": 1200.0,
+          "weight_kg": 2100.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S5-1 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S5-1"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 1600 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 1600 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 1600 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 50 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | IP31"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 2400 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 1200 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight | 2,100 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 32.178,
+          "main_device_duty_a[maximum_demand]": 1250.0,
+          "available_fault_ka[maximum_demand]": 34.722,
+          "working_space_depth_needed_mm": 2100.0,
+          "floor_load_kpa": 7.151
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S5-1 [SYNTHETIC] BLD-SWBD-S5-1: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 32.18 kA; maximum_demand 34.72 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S5-2": {
+      "inputs": {
+        "case": "S5-2",
+        "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 25.9,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1600.0,
+          "main_breaker_a": 1600.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "IP54",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 2400.0,
+          "depth_mm": 1200.0,
+          "weight_kg": 2100.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S5-2 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S5-2"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 1600 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 1600 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 1600 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating: 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating: 50 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: IP54"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: bottom only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 2400 mm wide x 1200 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 2400 mm wide x 1200 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 2,100 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 32.178,
+          "main_device_duty_a[maximum_demand]": 1250.0,
+          "available_fault_ka[maximum_demand]": 34.722,
+          "working_space_depth_needed_mm": 2100.0,
+          "floor_load_kpa": 7.151
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S5-2 [SYNTHETIC] BLD-SWBD-S5-2: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 32.18 kA; maximum_demand 34.72 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S5-3": {
+      "inputs": {
+        "case": "S5-3",
+        "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 28.3,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1600.0,
+          "main_breaker_a": 1600.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "IP20",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 2400.0,
+          "depth_mm": 1200.0,
+          "weight_kg": 2100.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "IP20"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 1600 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1600 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1600 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 50 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 50 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 50 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 2400 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 1200 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 2,100 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 32.178,
+          "main_device_duty_a[maximum_demand]": 1250.0,
+          "available_fault_ka[maximum_demand]": 34.722,
+          "working_space_depth_needed_mm": 2100.0,
+          "floor_load_kpa": 7.151
+        },
+        "fails": [
+          "enclosure@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S5-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 32.18 kA; maximum_demand 34.72 kA. Fails: enclosure: IEC 60529 digits compared. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S5-4": {
+      "inputs": {
+        "case": "S5-4",
+        "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 27.5,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1600.0,
+          "main_breaker_a": 1600.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "IP31",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 2400.0,
+          "depth_mm": 1200.0,
+          "weight_kg": 2100.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1600 A and the main breaker is 1600 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1600 A and the main breaker is 1600 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 1600 A and the main breaker is 1600 A, 100% rated."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 50 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 50 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 50 kA and the feeder breaker interrupting rating is 50 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is IP31."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is top only."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 2400 mm wide x 1200 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 2400 mm wide x 1200 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 2,100 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1100.0,
+          "available_fault_ka[normal]": 32.178,
+          "main_device_duty_a[maximum_demand]": 1250.0,
+          "available_fault_ka[maximum_demand]": 34.722,
+          "working_space_depth_needed_mm": 2100.0,
+          "floor_load_kpa": 7.151
+        },
+        "fails": [
+          "cable_entry@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S5-4_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 32.18 kA; maximum_demand 34.72 kA. Fails: cable_entry: Cables arrive from the bottom but the line-up is top-entry only. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S5-5": {
+      "inputs": {
+        "case": "S5-5",
+        "spec": "data/blind/t2/switchgear/S5_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 28.2,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 1600.0,
+          "main_breaker_a": 1600.0,
+          "main_breaker_100pct_rated": false,
+          "short_circuit_rating_ka": 50.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 50.0,
+          "enclosure": "IP31",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 2400.3,
+          "depth_mm": 1198.9,
+          "weight_kg": 2100.1,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S5-5 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S5-5"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "1600 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 1600 A, 80% rated (standard)"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 1600 A, 80% rated (standard)"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 50,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 1600 A, 50 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 50 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: IP31"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: bottom only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 94.5 in wide x 47.2 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 94.5 in wide x 47.2 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 4,630 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1375.0,
+          "available_fault_ka[normal]": 32.178,
+          "main_device_duty_a[maximum_demand]": 1562.5,
+          "available_fault_ka[maximum_demand]": 34.722,
+          "working_space_depth_needed_mm": 2098.9,
+          "floor_load_kpa": 7.157
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S5-5 [SYNTHETIC] BLD-SWBD-S5-5: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 32.18 kA; maximum_demand 34.72 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S6-1": {
+      "inputs": {
+        "case": "S6-1",
+        "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "DIRECT_EQUIVALENT",
+        "status": "OK",
+        "errors": [],
+        "ms": 29.3,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2500.0,
+          "main_breaker_a": 2500.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3400.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer: BLIND-MFR-S6-1 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model: BLD-SWBD-S6-1"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage: 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System: 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating: 2500 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 2500 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker: 2500 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating: 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating: 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating: 65 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 3600 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 3600 mm wide x 1524 mm deep x 2286 mm high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 3,400 kg"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1500.0,
+          "available_fault_ka[normal]": 53.696,
+          "main_device_duty_a[peak]": 2000.0,
+          "available_fault_ka[peak]": 57.936,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.077
+        },
+        "fails": [],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S6-1 [SYNTHETIC] BLD-SWBD-S6-1: DIRECT_EQUIVALENT \u2014 works in this system in every operating scenario checked; engineering sign-off is still needed for the analyses Equiva does not perform. Available fault current by operating state: normal 53.70 kA; peak 57.94 kA. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S6-2": {
+      "inputs": {
+        "case": "S6-2",
+        "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 32.6,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2500.0,
+          "main_breaker_a": 2500.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 3400.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "NEMA 1"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "front accessible, no rear access required"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus 2500 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2500 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2500 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "SCCR 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating 65 kA"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry bottom"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width 3600 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth 1524 mm"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Weight 3,400 kg"
+          },
+          {
+            "field": "pull_section_width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) 900 mm wide, 500 kg"
+          },
+          {
+            "field": "pull_section_weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) 900 mm wide, 500 kg"
+          },
+          {
+            "field": "pull_section",
+            "file_or_url": "data/blind/t2/switchgear/S6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Top-entry pull section (option) 900 mm wide, 500 kg"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1500.0,
+          "available_fault_ka[normal]": 53.696,
+          "main_device_duty_a[peak]": 2000.0,
+          "available_fault_ka[peak]": 57.936,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.077
+        },
+        "fails": [
+          "cable_entry@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S6-2_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Available fault current by operating state: normal 53.70 kA; peak 57.94 kA. Fails: cable_entry: Cables arrive from the top but the line-up is bottom-entry only: a top-entry pull section is offered. With top_entry_pull_section: CONDITIONAL_EQUIVALENT. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S6-3": {
+      "inputs": {
+        "case": "S6-3",
+        "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 32.4,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2500.0,
+          "main_breaker_a": 2500.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "bottom"
+          ],
+          "width_mm": 5800.0,
+          "depth_mm": 1524.0,
+          "weight_kg": 5000.0,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "It is rated 600 V maximum for 3-phase, 4-wire, 60 Hz systems."
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2500 A and the main breaker is 2500 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2500 A and the main breaker is 2500 A, 100% rated."
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main bus is rated 2500 A and the main breaker is 2500 A, 100% rated."
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The short-circuit current rating is 65 kA."
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 65 kA and the feeder breaker interrupting rating is 65 kA."
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The main breaker interrupting rating is 65 kA and the feeder breaker interrupting rating is 65 kA."
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The enclosure is NEMA 1."
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry is bottom only."
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 5800 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "The line-up is 5800 mm wide x 1524 mm deep."
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight is 5,000 kg."
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access: front accessible, no rear access required."
+          },
+          {
+            "field": "pull_section_width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "A top-entry pull section is available as an option: 900 mm wide, 500 kg."
+          },
+          {
+            "field": "pull_section_weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "A top-entry pull section is available as an option: 900 mm wide, 500 kg."
+          },
+          {
+            "field": "pull_section",
+            "file_or_url": "data/blind/t2/switchgear/S6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "A top-entry pull section is available as an option: 900 mm wide, 500 kg."
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1500.0,
+          "available_fault_ka[normal]": 53.696,
+          "main_device_duty_a[peak]": 2000.0,
+          "available_fault_ka[peak]": 57.936,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 5.547
+        },
+        "fails": [
+          "room_length@None"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(not stated in the datasheet) S6-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 53.70 kA; peak 57.94 kA. Fails: room_length: Line-up is longer than the wall. With top_entry_pull_section: INCOMPATIBLE. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S6-4": {
+      "inputs": {
+        "case": "S6-4",
+        "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 31.6,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2500.0,
+          "main_breaker_a": 2500.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 50.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 3599.2,
+          "depth_mm": 1524.0,
+          "weight_kg": 3400.1,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Mfr: BLIND-MFR-S6-4 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Catalog number: BLD-SWBD-S6-4"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Voltage rating: 600 Vac max"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "2500 A copper main bus"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 2500 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main circuit breaker: 2500 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Bus bracing: 65,000 A RMS sym"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker 2500 A, 50 kAIC"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breakers: 65 kAIC"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure: NEMA Type 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry: top only"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 141.7 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Dimensions: 141.7 in wide x 60.0 in deep x 90.0 in high"
+          },
+          {
+            "field": "weight_kg",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Shipping weight: 7,496 lb"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1500.0,
+          "available_fault_ka[normal]": 53.696,
+          "main_device_duty_a[peak]": 2000.0,
+          "available_fault_ka[peak]": 57.936,
+          "working_space_depth_needed_mm": 2594.0,
+          "floor_load_kpa": 6.079
+        },
+        "fails": [
+          "interrupting_rating@normal",
+          "interrupting_rating@peak"
+        ],
+        "unknowns": [],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S6-4 [SYNTHETIC] BLD-SWBD-S6-4: INCOMPATIBLE \u2014 does not work in this system as offered. Available fault current by operating state: normal 53.70 kA; peak 57.94 kA. Fails: interrupting_rating [normal]: Lowest breaker interrupting rating is below the available fault current; interrupting_rating [peak]: Lowest breaker interrupting rating is below the available fault current. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    },
+    "S6-5": {
+      "inputs": {
+        "case": "S6-5",
+        "spec": "data/blind/t2/switchgear/S6_spec.pdf",
+        "datasheet": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+        "project_data": "data/blind/t2/switchgear/S6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 30.5,
+        "fields": {
+          "rated_voltage_v": 600.0,
+          "frequency_hz": 60.0,
+          "bus_rating_a": 2500.0,
+          "main_breaker_a": 2500.0,
+          "main_breaker_100pct_rated": true,
+          "short_circuit_rating_ka": 65.0,
+          "main_interrupting_ka": 65.0,
+          "feeder_interrupting_ka": 65.0,
+          "enclosure": "NEMA 1",
+          "cable_entry": [
+            "top"
+          ],
+          "width_mm": 3600.0,
+          "depth_mm": 1524.0,
+          "weight_kg": null,
+          "rear_access_required": false
+        },
+        "evidence": [
+          {
+            "field": "manufacturer",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Manufacturer | BLIND-MFR-S6-5 [SYNTHETIC]"
+          },
+          {
+            "field": "model",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Model | BLD-SWBD-S6-5"
+          },
+          {
+            "field": "rated_voltage_v",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Rated voltage | 600 V maximum"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "wires",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "frequency_hz",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "System | 3-phase, 4-wire, 60 Hz"
+          },
+          {
+            "field": "bus_rating_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main bus rating | 2500 A"
+          },
+          {
+            "field": "main_breaker_a",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 2500 A, 100% rated"
+          },
+          {
+            "field": "main_breaker_100pct_rated",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker | 2500 A, 100% rated"
+          },
+          {
+            "field": "short_circuit_rating_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Short-circuit current rating | 65 kA"
+          },
+          {
+            "field": "main_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Main breaker interrupting rating | 65 kA"
+          },
+          {
+            "field": "feeder_interrupting_ka",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Feeder breaker interrupting rating | 65 kA"
+          },
+          {
+            "field": "enclosure",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Enclosure | NEMA 1"
+          },
+          {
+            "field": "cable_entry",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Cable entry | top"
+          },
+          {
+            "field": "width_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Width | 3600 mm"
+          },
+          {
+            "field": "depth_mm",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Depth | 1524 mm"
+          },
+          {
+            "field": "rear_access_required",
+            "file_or_url": "data/blind/t2/switchgear/S6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Access | front accessible, no rear access required"
+          }
+        ],
+        "calculated_values": {
+          "main_device_duty_a[normal]": 1500.0,
+          "available_fault_ka[normal]": 53.696,
+          "main_device_duty_a[peak]": 2000.0,
+          "available_fault_ka[peak]": 57.936,
+          "working_space_depth_needed_mm": 2594.0
+        },
+        "fails": [],
+        "unknowns": [
+          "floor_load@None"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "RULE_BASED"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 0,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "BLIND-MFR-S6-5 [SYNTHETIC] BLD-SWBD-S6-5: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Available fault current by operating state: normal 53.70 kA; peak 57.94 kA. Cannot be checked yet: floor_load. Protection coordination, arc flash, X/R asymmetry, seismic anchorage and heat dissipation are not computed and need a named engineer. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": null
+    }
+  },
+  "finished": "2026-12-08T14:13:42",
+  "model_calls_total": {
+    "failed": 0,
+    "live": 0,
+    "cached": 0
+  }
+}

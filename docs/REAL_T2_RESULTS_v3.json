@@ -1,0 +1,1283 @@
+{
+  "commit": "8bb43d8",
+  "run": "2026-12-08T14:13:48",
+  "model_calls": 0,
+  "manifest": "data\\real_public\\t2_switchgear\\manifest.json",
+  "summary": {
+    "field_accuracy": {
+      "k": 103,
+      "n": 106,
+      "rate": 0.9717,
+      "wilson95": [
+        0.9201,
+        0.9903
+      ]
+    },
+    "stated_values_found": {
+      "k": 6,
+      "n": 7,
+      "rate": 0.8571,
+      "wilson95": [
+        0.4869,
+        0.9743
+      ]
+    },
+    "blank_kept_blank": {
+      "k": 97,
+      "n": 99,
+      "rate": 0.9798,
+      "wilson95": [
+        0.9293,
+        0.9944
+      ]
+    },
+    "extracted_values_wrong": {
+      "k": 2,
+      "n": 8,
+      "rate": 0.25,
+      "wilson95": [
+        0.0715,
+        0.5907
+      ]
+    },
+    "citation_validity": {
+      "k": 7,
+      "n": 9,
+      "rate": 0.7778,
+      "wilson95": [
+        0.4526,
+        0.9368
+      ]
+    },
+    "specs_recognised_as_switchgear": {
+      "k": 6,
+      "n": 8,
+      "rate": 0.75,
+      "wilson95": [
+        0.4093,
+        0.9285
+      ]
+    },
+    "not_scored_ambiguous": 2
+  },
+  "documents": [
+    {
+      "id": "txst",
+      "kind": "spec",
+      "publisher": "Texas State University",
+      "url": "https://docs.gato.txst.edu/141371/26_24_13-Switchboards.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [
+        "txst.pdf: nominal_voltage_v given only as an option or alternative (p1: \"208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed\") - left UNKNOWN; ask which one applies",
+        "txst.pdf: voltage_to_ground_v given only as an option or alternative (p1: \"208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed\") - left UNKNOWN; ask which one applies"
+      ],
+      "outcomes": {
+        "correct_value": 2,
+        "correct_blank": 7,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "columbia",
+      "kind": "spec",
+      "publisher": "Columbia University Facilities",
+      "url": "https://cufo.columbia.edu/sites/cufo.columbia.edu/files/content/ELEC_SECTION_262413_-_SWITHCBOARDS.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 9,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "duke",
+      "kind": "spec",
+      "publisher": "Duke University Facilities",
+      "url": "https://facilities.duke.edu/sites/default/files/26%2024%2000_Switchboards%20and%20Panelboards.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 9,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "uh2018",
+      "kind": "spec",
+      "publisher": "University of Houston",
+      "url": "https://www.uh.edu/facilities-planning-construction/vendor-resources/owners-design-criteria/master-specs/pdf/26-24-13-low-voltage-switchboards.pdf",
+      "looks_like_switchgear": false,
+      "warnings": [],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 6,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 1,
+        "not_scored_ambiguous": 2
+      }
+    },
+    {
+      "id": "nu",
+      "kind": "spec",
+      "publisher": "Northwestern University",
+      "url": "https://northwestern.edu/facilities/docs/construction/design_guidelines/26_electrical/NU_26%202413%20-%20SWITCHBOARDS.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [
+        "nu.pdf: nominal_voltage_v given only as an option or alternative (p5: \"Nominal System Voltage:  [480Y/277 V] [208Y/120 V].\") - left UNKNOWN; ask which one applies",
+        "nu.pdf: voltage_to_ground_v given only as an option or alternative (p5: \"Nominal System Voltage:  [480Y/277 V] [208Y/120 V].\") - left UNKNOWN; ask which one applies",
+        "nu.pdf: wires stated with different values (p5: \"Buses and Connections:  Three-phase, four-wire unless otherwise indicated.\"; p7: \"Three-wire circuit or system.\"; p7: \"Four-wire circuit or system.\"; p8: \"Four-wire, double-ended substation.\") - left UNKNOWN; ask which one applies"
+      ],
+      "outcomes": {
+        "correct_value": 2,
+        "correct_blank": 6,
+        "missed": 1,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "cps",
+      "kind": "spec",
+      "publisher": "Chicago Public Schools",
+      "url": "https://www.cps.edu/globalassets/cps-pages/services-and-supports/school-facilities/facilities-standards/cps-infrastructure-handbook/electrical/262413_switchboards.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 9,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "ufgs",
+      "kind": "spec",
+      "publisher": "USACE / NAVFAC / AFCEC (via WBDG)",
+      "url": "https://www.wbdg.org/FFC/DOD/UFGS/UFGS%2026%2024%2013.pdf",
+      "looks_like_switchgear": false,
+      "warnings": [
+        "ufgs.pdf: phases given only as an option or alternative (p12: \"a.  Voltage rating:  [480Y/277][208Y/120][_____] volts AC, [three-phase,\") - left UNKNOWN; ask which one applies",
+        "ufgs.pdf: wires stated with different values (p12: \"drawings.  Most switchboards will be 4-wire, but\"; p12: \"might be a 3-wire design for delta-connected or\"; p14: \"Delete the neutral bus bracketed option if a 3-wire\") - left UNKNOWN; ask which one applies"
+      ],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 8,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 1,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "vanca",
+      "kind": "spec",
+      "publisher": "U.S. Department of Veterans Affairs (via WBDG)",
+      "url": "https://www.wbdg.org/FFC/VA/VANCAS/VANCA262413.pdf",
+      "looks_like_switchgear": true,
+      "warnings": [],
+      "outcomes": {
+        "correct_value": 2,
+        "correct_blank": 7,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "iem",
+      "kind": "datasheet",
+      "publisher": "IEM (Industrial Electric Mfg.)",
+      "url": "https://www.iemfg.com/system/uploads/fae/file/asset/112/IEM-ProductSheet-LV-SwitchboardUL891-20250402-NEW.pdf",
+      "looks_like_switchgear": null,
+      "warnings": [
+        "iem.pdf: enclosure stated with different values (p2: \"standards PB-2, NEMA 1 and NEMA 3R enclosures.\"; p2: \"standards PB-2, NEMA 1 and NEMA 3R enclosures.\") - left UNKNOWN; ask which one applies"
+      ],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 18,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    },
+    {
+      "id": "vertiv2",
+      "kind": "datasheet",
+      "publisher": "Vertiv",
+      "url": "https://www.vertiv.com/492e42/globalassets/images/vertiv-e_i-lvswitchgear-br-en-na-sl-70902-web_366894_0.pdf",
+      "looks_like_switchgear": null,
+      "warnings": [
+        "vertiv2.pdf: enclosure stated with different values (p2: \"Enclosure Rated IP31- IP54\"; p2: \"Enclosure Rated IP31- IP54\"; p4: \"Rated IP31- IP54 (additional IP rating with external enclosures)\"; p4: \"Rated IP31- IP54 (additional IP rating with external enclosures)\") - left UNKNOWN; ask which one applies"
+      ],
+      "outcomes": {
+        "correct_value": 0,
+        "correct_blank": 18,
+        "missed": 0,
+        "wrong_value": 0,
+        "false_extraction": 0,
+        "not_scored_ambiguous": 0
+      }
+    }
+  ],
+  "fields": [
+    {
+      "doc": "txst",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "phases",
+      "outcome": "correct_value",
+      "truth": 3,
+      "read": 3,
+      "quote": "208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed",
+      "page": 1
+    },
+    {
+      "doc": "txst",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "frequency_hz",
+      "outcome": "correct_value",
+      "truth": 60,
+      "read": 60.0,
+      "quote": "208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed",
+      "page": 1
+    },
+    {
+      "doc": "txst",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "txst",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "columbia",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "duke",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "wires",
+      "outcome": "false_extraction",
+      "truth": null,
+      "read": 4,
+      "quote": "6) Data update time 0.817 S (4 wire)",
+      "page": 5
+    },
+    {
+      "doc": "uh2018",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "uh2018",
+      "field": "enclosure_required",
+      "outcome": "not_scored_ambiguous",
+      "truth": null,
+      "read": "NEMA 1"
+    },
+    {
+      "doc": "uh2018",
+      "field": "cable_entry_required",
+      "outcome": "not_scored_ambiguous",
+      "truth": null,
+      "read": null
+    },
+    {
+      "doc": "nu",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "phases",
+      "outcome": "correct_value",
+      "truth": 3,
+      "read": 3,
+      "quote": "Buses and Connections:  Three-phase, four-wire unless otherwise indicated.",
+      "page": 5
+    },
+    {
+      "doc": "nu",
+      "field": "wires",
+      "outcome": "missed",
+      "truth": 4,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "nu",
+      "field": "enclosure_required",
+      "outcome": "correct_value",
+      "truth": "NEMA 1",
+      "read": "NEMA 1",
+      "quote": "Detail enclosure types for types other than NEMA 250, Type 1.",
+      "page": 1
+    },
+    {
+      "doc": "nu",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "cps",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "frequency_hz",
+      "outcome": "false_extraction",
+      "truth": null,
+      "read": 60.0,
+      "quote": "IEEE C57.13.  Provide single ratio transformers, 60 hertz, [_____] to",
+      "page": 23
+    },
+    {
+      "doc": "ufgs",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "ufgs",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "nominal_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "voltage_to_ground_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "phases",
+      "outcome": "correct_value",
+      "truth": 3,
+      "read": 3,
+      "quote": "A. General: Buses shall be arranged for 3-phase, 4-wire distribution.",
+      "page": 6
+    },
+    {
+      "doc": "vanca",
+      "field": "wires",
+      "outcome": "correct_value",
+      "truth": 4,
+      "read": 4,
+      "quote": "A. General: Buses shall be arranged for 3-phase, 4-wire distribution.",
+      "page": 6
+    },
+    {
+      "doc": "vanca",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "required_bus_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "required_sccr_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "enclosure_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vanca",
+      "field": "cable_entry_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "rated_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "bus_rating_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "short_circuit_rating_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "enclosure",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "main_breaker_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "main_breaker_100pct_rated",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "main_interrupting_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "feeder_interrupting_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "cable_entry",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "width_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "depth_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "weight_kg",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "rear_access_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "pull_section_width_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "iem",
+      "field": "pull_section_weight_kg",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "rated_voltage_v",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "phases",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "wires",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "frequency_hz",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "bus_rating_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "short_circuit_rating_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "enclosure",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "main_breaker_a",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "main_breaker_100pct_rated",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "main_interrupting_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "feeder_interrupting_ka",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "cable_entry",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "width_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "depth_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "weight_kg",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "rear_access_required",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "pull_section_width_mm",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    },
+    {
+      "doc": "vertiv2",
+      "field": "pull_section_weight_kg",
+      "outcome": "correct_blank",
+      "truth": null,
+      "read": null,
+      "quote": null,
+      "page": null
+    }
+  ],
+  "citations": [
+    {
+      "doc": "txst",
+      "field": "phases",
+      "page": 1,
+      "quote": "208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed",
+      "on_cited_page": true,
+      "value_in_quote": false
+    },
+    {
+      "doc": "txst",
+      "field": "frequency_hz",
+      "page": 1,
+      "quote": "208/120 volt, three-phase, solidly grounded wye, 60 Hz system. The switchboard shall be designed",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "uh2018",
+      "field": "enclosure_required",
+      "page": 3,
+      "quote": "NEMA 1 switchboard sections shall have an open bottom and individually removable top",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "uh2018",
+      "field": "wires",
+      "page": 5,
+      "quote": "6) Data update time 0.817 S (4 wire)",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "nu",
+      "field": "enclosure_required",
+      "page": 1,
+      "quote": "Detail enclosure types for types other than NEMA 250, Type 1.",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "nu",
+      "field": "phases",
+      "page": 5,
+      "quote": "Buses and Connections:  Three-phase, four-wire unless otherwise indicated.",
+      "on_cited_page": true,
+      "value_in_quote": false
+    },
+    {
+      "doc": "ufgs",
+      "field": "frequency_hz",
+      "page": 23,
+      "quote": "IEEE C57.13.  Provide single ratio transformers, 60 hertz, [_____] to",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "vanca",
+      "field": "phases",
+      "page": 6,
+      "quote": "A. General: Buses shall be arranged for 3-phase, 4-wire distribution.",
+      "on_cited_page": true,
+      "value_in_quote": true
+    },
+    {
+      "doc": "vanca",
+      "field": "wires",
+      "page": 6,
+      "quote": "A. General: Buses shall be arranged for 3-phase, 4-wire distribution.",
+      "on_cited_page": true,
+      "value_in_quote": true
+    }
+  ]
+}

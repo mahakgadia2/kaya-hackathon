@@ -87,6 +87,8 @@ the ones that test reading the world as it is.
 - All demo companies, prices and lead times are synthetic and labelled; no real supplier was contacted.
 - The switchgear reader is rule-based. On real master specifications, the first run filled some fields from option
   lists. The fix was tuned on those same documents ([docs/REAL_T2.md](docs/REAL_T2.md)).
+- On the sealed blind set the frozen switchgear reader got 18 of 30, with 12 abstentions from empty fields. Reader v3
+  fixes those layouts and gets 30 of 30, but it was written after the key was revealed, so the headline stays 18 of 30.
 - Unsupported analyses are reported as UNKNOWN and block release until a named engineer clears them. For pumps:
   nozzle loads, pipe stress, transients. For switchgear: protection coordination, arc flash, seismic.
 - The free model quota limited how many live model calls we could measure; cases that could not run are listed as

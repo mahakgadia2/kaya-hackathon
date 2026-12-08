@@ -111,6 +111,20 @@ baseline ([BLIND_T2_SCORE_v2_reader.md](BLIND_T2_SCORE_v2_reader.md)). Verdicts 
 frozen run: 18 of 30, 0 of 17 unsafe accepted, 332 of 416 fields. The v2 fixes target option lists and metering lines
 in master specifications, so they neither help nor hurt on these datasheets. The empty-field gaps remain.
 
+**Reader v3, written after the reveal and tuned on this set (not a fresh measurement).** The switchgear misses had
+three generic causes:
+- `label | value` rows;
+- a table label whose value is on the next line ("Main breaker" / "3000 A");
+- sentences such as "the interrupting rating is 65 kA".
+
+Reader v3 (commit `8bb43d8`) reads all three. The quote is still the exact matched line, checked against its page,
+and a value with no unit stays UNKNOWN. New tests with other wording are in
+`tests/engineering/test_switchgear_reader_v3.py`. Re-run once
+([BLIND_T2_SCORE_v3_after_reveal.md](BLIND_T2_SCORE_v3_after_reveal.md)): 30 of 30 switchgear verdicts, 0 of 17
+unsafe accepted, 415 of 416 fields. That figure shows the fix works on the documents that motivated it. **The headline
+stays the frozen 18 of 30.** On the real public documents, v3 gives the same counts as v2
+(`docs/REAL_T2_RESULTS_v3.json`: 103 of 106 fields, 2 of 8 filled-in values wrong).
+
 ## What is in the set
 
 | | Pumps (30) | Switchgear (30) |

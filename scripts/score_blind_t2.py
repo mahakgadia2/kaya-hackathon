@@ -179,6 +179,8 @@ def main() -> None:
     ap.add_argument("--switchgear-baseline", default=str(RESULTS.with_name("BLIND_T2_RESULTS_switchgear_baseline.json")),
                     help="supplementary run whose baseline answers replace the switchgear part's (if present)")
     ap.add_argument("--out-stem", default=str(ROOT / "docs" / "BLIND_T2_SCORE"))
+    ap.add_argument("--label", default="", help="a warning printed at the top, e.g. for a re-run that is not the "
+                                                  "frozen run")
     a = ap.parse_args()
     parts, runs = {}, {}
     for part in ("pumps", "switchgear"):
@@ -203,7 +205,7 @@ def main() -> None:
         runs["switchgear"]["baseline_file"] = str(sb.relative_to(ROOT)) if sb.is_relative_to(ROOT) else str(sb)
         runs["switchgear"]["baseline_model_calls_total"] = r.get("model_calls_total")
     res = parts
-    score = {"key_sha256": sha, "runs": runs,
+    score = {"key_sha256": sha, "runs": runs, "label": a.label or None,
              "pumps": score_part("pumps", res.get("pumps", {}), key["pumps"]),
              "switchgear": score_part("switchgear", res.get("switchgear", {}), key["switchgear"])}
     both = {}
@@ -229,6 +231,8 @@ def main() -> None:
           "agrees with an independent implementation of the same engineering rules on documents written after the "
           "code was frozen. The same agent wrote both. Real public documents: docs/REAL_T2.md.", "",
           f"Key sha256 `{sha}` (matches the hash published in docs/BLIND_T2.md before the run)."]
+    if a.label:
+        md[1:1] = ["", f"**{a.label}**"]
     for p in ("pumps", "switchgear"):
         r = runs[p]
         eq_model = ("none (rule-based reader)" if p == "switchgear" else f"`{r.get('model')}`")
