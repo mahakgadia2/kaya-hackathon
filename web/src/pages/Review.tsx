@@ -4,8 +4,7 @@ import { type ReactElement, useCallback, useEffect, useMemo, useRef, useState } 
 import { Link, useSearchParams } from 'react-router-dom'
 import { Bell, ChevronDown, X } from 'lucide-react'
 import { Wordmark } from '@/components/site'
-import { Hero } from '@/components/review/Hero'
-import { ApiError, Ctx, type Obj, ROLE_NAME, type ReviewCtx, type Role, api, guideSteps } from '@/lib/review'
+import { ApiError, Ctx, type Obj, ROLE_NAME, type ReviewCtx, type Role, api, guideSteps, stateName } from '@/lib/review'
 import { Activity, Documents, Vendors } from './review/Shared'
 import { Analysis, Candidates, Recommendation, Requirements } from './review/Engineer'
 import { Overview } from './review/Manager'
@@ -110,6 +109,7 @@ export default function Review() {
     c: data.c, docs: data.docs, rfqs: data.rfqs, role, tab, cand, setCand, go, refresh, run, toast, nextStep, call, viewDoc,
   }, [data, role, tab, cand, setCand, go, refresh, run, toast, nextStep, call, viewDoc])
   const View = TABS[role].find((t) => t[0] === tab)![2]
+  const c = data?.c
   const unread = bell.filter((n) => !n.read).length
 
   return (
@@ -172,10 +172,36 @@ export default function Review() {
           </div>
         ) : (
           <Ctx.Provider value={ctx}>
-            <Hero steps={steps} iNext={iNext}
-              goLabel={nextStep && (nextStep.role !== role || nextStep.tab !== tab)
-                ? `${nextStep.role !== role ? `Switch to ${ROLE_NAME[nextStep.role]}: ` : 'Go to '}${TABS[nextStep.role].find((t) => t[0] === nextStep.tab)?.[1]}` : null}
-              onGo={() => nextStep && go(nextStep.role, nextStep.tab, nextStep.cand ?? null)} />
+            {/* the case, in one line */}
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[13px] text-slate">{c!.project.name.replace(/\s*\[SYNTHETIC[^\]]*\]/i, '')} · synthetic demo data</p>
+                <h1 className="mt-1 text-[1.6rem] leading-tight font-extrabold tracking-[-0.02em]">Replace the late pump {c!.equipment_tag}</h1>
+                <p className="mt-1 text-[14.5px] text-ink2">Needed running by <b>day {c!.target_ready_day ?? '—'}</b> · budget {c!.budget_inr ? '₹' + Number(c!.budget_inr).toLocaleString('en-IN') : '—'} · today is <b>day <span id="simday">{c!.project.sim_day}</span></b> · stage: <b id="caseState">{stateName(c!.state)}</b></p>
+              </div>
+            </div>
+
+            {/* next step */}
+            <div id="guide" className="mt-4 rounded-xl border border-mark/60 bg-mark-bg px-5 py-4">
+              {nextStep ? (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="max-w-3xl">
+                    <p className="text-[13px] font-semibold text-ink2">Next step {iNext + 1} of {steps.length} · {ROLE_NAME[nextStep.role]}’s turn</p>
+                    <p className="mt-0.5 text-[16px] font-bold">{nextStep.title}</p>
+                    <p className="mt-0.5 text-[14.5px] text-ink2">{nextStep.why}</p>
+                  </div>
+                  {(nextStep.role !== role || nextStep.tab !== tab) && (
+                    <button type="button" onClick={() => go(nextStep.role, nextStep.tab, nextStep.cand ?? null)} className="rounded-lg bg-teal px-4 py-2 text-[14px] font-semibold text-white hover:bg-teal-hover">
+                      {nextStep.role !== role ? `Switch to ${ROLE_NAME[nextStep.role]} → ` : 'Go to '}{TABS[nextStep.role].find((t) => t[0] === nextStep.tab)?.[1]}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-[15px]"><b>All {steps.length} steps done: the simulated order is released.</b> Optional next: in Purchase order, simulate a supplier change and watch the approvals get voided.</p>
+              )}
+              <div className="mt-3 flex gap-1" aria-hidden>{steps.map((s, i) => <span key={s.key} className={`h-1.5 flex-1 rounded-full ${s.done ? 'bg-teal' : i === iNext ? 'bg-ink' : 'bg-line'}`} />)}</div>
+            </div>
+
 
             {/* tabs */}
             <nav className="mt-6 flex flex-wrap items-center gap-1 border-b border-line" id="tabs">
