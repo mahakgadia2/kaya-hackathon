@@ -32,6 +32,8 @@ export default function Switchgear() {
   const [d, setD] = useState<Obj | null>(null)
   const [err, setErr] = useState<string | null>(null)
   useEffect(() => { getJSON<Obj>('/api/demo/swgr1').then(setD).catch((e) => setErr(String(e))) }, [])
+  const [pub, setPub] = useState<Obj[]>([])
+  useEffect(() => { getJSON<Obj[]>('/api/vendors/public?equipment_class=lv_switchgear').then(setPub).catch(() => setPub([])) }, [])
   const req = d?.requirements ?? {}
   const by = Object.fromEntries((d?.candidates ?? []).map((c: Obj) => [c.key, c]))
   const fastest = d ? [...d.candidates].sort((a: Obj, b: Obj) => (a.quote?.lead_time_days_min ?? 1e9) - (b.quote?.lead_time_days_min ?? 1e9))[0] : null
@@ -129,6 +131,23 @@ export default function Switchgear() {
                 <p className="mt-2 text-[13px] text-slate">Context only, never a supplier's lead time. A quote far below the market range is flagged for a written hold.</p>
               </section>
             </div>
+
+            {pub.length > 0 && (
+              <section className="mt-6 rounded-xl border border-line bg-white px-5 py-5" id="publicVendors">
+                <h2 className="text-[17px] font-bold">Who else makes low-voltage switchgear? Real companies, from their own websites</h2>
+                <p className="mt-1 text-[14px] text-slate">Discovery leads for a real project, not part of the synthetic case: each is a real manufacturer with a sentence quoted from its own page. No prices, lead times or qualification; none has been contacted. Pre-qualification with evidence comes first.</p>
+                <ol className="mt-3 space-y-2.5">
+                  {pub.slice(0, 5).map((v: Obj) => (
+                    <li key={v.id} className="text-[14.5px] leading-snug">
+                      <a className="font-bold text-teal hover:underline" href={v.url} target="_blank" rel="noreferrer">{v.name}</a>
+                      <span className="text-ink2"> — “{v.quote}”</span>
+                      <span className="ml-1 text-[12.5px] text-slate">{v.quote_check === 'script' ? '(quote found on the page)' : '(read by hand: the site blocks scripts)'}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-2 text-[12.5px] text-slate">Top {Math.min(5, pub.length)} of {pub.length}, ranked only by what each quote says (e.g. “data centre”, “low voltage switchgear”). Retrieved 8 Dec 2026. The full list is under Procurement → Suppliers in the review dashboard.</p>
+              </section>
+            )}
 
             <section className="mt-6 rounded-xl border border-line bg-white px-5 py-5">
               <h2 className="text-[17px] font-bold">See an agent take it through every gate</h2>

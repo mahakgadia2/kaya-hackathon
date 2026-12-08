@@ -48,3 +48,15 @@ def test_opt_in_ranks_by_what_the_quote_says_and_filters_by_class():
     both = product_svc.discover_vendors([], include_public=True).result["public_vendors"]
     assert {v["equipment_class"] for v in both} == {"centrifugal_pump", "lv_switchgear"}
     assert product_svc.discover_vendors([], include_public=True).result == product_svc.discover_vendors([], include_public=True).result
+
+
+def test_public_vendors_api_matches_the_service():
+    from fastapi.testclient import TestClient
+    from equiva import config, db
+    config.GEMINI_API_KEY = ""
+    db.set_engine(db.get_engine("sqlite://"))
+    from equiva.api.main import app
+    c = TestClient(app)
+    r = c.get("/api/vendors/public?equipment_class=lv_switchgear")
+    assert r.status_code == 200
+    assert [v["id"] for v in r.json()] == [v["id"] for v in product_svc.public_vendor_candidates("lv_switchgear")]

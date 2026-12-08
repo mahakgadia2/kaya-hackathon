@@ -158,6 +158,38 @@ export function Vendors() {
           ])} />
         ) : <Empty>No suppliers on file.</Empty>}
       </Card>
+      <PublicVendors />
     </>
+  )
+}
+
+/* T4: real manufacturers from cited public pages (GET /api/vendors/public). Discovery leads only. */
+export function PublicVendors({ equipmentClass, limit }: { equipmentClass?: string; limit?: number }) {
+  const { call } = useReview()
+  const [cls, setCls] = useState(equipmentClass ?? 'centrifugal_pump')
+  const [vs, setVs] = useState<Obj[] | null>(null)
+  useEffect(() => { call<Obj[]>(`/api/vendors/public?equipment_class=${cls}`).then(setVs).catch(() => setVs([])) }, [cls]) // eslint-disable-line react-hooks/exhaustive-deps
+  const rows = (vs ?? []).slice(0, limit ?? 99)
+  return (
+    <Card title="Real manufacturers, from their own websites"
+      note="Discovery leads, not suppliers: each company is real, with a page on its own site and a sentence quoted from it. Nothing here is a price, a lead time or a qualification, and none of them has been contacted. Pre-qualification with evidence comes before any quote request."
+      right={!equipmentClass && (
+        <div className="flex rounded-lg border border-line p-0.5 text-[13.5px]">
+          {[['centrifugal_pump', 'Pumps'], ['lv_switchgear', 'Switchgear']].map(([k, l]) => (
+            <button key={k} type="button" onClick={() => setCls(k)} className={`rounded-md px-3 py-1 font-semibold ${cls === k ? 'bg-teal text-white' : 'text-ink2'}`}>{l}</button>
+          ))}
+        </div>
+      )}>
+      {!vs ? <p className="text-slate">Loading…</p> : rows.length ? (
+        <Table head={['#', 'Company', 'What its own page says', 'Checked']} rows={rows.map((v) => [
+          v.rank,
+          <><a className="font-bold text-teal hover:underline" href={v.url} target="_blank" rel="noreferrer">{v.name}</a>
+            <div className="text-[12.5px] text-slate">{String(v.role).replaceAll('_', ' ')}</div></>,
+          <span className="text-[14px] text-ink2">“{v.quote}”{v.note && <div className="mt-0.5 text-[12.5px] text-slate">{v.note}</div>}</span>,
+          v.quote_check === 'script' ? <Word tone="pass">Quote found on the page</Word> : <Word tone="unk">Read by hand (site blocks scripts)</Word>,
+        ])} />
+      ) : <Empty>No public companies recorded for this equipment class.</Empty>}
+      <p className="mt-2 text-[12.5px] text-slate">Retrieved 8 Dec 2026. Ranked only by the words in each quote (e.g. “chilled water”, “data centre”, “low voltage switchgear”). Being listed is not an endorsement.</p>
+    </Card>
   )
 }

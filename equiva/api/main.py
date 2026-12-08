@@ -429,6 +429,14 @@ def supplier_event(case_id: str, body: EventIn):
     return o.push_supplier_event(case_id, body.rfq_id, body.trigger)
 
 
+@app.get("/api/vendors/public")
+def vendors_public(equipment_class: Optional[str] = None):
+    """T4: real manufacturers from cited public pages (data/vendors_public.json), ranked by what each quote says.
+    Discovery leads only: no prices, lead times or qualification."""
+    from equiva.services.product_svc import public_vendor_candidates
+    return public_vendor_candidates(equipment_class)
+
+
 @app.get("/api/vendors")
 def vendors():
     with db.session() as s:
