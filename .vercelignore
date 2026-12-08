@@ -1,0 +1,14 @@
+# Never upload secrets, local databases or environments to Vercel
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+.venv/
+__pycache__/
+.pytest_cache/
+uploads/
+out/
+*.log
+tests/
+web/node_modules/

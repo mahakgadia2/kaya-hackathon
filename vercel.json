@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{equiva,frontend,data,.llm_cache}/**",
+      "maxDuration": 60
+    }
+  }
+}

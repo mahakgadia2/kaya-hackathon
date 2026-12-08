@@ -23,6 +23,8 @@ to Amber, and the `scripts/amber_standin.py` agent is a labelled stand-in, not A
 - The agent chat is at `/app/chat`; the review dashboard is at `/index.html` (follow the yellow guide box).
 - It runs with no API key, replaying recorded Gemini outputs.
 - It is on free hosting: the first visit after a quiet spell takes about 50 s to wake.
+- The same app also runs on Vercel: https://equiva-kaya.vercel.app (same paths). Steps you take there are kept per
+  instance and can reset; uploading your own files needs the Render site or a local run.
 
 **Run it (Windows, Python 3.12, no API key needed):**
 

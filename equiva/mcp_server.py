@@ -109,6 +109,9 @@ def stdio_server_params():
 
     from equiva.config import REPO_ROOT
     env = get_default_environment() | {k: v for k, v in os.environ.items() if k.startswith(("GEMINI_", "EQUIVA_"))}
+    # The child imports what the parent imports. Where packages are reachable only through the parent's sys.path
+    # (Vercel's Python runtime), the minimal environment alone would leave the child without `mcp`.
+    env["PYTHONPATH"] = os.pathsep.join(p for p in sys.path if p)
     return StdioServerParameters(command=sys.executable, args=["-m", "equiva.mcp_server"], cwd=str(REPO_ROOT), env=env)
 
 

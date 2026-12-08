@@ -17,6 +17,10 @@ source page. Missing data stays UNKNOWN, and UNKNOWN never passes.
   [SYNTHETIC]. A, B and C are screened live (deterministic, no model); B, the fastest quote, fails because its
   80 %-rated main breaker would carry 2187.5 A against 2000 A with one feed out.
 - The site runs with no API key: language steps replay recorded model outputs, labelled as recorded.
+- The same app also runs on Vercel, with the same paths: https://equiva-kaya.vercel.app (for example
+  `/app/chat`, `/app/review`, `/app/switchgear`). Each Vercel instance keeps its own copy of the demo case, so the
+  steps you take can reset when Vercel recycles an instance. Uploading your own files needs the Render site or a
+  local run.
 
 ## 2. Run it (3 minutes, Windows, Python 3.12, no key needed)
 
