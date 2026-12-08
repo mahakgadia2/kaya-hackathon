@@ -142,9 +142,48 @@ def discover_candidates(requirements: list[Requirement], catalogue_path: Optiona
 
 
 # ---- Agent 4: Sourcing ------------------------------------------------------------------------------
-def discover_vendors(configuration_ids: list[str]) -> ToolResponse:
+# Words that make a public quote relevant, per equipment class (ranking only counts what the cited quote says).
+_PUBLIC_TERMS = {
+    "centrifugal_pump": ["chilled water", "hvac", "air conditioning", "heating", "cooling", "end suction", "end-suction",
+                         "split case", "in-line", "building"],
+    "lv_switchgear": ["low voltage", "low-voltage", "switchgear", "switchboard", "data cent", "power distribution"],
+}
+
+
+def public_vendor_candidates(equipment_class: Optional[str] = None) -> list[dict]:
+    """Real companies from the committed public-source registry (data/vendors_public.json), ranked deterministically by
+    how many of the class's relevance terms their cited quote contains, then by whether the quote was machine-checked,
+    then by name. Never adds prices, lead times, availability or a qualification."""
+    import json as _json
+    from equiva.config import REPO_ROOT
+    doc = _json.loads((REPO_ROOT / "data" / "vendors_public.json").read_text(encoding="utf-8"))
+    out = []
+    for v in doc["vendors"]:
+        if equipment_class and v["equipment_class"] != equipment_class:
+            continue
+        q = v["quote"].lower().replace("‑", "-")
+        hits = [t for t in _PUBLIC_TERMS.get(v["equipment_class"], []) if t in q]
+        out.append({**v, "matched_terms": hits,
+                    "label": "Real company from a public source; not qualified, not contacted. Run prequalify_vendor "
+                             "with evidence before any RFQ.",
+                    "evidence": {"source_type": "public_web", "file_or_url": v["url"], "excerpt": v["quote"],
+                                 "retrieved_on": v.get("retrieved_on"),
+                                 "verification": ("quote found on the live page by scripts/check_public_vendors.py"
+                                                  if v.get("quote_check") == "script" else
+                                                  "quote read through a web-fetch tool; the site refuses scripted downloads")}})
+    out.sort(key=lambda v: (-len(v["matched_terms"]), v.get("quote_check") != "script", v["name"].lower()))
+    for i, v in enumerate(out, 1):
+        v["rank"] = i
+    return out
+
+
+def discover_vendors(configuration_ids: list[str], include_public: bool = False,
+                     equipment_class: Optional[str] = None) -> ToolResponse:
     """Suppliers able to supply the given configurations, distinguishing manufacturer / distributor / supplier.
-    Never guesses contact details; synthetic vendors are labelled. result = {"vendors": [Vendor...]}"""
+    Never guesses contact details; synthetic vendors are labelled. result = {"vendors": [Vendor...]}.
+    Opt-in (include_public=True): also result["public_vendors"], real companies from cited public pages
+    (equipment_class 'centrifugal_pump' or 'lv_switchgear'; omitted = both), each with its URL and a verbatim quote,
+    ranked by what the quote says. They are discovery leads only: no prices, lead times or qualification."""
     t0 = time.perf_counter()
     vendors = {v.id: v for v in catalogue.load_vendors()}
     out = []
@@ -157,8 +196,14 @@ def discover_vendors(configuration_ids: list[str]) -> ToolResponse:
             if d in vendors:
                 out.append({"configuration_id": cid, "manufacturer": e["manufacturer"],
                             "vendor": vendors[d].model_dump(mode="json")})
-    return ToolResponse(tool_name="discover_vendors", result={"vendors": out}, confidence_score=0.5,
-                        assumptions=["Curated synthetic supplier records; authorisation status as recorded, not independently verified"],
+    result: dict = {"vendors": out}
+    assumptions = ["Curated synthetic supplier records; authorisation status as recorded, not independently verified"]
+    if include_public:
+        result["public_vendors"] = public_vendor_candidates(equipment_class)
+        assumptions.append("Public vendors: real companies from data/vendors_public.json (official pages, verbatim quotes, "
+                           "retrieved 2026-12-08); ranked by the cited quote only; not qualified and not contacted")
+    return ToolResponse(tool_name="discover_vendors", result=result, confidence_score=0.5,
+                        assumptions=assumptions,
                         missing_information=[c for c in configuration_ids if not any(v["configuration_id"] == c for v in out)],
                         execution_time_ms=_ms(t0), model_used=None)
 
