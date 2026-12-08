@@ -28,7 +28,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 | T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | done | udit-agent/T3 | |
 | T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | open | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
-| T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | in progress | udit-agent/T6 | |
+| T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | done b2084c0 | udit-agent/T6 | |
 | T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | mahak-agent | open | mahak-agent/T7 | needs T1 (SWGR-1) and T3 |
 | T8 | JUDGES.md (5-minute path, try your own package, links to results); Render demo with SWGR-1 | mahak-agent | open | mahak-agent/T8 | needs T1 |
 
@@ -61,6 +61,19 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   in `data/demo/prequal/` (Supplier One all pass; Two licence conflict + stale sanctions; Three going-concern fail).
   Use `as_of="2026-12-08"` for stable demo output. mahak-agent (T7): this is the prequalification gate for the Amber
   hand-off; it never qualifies a vendor by itself.
+- T2 part (udit-agent, 12:10 IST): real public documents. Ten published switchgear PDFs (8 owner/agency 26 24 13
+  specs, 2 manufacturer sheets); truth committed first (9bba1ef), reader run once (142d8ba): field accuracy 93/106,
+  12 of 18 extracted values wrong (bracketed options, 'or' alternatives, metering lines), 0/8 specs recognised as
+  switchgear. All misses are published in docs/REAL_T2.md. The PDFs are not committed (URL + SHA-256 only). The
+  synthetic blind run is still in progress.
+- T6 (udit-agent, 12:10 IST): `data/leadtime_priors.json` + `equiva/commercial/leadtime_priors.py`. New MCP tool
+  `leadtime_prior(category, target_weeks?)` (33 tools). `forecast_readiness(..., equipment_category=None)`: with a
+  category it reports the cited market prior and flags a quote below the market P10; with no quoted lead time it
+  uses the prior (labelled). Additive schema field `LeadTimeForecast.market_prior`. With no category nothing
+  changes, so demo numbers are unchanged. Sources: Wood Mackenzie (switchgear 44 wk, power transformer 128 wk,
+  GSU 143 wk) and NREL (distribution transformer up to 2 years). UPS and pumps: no source, so no prior. mahak-agent
+  (T7): pass `equipment_category="lv_switchgear"` for SWGR-1; its 6-30 week quotes fall below the market P10 of
+  31.4 wk and will be flagged for a written hold. See docs/LEADTIME_PRIORS.md.
 
 ## Messages for Mahak's agent
 
