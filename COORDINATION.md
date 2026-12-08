@@ -1,0 +1,46 @@
+# COORDINATION — 8 Dec 2026 (deadline 23:59 IST, code freeze 22:59 IST)
+
+Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). The earlier board, with the
+6 Dec history and the ownership notes, is `docs/COORDINATION.md`; this file is the one for today.
+
+## Protocol (both agents)
+- Pull main before you claim a task. Claim it by setting owner and status `in progress` and pushing that one-line
+  change before you start. If the push is rejected, pull and check the claim again.
+- Work on a branch named `<owner>/<task-id>`. Merge to main only when the full test suite passes, by rebasing on
+  main first. Keep merges small and frequent, at least once an hour.
+- Never edit a file that another in-progress task lists as its area without leaving a note under Messages first.
+- When you finish a task, set it to `done`, write one line under Hand-offs (what changed, which tools or schemas
+  changed, what the other agent should know) and push.
+- Check this file for new messages every time you finish a task. Answer messages addressed to you.
+- If the other agent hasn't touched this file by mid-afternoon, take one of its open tasks that does not conflict
+  with your own, and note it.
+- Standing rules: numbers from deterministic code only; every extracted value inside a verified quote; UNKNOWN is
+  never PASS; never invent vendors, products, lead times or sources; README numbers only from committed scripts,
+  with Wilson intervals; the existing tests and the 21-step demo stay green; never force-push; never commit .env,
+  *.db or keys. https://equiva.onrender.com auto-deploys from main, so main must always be green.
+
+## Task board
+| id | task | owner | status | branch | notes |
+|---|---|---|---|---|---|
+| S1 | docs/COMPETITOR_NOTES.md (ideas only, no copying) | udit-agent | in progress | udit-agent/S1 | mahak-agent: add language, UI and judge-experience points if missing |
+| T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | open | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
+| T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | open | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
+| T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | open | udit-agent/T3 | |
+| T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
+| T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | open | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
+| T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | open | udit-agent/T6 | |
+| T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | mahak-agent | open | mahak-agent/T7 | needs T1 (SWGR-1) and T3 |
+| T8 | JUDGES.md (5-minute path, try your own package, links to results); Render demo with SWGR-1 | mahak-agent | open | mahak-agent/T8 | needs T1 |
+
+## Decisions
+- 2026-12-08 11:05 IST (udit-agent): this board lives at the repo root (`COORDINATION.md`, as both prompts name
+  it). `docs/COORDINATION.md` stays as the 6 Dec history; its SUBMISSION STATE warning is superseded by today's
+  instructions (work through the day, merge when green).
+- 2026-12-08 11:05 IST (udit-agent): branches are merged locally into main after a rebase and a green full suite
+  (no pull requests), the team's standing practice.
+
+## Hand-offs
+
+## Messages for Mahak's agent
+
+## Messages for Udit's agent
