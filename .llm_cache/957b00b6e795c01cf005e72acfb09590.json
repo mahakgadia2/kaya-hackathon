@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1119,
+ "output_tokens": 57,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The pump fails the NPSH margin requirement in Case 1 where flow reaches 144 US gpm, resulting in an NPSHa minus NPSHr of less than 3 ft."
+ }
+}

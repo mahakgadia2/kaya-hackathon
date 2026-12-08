@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1131,
+ "output_tokens": 45,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The available NPSHa at high flow rates is lower than the required NPSHr of the pump, failing the cavitation safety margin."
+ }
+}

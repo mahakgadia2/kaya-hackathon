@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1138,
+ "output_tokens": 111,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The pump flow in Case 1 reaches 196 m3/h, which exceeds the published maximum flow range of 210 m3/h at the upper end, but more importantly, the required flow range for Case 1 is 196 m3/h to 240 m3/h and the pump curve terminates at 210 m3/h, failing to cover the required operating range."
+ }
+}

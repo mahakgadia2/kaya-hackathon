@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1136,
+ "output_tokens": 59,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The published performance range restricts maximum flow to 126 m3/h, failing to meet the required flow range up to 144 m3/h in Case 1."
+ }
+}

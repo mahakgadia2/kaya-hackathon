@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1132,
+ "output_tokens": 57,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump has a 5 hp motor while the specification requires a maximum motor rating of 15 hp, and the pump operates outside the specified design head of 70 ft across the required flow ranges."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1127,
+ "output_tokens": 59,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The published performance range of the pump ends at 31.5 L/s, which fails to meet the required flow range up to 36 L/s in Case 1."
+ }
+}

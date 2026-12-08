@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1128,
+ "output_tokens": 61,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The available NPSH of approximately 13.8 m minus the required NPSH of up to 15.96 m in Case 1 fails to provide the required 1 m margin."
+ }
+}

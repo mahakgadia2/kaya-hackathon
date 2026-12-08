@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1142,
+ "output_tokens": 62,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The available NPSHa of approximately 17 m minus the pump NPSHr of 16.1 m at the design flow rate fails to meet the mandatory margin of at least 1.5 m."
+ }
+}

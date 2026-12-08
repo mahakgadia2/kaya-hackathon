@@ -60,6 +60,15 @@ recorded verdicts would have been quota artefacts. It wrote no results file. Its
 - Equiva's own pump language steps use `gemini-3.5-flash`, the model configured for Equiva. They run after that
   model's free quota resets (13:30 IST); cases it cannot cover are recorded as not run.
 
+**Amendment 4, 14:05 IST, after the pump part and before any scoring or reveal.** The pump part ran from 13:32 to
+14:03 IST on commit `0bc79be` (Equiva on `gemini-3.5-flash`, baseline on `gemini-3.5-flash-lite`):
+- 53 live model calls and 36 cached. Q1-1 to Q2-5 replayed Equiva's outputs recorded in the first attempt, as
+  planned.
+- One Equiva call failed (Q6-3, ERROR). That case is recorded as not run and is not scored as Equiva's answer.
+- All 30 baseline calls answered.
+- Nothing under `equiva/` changed between the switchgear parts and this run. `0bc79be` differs from `ad76756` in
+  docs, the board, the new scorer `scripts/score_blind_t2.py` and one demo-client argument.
+
 Honest limits, stated up front: the same agent wrote the generator and the code under test, so "unseen" means
 written after the code was frozen, not written by a stranger. The pump cases need a live model to read the
 documents; the switchgear cases use a rule-based reader and no model.

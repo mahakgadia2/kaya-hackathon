@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1138,
+ "output_tokens": 46,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The required NPSHa is less than the required NPSHr plus the mandatory 1.5 m margin in operating Case 1."
+ }
+}

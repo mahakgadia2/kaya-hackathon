@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1124,
+ "output_tokens": 51,
+ "parsed": {
+  "label": "INSUFFICIENT_EVIDENCE",
+  "reason": "The supplier datasheet does not provide NPSHr values across the entire flow range, making it impossible to verify the required margin in Case 1."
+ }
+}

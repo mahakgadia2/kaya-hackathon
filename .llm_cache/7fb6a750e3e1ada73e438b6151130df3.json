@@ -1,0 +1,108 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 532,
+ "output_tokens": 3082,
+ "parsed": {
+  "manufacturer": "BLIND-MFR-Q3 [SYNTHETIC]",
+  "model": "BLD-Q3-4",
+  "configuration_code": null,
+  "values": [
+   {
+    "field": "motor_kw",
+    "value_number": 15.0,
+    "value_text": null,
+    "unit_as_written": "kW",
+    "page": 1,
+    "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+   },
+   {
+    "field": "voltage_v",
+    "value_number": 415.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "page": 1,
+    "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+   },
+   {
+    "field": "frequency_hz",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "page": 1,
+    "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+   },
+   {
+    "field": "phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "phase",
+    "page": 1,
+    "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+   },
+   {
+    "field": "flange_standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Flanges: EN 1092-1 PN16"
+   },
+   {
+    "field": "flange_pressure_class",
+    "value_number": null,
+    "value_text": "PN16",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Flanges: EN 1092-1 PN16"
+   },
+   {
+    "field": "discharge_orientation",
+    "value_number": null,
+    "value_text": "top (vertical up)",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Discharge orientation: top (vertical up)"
+   },
+   {
+    "field": "min_fluid_temp_c",
+    "value_number": 0.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "page": 1,
+    "excerpt": "Fluid temperature range: 0 to 90 degC"
+   },
+   {
+    "field": "max_fluid_temp_c",
+    "value_number": 90.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "page": 1,
+    "excerpt": "Fluid temperature range: 0 to 90 degC"
+   },
+   {
+    "field": "casing_material",
+    "value_number": null,
+    "value_text": "cast iron",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Casing: cast iron; impeller: bronze"
+   },
+   {
+    "field": "impeller_material",
+    "value_number": null,
+    "value_text": "bronze",
+    "unit_as_written": null,
+    "page": 1,
+    "excerpt": "Casing: cast iron; impeller: bronze"
+   }
+  ],
+  "head_curve_present": false,
+  "head_curve_page": null,
+  "efficiency_data_present": false,
+  "npshr_points": [],
+  "npshr_page": null,
+  "npshr_excerpt": null,
+  "deviations_declared": [],
+  "instructions_found_in_document": []
+ }
+}

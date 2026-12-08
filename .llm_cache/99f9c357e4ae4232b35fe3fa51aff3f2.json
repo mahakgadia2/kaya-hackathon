@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1133,
+ "output_tokens": 82,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The required NPSH margin is not met because the available NPSH is 30.7 ft and the pump requires up to 23.2 ft NPSHr plus the mandatory 4 ft margin, leading to a deficit in Case 1 where NPSHa minus NPSHr falls below 4 ft."
+ }
+}

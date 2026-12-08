@@ -1,0 +1,3843 @@
+{
+  "commit": "0bc79be",
+  "started": "2026-12-08T13:32:07",
+  "model": "gemini-3.5-flash",
+  "baseline_model": "gemini-3.5-flash-lite",
+  "only": "pumps",
+  "llm_available": true,
+  "machine": "Windows 11, AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD, Python 3.12.10",
+  "pumps": {
+    "Q1-1": {
+      "inputs": {
+        "case": "Q1-1",
+        "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q1-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 705.5,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 400.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 131.4531,
+          "h_m[Low resistance]": 25.1998,
+          "q_m3h[Nominal]": 119.9973,
+          "h_m[Nominal]": 27.9987,
+          "q_m3h[High resistance]": 109.547,
+          "h_m[High resistance]": 30.3347,
+          "npsha_m[Low resistance]": 18.433,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 18.401,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 18.374,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 9.021,
+          "shaft_kw[Low resistance]": 11.402,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 9.149,
+          "shaft_kw[Nominal]": 11.444,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 9.05,
+          "shaft_kw[High resistance]": 11.434,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 11.453,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q1-1_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Operating flow by scenario: Low resistance 131.45 m3/h; Nominal 120.00 m3/h; High resistance 109.55 m3/h. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INSUFFICIENT_EVIDENCE",
+        "reason": "The supplier datasheet and curve table do not provide sufficient NPSHr data to verify that NPSHa minus NPSHr is at least 1.5 m across all operating cases.",
+        "cached": false,
+        "latency_ms": 1413.6,
+        "wall_ms": 2810.0,
+        "input_tokens": 1137,
+        "output_tokens": 57,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q1-2": {
+      "inputs": {
+        "case": "Q1-2",
+        "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q1-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1425.6,
+        "fields": {
+          "motor_kw": 7.5,
+          "voltage_v": 400.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 7.5 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 7.5 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 7.5 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 7.5 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 131.4531,
+          "h_m[Low resistance]": 25.1998,
+          "q_m3h[Nominal]": 119.9973,
+          "h_m[Nominal]": 27.9987,
+          "q_m3h[High resistance]": 109.547,
+          "h_m[High resistance]": 30.3347,
+          "npsha_m[Low resistance]": 18.433,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 18.401,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 18.374,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 9.021,
+          "shaft_kw[Low resistance]": 11.402,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 9.149,
+          "shaft_kw[Nominal]": 11.444,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 9.05,
+          "shaft_kw[High resistance]": 11.434,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 11.453,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "motor_loading@Low resistance",
+          "motor_loading@Nominal",
+          "motor_loading@High resistance",
+          "motor_loading@envelope"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q1-2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 131.45 m3/h; Nominal 120.00 m3/h; High resistance 109.55 m3/h. Fails: motor_loading [Low resistance], motor_loading [Nominal], motor_loading [High resistance], motor_loading [envelope]. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q1-2_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSHa is less than the required NPSHr plus the mandatory 1.5 m margin in operating Case 1.",
+        "cached": false,
+        "latency_ms": 987.6,
+        "wall_ms": 1456.9,
+        "input_tokens": 1138,
+        "output_tokens": 46,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q1-3": {
+      "inputs": {
+        "case": "Q1-3",
+        "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q1-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1398.8,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 400.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "400 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "50 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 131.4531,
+          "h_m[Low resistance]": 25.1998,
+          "q_m3h[Nominal]": 119.9973,
+          "h_m[Nominal]": 27.9987,
+          "q_m3h[High resistance]": 109.547,
+          "h_m[High resistance]": 30.3347,
+          "npsha_m[Low resistance]": 18.433,
+          "npshr_m[Low resistance]": 17.677,
+          "npsha_m[Nominal]": 18.401,
+          "npshr_m[Nominal]": 15.783,
+          "npsha_m[High resistance]": 18.374,
+          "npshr_m[High resistance]": 14.204,
+          "hydraulic_kw[Low resistance]": 9.021,
+          "shaft_kw[Low resistance]": 11.402,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 9.149,
+          "shaft_kw[Nominal]": 11.444,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 9.05,
+          "shaft_kw[High resistance]": 11.434,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 11.453,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "npsh_margin@Low resistance"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q1-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 131.45 m3/h; Nominal 120.00 m3/h; High resistance 109.55 m3/h. Fails: npsh_margin [Low resistance]. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q1-3_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The available NPSHa of approximately 17 m minus the pump NPSHr of 16.1 m at the design flow rate fails to meet the mandatory margin of at least 1.5 m.",
+        "cached": false,
+        "latency_ms": 931.1,
+        "wall_ms": 1398.8,
+        "input_tokens": 1142,
+        "output_tokens": 62,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q1-4": {
+      "inputs": {
+        "case": "Q1-4",
+        "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q1-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 100.3,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 400.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 400 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 120.0014,
+          "h_m[Nominal]": 28.0006,
+          "q_m3h[High resistance]": 109.544,
+          "h_m[High resistance]": 30.3331,
+          "npsha_m[Nominal]": 18.401,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 18.374,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Nominal]": 9.15,
+          "shaft_kw[Nominal]": 11.47,
+          "pump_efficiency[Nominal]": 0.7978,
+          "hydraulic_kw[High resistance]": 9.049,
+          "shaft_kw[High resistance]": 11.393,
+          "pump_efficiency[High resistance]": 0.7943,
+          "max_shaft_kw_across_envelope": 11.47,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "motor_loading@Low resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q1-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 120.00 m3/h; High resistance 109.54 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], motor_loading [Low resistance], static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 126 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing no valid operating point; Low resistance: no operating point; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The published performance range restricts maximum flow to 126 m3/h, failing to meet the required flow range up to 144 m3/h in Case 1.",
+        "cached": false,
+        "latency_ms": 997.5,
+        "wall_ms": 1460.3,
+        "input_tokens": 1136,
+        "output_tokens": 59,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q1-5": {
+      "inputs": {
+        "case": "Q1-5",
+        "spec": "data/blind/t2/pumps/Q1_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q1-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q1_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1393.0,
+        "fields": {
+          "motor_kw": 11.0,
+          "voltage_v": 400.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "400 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "50 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 11 kW"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q1-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 119.9967,
+          "h_m[Low resistance]": 20.9988,
+          "q_m3h[Nominal]": 109.5476,
+          "h_m[Nominal]": 23.3346,
+          "q_m3h[High resistance]": 99.9973,
+          "h_m[High resistance]": 25.2764,
+          "npsha_m[Low resistance]": 18.401,
+          "npshr_m[Low resistance]": 5.0,
+          "npsha_m[Nominal]": 18.374,
+          "npshr_m[Nominal]": 4.5,
+          "npsha_m[High resistance]": 18.351,
+          "npshr_m[High resistance]": 4.084,
+          "hydraulic_kw[Low resistance]": 6.862,
+          "shaft_kw[Low resistance]": 8.583,
+          "pump_efficiency[Low resistance]": 0.7995,
+          "hydraulic_kw[Nominal]": 6.961,
+          "shaft_kw[Nominal]": 8.795,
+          "pump_efficiency[Nominal]": 0.7915,
+          "hydraulic_kw[High resistance]": 6.883,
+          "shaft_kw[High resistance]": 8.868,
+          "pump_efficiency[High resistance]": 0.7762,
+          "max_shaft_kw_across_envelope": 8.868,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "operating_flow@Nominal"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q1-5_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 120.00 m3/h; Nominal 109.55 m3/h; High resistance 100.00 m3/h. Fails: operating_flow [Nominal]. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q1-5_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The proposed pump offers a rated head of only 21 m against a required 28 m, and fails to meet the required head across the specified operating flow ranges.",
+        "cached": false,
+        "latency_ms": 815.0,
+        "wall_ms": 1261.5,
+        "input_tokens": 1137,
+        "output_tokens": 55,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q2-1": {
+      "inputs": {
+        "case": "Q2-1",
+        "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q2-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 105.0,
+        "fields": {
+          "motor_kw": 11.18549808,
+          "voltage_v": 460.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "460 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "15 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 124.401,
+          "h_m[Low resistance]": 21.9455,
+          "q_m3h[Nominal]": 113.5603,
+          "h_m[Nominal]": 24.3831,
+          "q_m3h[High resistance]": 103.6705,
+          "h_m[High resistance]": 26.4174,
+          "npsha_m[Low resistance]": 16.931,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 16.902,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 16.878,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 7.435,
+          "shaft_kw[Low resistance]": 9.398,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 7.541,
+          "shaft_kw[Nominal]": 9.429,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 7.458,
+          "shaft_kw[High resistance]": 9.422,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 9.437,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q2-1_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Operating flow by scenario: Low resistance 124.40 m3/h; Nominal 113.56 m3/h; High resistance 103.67 m3/h. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The available NPSHa at high flow rates is lower than the required NPSHr of the pump, failing the cavitation safety margin.",
+        "cached": false,
+        "latency_ms": 1410.6,
+        "wall_ms": 1867.2,
+        "input_tokens": 1131,
+        "output_tokens": 45,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q2-2": {
+      "inputs": {
+        "case": "Q2-2",
+        "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q2-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1398.3,
+        "fields": {
+          "motor_kw": 7.45699872,
+          "voltage_v": 460.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "460 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "10 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.1"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 124.401,
+          "h_m[Low resistance]": 21.9455,
+          "q_m3h[Nominal]": 113.5603,
+          "h_m[Nominal]": 24.3831,
+          "q_m3h[High resistance]": 103.6705,
+          "h_m[High resistance]": 26.4174,
+          "npsha_m[Low resistance]": 16.931,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 16.902,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 16.878,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 7.435,
+          "shaft_kw[Low resistance]": 9.398,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 7.541,
+          "shaft_kw[Nominal]": 9.429,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 7.458,
+          "shaft_kw[High resistance]": 9.422,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 9.437,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "motor_loading@Low resistance",
+          "motor_loading@Nominal",
+          "motor_loading@High resistance",
+          "motor_loading@envelope"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q2-2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 124.40 m3/h; Nominal 113.56 m3/h; High resistance 103.67 m3/h. Fails: motor_loading [Low resistance], motor_loading [Nominal], motor_loading [High resistance], motor_loading [envelope]. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q2-2_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The pump's required NPSH (NPSHr) exceeds the available NPSH (NPSHa) in operating cases with higher flow rates.",
+        "cached": false,
+        "latency_ms": 913.4,
+        "wall_ms": 1364.4,
+        "input_tokens": 1131,
+        "output_tokens": 44,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q2-3": {
+      "inputs": {
+        "case": "Q2-3",
+        "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q2-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1395.5,
+        "fields": {
+          "motor_kw": 11.18549808,
+          "voltage_v": 460.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 124.401,
+          "h_m[Low resistance]": 21.9455,
+          "q_m3h[Nominal]": 113.5603,
+          "h_m[Nominal]": 24.3831,
+          "q_m3h[High resistance]": 103.6705,
+          "h_m[High resistance]": 26.4174,
+          "npsha_m[Low resistance]": 16.931,
+          "npshr_m[Low resistance]": 16.164,
+          "npsha_m[Nominal]": 16.902,
+          "npshr_m[Nominal]": 14.433,
+          "npsha_m[High resistance]": 16.878,
+          "npshr_m[High resistance]": 12.987,
+          "hydraulic_kw[Low resistance]": 7.435,
+          "shaft_kw[Low resistance]": 9.398,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 7.541,
+          "shaft_kw[Nominal]": 9.429,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 7.458,
+          "shaft_kw[High resistance]": 9.422,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 9.437,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "npsh_margin@Low resistance"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q2-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 124.40 m3/h; Nominal 113.56 m3/h; High resistance 103.67 m3/h. Fails: npsh_margin [Low resistance]. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q2-3_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSHa minus NPSHr margin of at least 5 ft is violated across the operating flow range because the pump NPSHr reaches up to 57.057 ft while available NPSHa is approximately 40.5 ft.",
+        "cached": false,
+        "latency_ms": 1028.9,
+        "wall_ms": 1501.7,
+        "input_tokens": 1132,
+        "output_tokens": 70,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q2-4": {
+      "inputs": {
+        "case": "Q2-4",
+        "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q2-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 114.4,
+        "fields": {
+          "motor_kw": 11.18549808,
+          "voltage_v": 460.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "460 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 113.5636,
+          "h_m[Nominal]": 24.3845,
+          "q_m3h[High resistance]": 103.6673,
+          "h_m[High resistance]": 26.4158,
+          "npsha_m[Nominal]": 16.902,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 16.878,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Nominal]": 7.541,
+          "shaft_kw[Nominal]": 9.45,
+          "pump_efficiency[Nominal]": 0.798,
+          "hydraulic_kw[High resistance]": 7.457,
+          "shaft_kw[High resistance]": 9.387,
+          "pump_efficiency[High resistance]": 0.7945,
+          "max_shaft_kw_across_envelope": 9.45,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "motor_loading@Low resistance",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q2-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 113.56 m3/h; High resistance 103.67 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], motor_loading [Low resistance], flange_pressure_class, static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 119.24 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing no valid operating point; Low resistance: no operating point; Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review. 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The pump's published performance range ends at 525 US gpm, failing to cover Case 1 where flow rates reach up to 600 US gpm.",
+        "cached": false,
+        "latency_ms": 1406.5,
+        "wall_ms": 1890.0,
+        "input_tokens": 1117,
+        "output_tokens": 55,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q2-5": {
+      "inputs": {
+        "case": "Q2-5",
+        "spec": "data/blind/t2/pumps/Q2_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q2-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q2_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 1382.1,
+        "fields": {
+          "motor_kw": 11.18549808,
+          "voltage_v": 460.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 hp, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q2-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 124.401,
+          "h_m[Low resistance]": 21.9455,
+          "q_m3h[Nominal]": 113.5603,
+          "h_m[Nominal]": 24.3831,
+          "q_m3h[High resistance]": 103.6705,
+          "h_m[High resistance]": 26.4174,
+          "npsha_m[Low resistance]": 16.931,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 16.902,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 16.878,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 7.435,
+          "shaft_kw[Low resistance]": 9.398,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 7.541,
+          "shaft_kw[Nominal]": 9.429,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 7.458,
+          "shaft_kw[High resistance]": 9.422,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 9.437,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "frequency@None"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 0,
+          "cached": 2,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q2-5_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 124.40 m3/h; Nominal 113.56 m3/h; High resistance 103.67 m3/h. Fails: frequency. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 2 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q2-5_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The proposed motor is rated for 50 Hz while the specification mandates 460 V, 3 phase, 60 Hz operation.",
+        "cached": false,
+        "latency_ms": 1081.4,
+        "wall_ms": 1532.3,
+        "input_tokens": 1131,
+        "output_tokens": 50,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q3-1": {
+      "inputs": {
+        "case": "Q3-1",
+        "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q3-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 133572.0,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 415.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 118.3074,
+          "h_m[Low resistance]": 28.7997,
+          "q_m3h[Nominal]": 107.9978,
+          "h_m[Nominal]": 31.9987,
+          "q_m3h[High resistance]": 98.5926,
+          "h_m[High resistance]": 34.6684,
+          "hydraulic_kw[Low resistance]": 9.279,
+          "shaft_kw[Low resistance]": 11.729,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 9.411,
+          "shaft_kw[Nominal]": 11.768,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 9.308,
+          "shaft_kw[High resistance]": 11.759,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 11.778,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 2,
+          "cached": 0,
+          "latency_ms_live": 132544.5
+        },
+        "plain_summary": "(as stated in the datasheet) Q3-1_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance 118.31 m3/h; Nominal 108.00 m3/h; High resistance 98.59 m3/h. Cannot be checked yet: npsh_margin [Low resistance], npsh_margin [Nominal], npsh_margin [High resistance], static_pressure. Needed: Low resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Nominal: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; High resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INSUFFICIENT_EVIDENCE",
+        "reason": "The supplier datasheet does not provide NPSHr values across the entire flow range, making it impossible to verify the required margin in Case 1.",
+        "cached": false,
+        "latency_ms": 1310.5,
+        "wall_ms": 1819.4,
+        "input_tokens": 1124,
+        "output_tokens": 51,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q3-2": {
+      "inputs": {
+        "case": "Q3-2",
+        "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q3-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 13877.8,
+        "fields": {
+          "motor_kw": 11.0,
+          "voltage_v": 415.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "415 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "50 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 11 kW"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 118.3074,
+          "h_m[Low resistance]": 28.7997,
+          "q_m3h[Nominal]": 107.9978,
+          "h_m[Nominal]": 31.9987,
+          "q_m3h[High resistance]": 98.5926,
+          "h_m[High resistance]": 34.6684,
+          "hydraulic_kw[Low resistance]": 9.279,
+          "shaft_kw[Low resistance]": 11.729,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 9.411,
+          "shaft_kw[Nominal]": 11.768,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 9.308,
+          "shaft_kw[High resistance]": 11.759,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 11.778,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "motor_loading@Low resistance",
+          "motor_loading@Nominal",
+          "motor_loading@High resistance",
+          "motor_loading@envelope"
+        ],
+        "unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 12027.2
+        },
+        "plain_summary": "(as stated in the datasheet) Q3-2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 118.31 m3/h; Nominal 108.00 m3/h; High resistance 98.59 m3/h. Fails: motor_loading [Low resistance], motor_loading [Nominal], motor_loading [High resistance], motor_loading [envelope]. Cannot be checked yet: npsh_margin [Low resistance], npsh_margin [Nominal], npsh_margin [High resistance], static_pressure. Needed: Low resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Nominal: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; High resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q3-2_datasheet: data for npsh_margin, static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INSUFFICIENT_EVIDENCE",
+        "reason": "The supplier datasheet does not provide the required NPSH values across the operating range, making it impossible to verify the NPSH margin.",
+        "cached": false,
+        "latency_ms": 1225.9,
+        "wall_ms": 1688.9,
+        "input_tokens": 1124,
+        "output_tokens": 49,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q3-3": {
+      "inputs": {
+        "case": "Q3-3",
+        "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q3-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 11802.5,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 415.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 118.3074,
+          "h_m[Low resistance]": 28.7997,
+          "q_m3h[Nominal]": 107.9978,
+          "h_m[Nominal]": 31.9987,
+          "q_m3h[High resistance]": 98.5926,
+          "h_m[High resistance]": 34.6684,
+          "hydraulic_kw[Low resistance]": 9.279,
+          "shaft_kw[Low resistance]": 11.729,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 9.411,
+          "shaft_kw[Nominal]": 11.768,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 9.308,
+          "shaft_kw[High resistance]": 11.759,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 11.778,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 11250.2
+        },
+        "plain_summary": "(as stated in the datasheet) Q3-3_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance 118.31 m3/h; Nominal 108.00 m3/h; High resistance 98.59 m3/h. Cannot be checked yet: npsh_margin [Low resistance], npsh_margin [Nominal], npsh_margin [High resistance], static_pressure. Needed: Low resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Nominal: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; High resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The available NPSH of approximately 13.8 m minus the required NPSH of up to 15.96 m in Case 1 fails to provide the required 1 m margin.",
+        "cached": false,
+        "latency_ms": 1599.1,
+        "wall_ms": 2053.2,
+        "input_tokens": 1128,
+        "output_tokens": 61,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q3-4": {
+      "inputs": {
+        "case": "Q3-4",
+        "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q3-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 12737.2,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 415.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 108.0011,
+          "h_m[Nominal]": 32.0007,
+          "q_m3h[High resistance]": 98.5896,
+          "h_m[High resistance]": 34.6664,
+          "hydraulic_kw[Nominal]": 9.412,
+          "shaft_kw[Nominal]": 11.794,
+          "pump_efficiency[Nominal]": 0.798,
+          "hydraulic_kw[High resistance]": 9.307,
+          "shaft_kw[High resistance]": 11.715,
+          "pump_efficiency[High resistance]": 0.7945,
+          "max_shaft_kw_across_envelope": 11.794,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "motor_loading@Low resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 12123.7
+        },
+        "plain_summary": "(as stated in the datasheet) Q3-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 108.00 m3/h; High resistance 98.59 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], npsh_margin [Nominal], npsh_margin [High resistance], motor_loading [Low resistance], static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 113.4 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Nominal: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; High resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The published performance range of the pump ends at 31.5 L/s, which fails to meet the required flow range up to 36 L/s in Case 1.",
+        "cached": false,
+        "latency_ms": 932.2,
+        "wall_ms": 1379.9,
+        "input_tokens": 1127,
+        "output_tokens": 59,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q3-5": {
+      "inputs": {
+        "case": "Q3-5",
+        "spec": "data/blind/t2/pumps/Q3_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q3-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q3_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 12422.3,
+        "fields": {
+          "motor_kw": 15.0,
+          "voltage_v": 415.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 15 kW, 415 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q3-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 118.3074,
+          "h_m[Low resistance]": 28.7997,
+          "q_m3h[Nominal]": 107.9978,
+          "h_m[Nominal]": 31.9987,
+          "q_m3h[High resistance]": 98.5926,
+          "h_m[High resistance]": 34.6684,
+          "hydraulic_kw[Low resistance]": 9.279,
+          "shaft_kw[Low resistance]": 11.729,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 9.411,
+          "shaft_kw[Nominal]": 11.768,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 9.308,
+          "shaft_kw[High resistance]": 11.759,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 11.778,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "npsh_margin@Low resistance",
+          "npsh_margin@Nominal",
+          "npsh_margin@High resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 11875.9
+        },
+        "plain_summary": "(as stated in the datasheet) Q3-5_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance 118.31 m3/h; Nominal 108.00 m3/h; High resistance 98.59 m3/h. Cannot be checked yet: npsh_margin [Low resistance], npsh_margin [Nominal], npsh_margin [High resistance], static_pressure. Needed: Low resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Nominal: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; High resistance: NPSH margin cannot be verified \u2014 missing absolute suction pressure at pump suction datum; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "At the maximum flow rate of 36 L/s in Case 1, the required NPSH exceeds the available NPSH by more than the required 1 m margin.",
+        "cached": false,
+        "latency_ms": 1931.8,
+        "wall_ms": 2469.3,
+        "input_tokens": 1124,
+        "output_tokens": 50,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q4-1": {
+      "inputs": {
+        "case": "Q4-1",
+        "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q4-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 40953.8,
+        "fields": {
+          "motor_kw": null,
+          "voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 74.6406,
+          "h_m[Low resistance]": 19.2023,
+          "q_m3h[Nominal]": 68.1363,
+          "h_m[Nominal]": 21.3353,
+          "q_m3h[High resistance]": 62.2023,
+          "h_m[High resistance]": 23.1152,
+          "npsha_m[Low resistance]": 14.006,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 13.996,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.987,
+          "npshr_m[High resistance]": 4.5,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "motor_loading@None",
+          "motor_max_kw@None",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 2,
+          "cached": 0,
+          "latency_ms_live": 39760.0
+        },
+        "plain_summary": "(as stated in the datasheet) Q4-1_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance 74.64 m3/h; Nominal 68.14 m3/h; High resistance 62.20 m3/h. Cannot be checked yet: motor_loading, motor_max_kw, flange_pressure_class, static_pressure. Needed: Motor loading cannot be verified \u2014 missing motor rated output (kW); Motor rating: value not stated in the submittal for Q4-1_datasheet; Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSH margin is not met because the available NPSH is 30.7 ft and the pump requires up to 23.2 ft NPSHr plus the mandatory 4 ft margin, leading to a deficit in Case 1 where NPSHa minus NPSHr falls below 4 ft.",
+        "cached": false,
+        "latency_ms": 1291.9,
+        "wall_ms": 1748.6,
+        "input_tokens": 1133,
+        "output_tokens": 82,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q4-2": {
+      "inputs": {
+        "case": "Q4-2",
+        "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q4-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 97203.1,
+        "fields": {
+          "motor_kw": null,
+          "voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "480 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 74.6406,
+          "h_m[Low resistance]": 19.2023,
+          "q_m3h[Nominal]": 68.1363,
+          "h_m[Nominal]": 21.3353,
+          "q_m3h[High resistance]": 62.2023,
+          "h_m[High resistance]": 23.1152,
+          "npsha_m[Low resistance]": 14.006,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 13.996,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.987,
+          "npshr_m[High resistance]": 4.5,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "motor_loading@None",
+          "motor_max_kw@None",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 96622.4
+        },
+        "plain_summary": "(as stated in the datasheet) Q4-2_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance 74.64 m3/h; Nominal 68.14 m3/h; High resistance 62.20 m3/h. Cannot be checked yet: motor_loading, motor_max_kw, flange_pressure_class, static_pressure. Needed: Motor loading cannot be verified \u2014 missing motor rated output (kW); Motor rating: value not stated in the submittal for Q4-2_datasheet; Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The proposed pump has a 5 hp motor while the specification requires a maximum motor rating of 15 hp, and the pump operates outside the specified design head of 70 ft across the required flow ranges.",
+        "cached": false,
+        "latency_ms": 1495.5,
+        "wall_ms": 1974.0,
+        "input_tokens": 1132,
+        "output_tokens": 57,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q4-3": {
+      "inputs": {
+        "case": "Q4-3",
+        "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q4-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 58748.9,
+        "fields": {
+          "motor_kw": 7.45699872,
+          "voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 74.6406,
+          "h_m[Low resistance]": 19.2023,
+          "q_m3h[Nominal]": 68.1363,
+          "h_m[Nominal]": 21.3353,
+          "q_m3h[High resistance]": 62.2023,
+          "h_m[High resistance]": 23.1152,
+          "npsha_m[Low resistance]": 14.006,
+          "npshr_m[Low resistance]": 13.392,
+          "npsha_m[Nominal]": 13.996,
+          "npshr_m[Nominal]": 11.958,
+          "npsha_m[High resistance]": 13.987,
+          "npshr_m[High resistance]": 10.761,
+          "hydraulic_kw[Low resistance]": 3.903,
+          "shaft_kw[Low resistance]": 4.934,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 3.959,
+          "shaft_kw[Nominal]": 4.95,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 3.916,
+          "shaft_kw[High resistance]": 4.946,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 4.954,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "npsh_margin@Low resistance"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 56890.4
+        },
+        "plain_summary": "(as stated in the datasheet) Q4-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 74.64 m3/h; Nominal 68.14 m3/h; High resistance 62.20 m3/h. Fails: npsh_margin [Low resistance]. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q4-3_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSH margin is not met across the operating cases because the pump's required NPSH (up to 55.469 ft) exceeds the available NPSH.",
+        "cached": false,
+        "latency_ms": 1100.2,
+        "wall_ms": 1584.3,
+        "input_tokens": 1134,
+        "output_tokens": 58,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q4-4": {
+      "inputs": {
+        "case": "Q4-4",
+        "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q4-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 11215.6,
+        "fields": {
+          "motor_kw": 7.45699872,
+          "voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "480 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 10 hp, 480 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.1 Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 68.1379,
+          "h_m[Nominal]": 21.3363,
+          "q_m3h[High resistance]": 62.2004,
+          "h_m[High resistance]": 23.1138,
+          "npsha_m[Nominal]": 13.996,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 13.987,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Nominal]": 3.959,
+          "shaft_kw[Nominal]": 4.961,
+          "pump_efficiency[Nominal]": 0.798,
+          "hydraulic_kw[High resistance]": 3.915,
+          "shaft_kw[High resistance]": 4.928,
+          "pump_efficiency[High resistance]": 0.7945,
+          "max_shaft_kw_across_envelope": 4.961,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "motor_loading@Low resistance",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 10632.2
+        },
+        "plain_summary": "(as stated in the datasheet) Q4-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 68.14 m3/h; High resistance 62.20 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], motor_loading [Low resistance], flange_pressure_class, static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 71.5443 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing no valid operating point; Low resistance: no operating point; Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review. 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The substitute pump cannot meet the high-flow requirements of Case 1, where the maximum required flow is 360 US gpm, but the published performance range only goes up to 315 US gpm.",
+        "cached": false,
+        "latency_ms": 1269.0,
+        "wall_ms": 1730.7,
+        "input_tokens": 1126,
+        "output_tokens": 64,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q4-5": {
+      "inputs": {
+        "case": "Q4-5",
+        "spec": "data/blind/t2/pumps/Q4_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q4-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q4_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 22135.2,
+        "fields": {
+          "motor_kw": 5.59274904,
+          "voltage_v": 480.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "480 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "7.5 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.1"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Class 125"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q4-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 68.1361,
+          "h_m[Low resistance]": 16.0014,
+          "q_m3h[Nominal]": 62.2026,
+          "h_m[Nominal]": 17.7811,
+          "q_m3h[High resistance]": 56.7798,
+          "h_m[High resistance]": 19.2607,
+          "npsha_m[Low resistance]": 13.996,
+          "npshr_m[Low resistance]": 5.001,
+          "npsha_m[Nominal]": 13.987,
+          "npshr_m[Nominal]": 4.5,
+          "npsha_m[High resistance]": 13.98,
+          "npshr_m[High resistance]": 4.084,
+          "hydraulic_kw[Low resistance]": 2.969,
+          "shaft_kw[Low resistance]": 3.713,
+          "pump_efficiency[Low resistance]": 0.7997,
+          "hydraulic_kw[Nominal]": 3.012,
+          "shaft_kw[Nominal]": 3.805,
+          "pump_efficiency[Nominal]": 0.7916,
+          "hydraulic_kw[High resistance]": 2.978,
+          "shaft_kw[High resistance]": 3.837,
+          "pump_efficiency[High resistance]": 0.7762,
+          "max_shaft_kw_across_envelope": 3.837,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "operating_flow@Nominal"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 20282.1
+        },
+        "plain_summary": "(as stated in the datasheet) Q4-5_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 68.14 m3/h; Nominal 62.20 m3/h; High resistance 56.78 m3/h. Fails: operating_flow [Nominal]. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 125' cannot be compared automatically with 'PN125' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q4-5_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The proposed pump has a rated head of 52.5 ft, which fails to meet the specified design head of 70 ft.",
+        "cached": false,
+        "latency_ms": 1300.8,
+        "wall_ms": 1759.9,
+        "input_tokens": 1136,
+        "output_tokens": 49,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q5-1": {
+      "inputs": {
+        "case": "Q5-1",
+        "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q5-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 683917.6,
+        "fields": {
+          "motor_kw": 30.0,
+          "voltage_v": 380.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 219.088,
+          "h_m[Low resistance]": 31.4997,
+          "q_m3h[Nominal]": 199.9958,
+          "h_m[Nominal]": 34.9985,
+          "q_m3h[High resistance]": 182.5796,
+          "h_m[High resistance]": 37.9189,
+          "npsha_m[Low resistance]": 21.841,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 21.75,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 21.675,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 18.794,
+          "shaft_kw[Low resistance]": 23.754,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 19.062,
+          "shaft_kw[Nominal]": 23.841,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 18.854,
+          "shaft_kw[High resistance]": 23.821,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 23.861,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 2,
+          "cached": 0,
+          "latency_ms_live": 682892.9
+        },
+        "plain_summary": "(as stated in the datasheet) Q5-1_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Operating flow by scenario: Low resistance 219.09 m3/h; Nominal 200.00 m3/h; High resistance 182.58 m3/h. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "CONDITIONAL_EQUIVALENT",
+        "reason": "The pump meets all hydraulic, electrical, and physical requirements across all cases, but requires verification of NPSH available against NPSH required to ensure the mandatory 2 m margin is met at the maximum flow rate.",
+        "cached": false,
+        "latency_ms": 749.8,
+        "wall_ms": 1250.7,
+        "input_tokens": 1150,
+        "output_tokens": 64,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q5-2": {
+      "inputs": {
+        "case": "Q5-2",
+        "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q5-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 130095.1,
+        "fields": {
+          "motor_kw": 22.0,
+          "voltage_v": 380.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 22 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 22 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 22 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 22 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 219.088,
+          "h_m[Low resistance]": 31.4997,
+          "q_m3h[Nominal]": 199.9958,
+          "h_m[Nominal]": 34.9985,
+          "q_m3h[High resistance]": 182.5796,
+          "h_m[High resistance]": 37.9189,
+          "npsha_m[Low resistance]": 21.841,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 21.75,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 21.675,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 18.794,
+          "shaft_kw[Low resistance]": 23.754,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 19.062,
+          "shaft_kw[Nominal]": 23.841,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 18.854,
+          "shaft_kw[High resistance]": 23.821,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 23.861,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "motor_loading@Low resistance",
+          "motor_loading@Nominal",
+          "motor_loading@High resistance",
+          "motor_loading@envelope"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 128244.1
+        },
+        "plain_summary": "(as stated in the datasheet) Q5-2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 219.09 m3/h; Nominal 200.00 m3/h; High resistance 182.58 m3/h. Fails: motor_loading [Low resistance], motor_loading [Nominal], motor_loading [High resistance], motor_loading [envelope]. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q5-2_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The pump fails the required NPSH margin in Case 1 where the required NPSH exceeds the available NPSH by more than the required 2 m margin.",
+        "cached": false,
+        "latency_ms": 1351.1,
+        "wall_ms": 1800.5,
+        "input_tokens": 1150,
+        "output_tokens": 52,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q5-3": {
+      "inputs": {
+        "case": "Q5-3",
+        "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q5-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 33390.2,
+        "fields": {
+          "motor_kw": 30.0,
+          "voltage_v": 380.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 219.088,
+          "h_m[Low resistance]": 31.4997,
+          "q_m3h[Nominal]": 199.9958,
+          "h_m[Nominal]": 34.9985,
+          "q_m3h[High resistance]": 182.5796,
+          "h_m[High resistance]": 37.9189,
+          "npsha_m[Low resistance]": 21.841,
+          "npshr_m[Low resistance]": 20.833,
+          "npsha_m[Nominal]": 21.75,
+          "npshr_m[Nominal]": 18.602,
+          "npsha_m[High resistance]": 21.675,
+          "npshr_m[High resistance]": 16.74,
+          "hydraulic_kw[Low resistance]": 18.794,
+          "shaft_kw[Low resistance]": 23.754,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 19.062,
+          "shaft_kw[Nominal]": 23.841,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 18.854,
+          "shaft_kw[High resistance]": 23.821,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 23.861,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "npsh_margin@Low resistance"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 31524.7
+        },
+        "plain_summary": "(as stated in the datasheet) Q5-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 219.09 m3/h; Nominal 200.00 m3/h; High resistance 182.58 m3/h. Fails: npsh_margin [Low resistance]. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q5-3_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The absolute suction pressure of 210 kPa minus vapor pressure of 1.2 kPa gives 208.8 kPa, which corresponds to an available NPSH of approximately 21.3 m, while the maximum required NPSH reaches 26.302 m in Case 1, failing the requirement that NPSHa exceeds NPSHr by at least 2 m.",
+        "cached": false,
+        "latency_ms": 1246.0,
+        "wall_ms": 1701.8,
+        "input_tokens": 1156,
+        "output_tokens": 100,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q5-4": {
+      "inputs": {
+        "case": "Q5-4",
+        "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q5-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 13778.8,
+        "fields": {
+          "motor_kw": 30.0,
+          "voltage_v": 380.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 380 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 200.0017,
+          "h_m[Nominal]": 35.0006,
+          "q_m3h[High resistance]": 182.573,
+          "h_m[High resistance]": 37.9162,
+          "npsha_m[Nominal]": 21.75,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 21.675,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Nominal]": 19.063,
+          "shaft_kw[Nominal]": 23.895,
+          "pump_efficiency[Nominal]": 0.7978,
+          "hydraulic_kw[High resistance]": 18.852,
+          "shaft_kw[High resistance]": 23.734,
+          "pump_efficiency[High resistance]": 0.7943,
+          "max_shaft_kw_across_envelope": 23.895,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "motor_loading@Low resistance",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 13204.8
+        },
+        "plain_summary": "(as stated in the datasheet) Q5-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 200.00 m3/h; High resistance 182.57 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], motor_loading [Low resistance], static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 210 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing no valid operating point; Low resistance: no operating point; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The pump flow in Case 1 reaches 196 m3/h, which exceeds the published maximum flow range of 210 m3/h at the upper end, but more importantly, the required flow range for Case 1 is 196 m3/h to 240 m3/h and the pump curve terminates at 210 m3/h, failing to cover the required operating range.",
+        "cached": false,
+        "latency_ms": 1041.1,
+        "wall_ms": 1488.9,
+        "input_tokens": 1138,
+        "output_tokens": 111,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q5-5": {
+      "inputs": {
+        "case": "Q5-5",
+        "spec": "data/blind/t2/pumps/Q5_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q5-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q5_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 20436.6,
+        "fields": {
+          "motor_kw": 30.0,
+          "voltage_v": 460.0,
+          "frequency_hz": 50.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 30 kW, 460 V, 50 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: EN 1092-1 PN16"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q5-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 219.088,
+          "h_m[Low resistance]": 31.4997,
+          "q_m3h[Nominal]": 199.9958,
+          "h_m[Nominal]": 34.9985,
+          "q_m3h[High resistance]": 182.5796,
+          "h_m[High resistance]": 37.9189,
+          "npsha_m[Low resistance]": 21.841,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 21.75,
+          "npshr_m[Nominal]": 5.0,
+          "npsha_m[High resistance]": 21.675,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 18.794,
+          "shaft_kw[Low resistance]": 23.754,
+          "pump_efficiency[Low resistance]": 0.7912,
+          "hydraulic_kw[Nominal]": 19.062,
+          "shaft_kw[Nominal]": 23.841,
+          "pump_efficiency[Nominal]": 0.7995,
+          "hydraulic_kw[High resistance]": 18.854,
+          "shaft_kw[High resistance]": 23.821,
+          "pump_efficiency[High resistance]": 0.7915,
+          "max_shaft_kw_across_envelope": 23.861,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "voltage@None"
+        ],
+        "unknowns": [
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 18518.6
+        },
+        "plain_summary": "(as stated in the datasheet) Q5-5_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 219.09 m3/h; Nominal 200.00 m3/h; High resistance 182.58 m3/h. Fails: voltage. Cannot be checked yet: static_pressure. Needed: Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked); requirement 'max_footprint' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q5-5_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The proposed pump requires 460 V electrical supply while the specification mandates 380 V, 3-phase, 50 Hz.",
+        "cached": false,
+        "latency_ms": 5524.7,
+        "wall_ms": 5975.2,
+        "input_tokens": 1150,
+        "output_tokens": 51,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q6-1": {
+      "inputs": {
+        "case": "Q6-1",
+        "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q6-1_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 172513.0,
+        "fields": {
+          "motor_kw": 1.491399744,
+          "voltage_v": 208.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "208 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 2 hp, 208 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-1_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 29.8563,
+          "h_m[Low resistance]": 12.3444,
+          "q_m3h[Nominal]": 27.2545,
+          "h_m[Nominal]": 13.7155,
+          "q_m3h[High resistance]": 24.8809,
+          "h_m[High resistance]": 14.8597,
+          "npsha_m[Low resistance]": 13.25,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 13.248,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.247,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 1.004,
+          "shaft_kw[Low resistance]": 1.269,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 1.018,
+          "shaft_kw[Nominal]": 1.273,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 1.007,
+          "shaft_kw[High resistance]": 1.272,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 1.274,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 2,
+          "cached": 0,
+          "latency_ms_live": 171461.7
+        },
+        "plain_summary": "(as stated in the datasheet) Q6-1_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Operating flow by scenario: Low resistance 29.86 m3/h; Nominal 27.25 m3/h; High resistance 24.88 m3/h. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 150' cannot be compared automatically with '150.0' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSHa in Case 3 is approximately 19.34 ft while the pump NPSHr is 23.2 ft, failing the 3 ft margin requirement.",
+        "cached": false,
+        "latency_ms": 808.7,
+        "wall_ms": 1325.0,
+        "input_tokens": 1117,
+        "output_tokens": 58,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q6-2": {
+      "inputs": {
+        "case": "Q6-2",
+        "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q6-2_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 138520.7,
+        "fields": {
+          "motor_kw": 1.118549808,
+          "voltage_v": 208.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "208 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "1.5 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.5 Class 150"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.5 Class 150"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-2_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 29.8563,
+          "h_m[Low resistance]": 12.3444,
+          "q_m3h[Nominal]": 27.2545,
+          "h_m[Nominal]": 13.7155,
+          "q_m3h[High resistance]": 24.8809,
+          "h_m[High resistance]": 14.8597,
+          "npsha_m[Low resistance]": 13.25,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 13.248,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.247,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 1.004,
+          "shaft_kw[Low resistance]": 1.269,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 1.018,
+          "shaft_kw[Nominal]": 1.273,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 1.007,
+          "shaft_kw[High resistance]": 1.272,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 1.274,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "motor_loading@Low resistance",
+          "motor_loading@Nominal",
+          "motor_loading@High resistance",
+          "motor_loading@envelope"
+        ],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 136647.8
+        },
+        "plain_summary": "(as stated in the datasheet) Q6-2_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 29.86 m3/h; Nominal 27.25 m3/h; High resistance 24.88 m3/h. Fails: motor_loading [Low resistance], motor_loading [Nominal], motor_loading [High resistance], motor_loading [envelope]. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 150' cannot be compared automatically with '150.0' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q6-2_datasheet: data for static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The pump fails the NPSH margin requirement in Case 1 where flow reaches 144 US gpm, resulting in an NPSHa minus NPSHr of less than 3 ft.",
+        "cached": false,
+        "latency_ms": 1382.2,
+        "wall_ms": 1855.8,
+        "input_tokens": 1119,
+        "output_tokens": 57,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q6-3": {
+      "inputs": {
+        "case": "Q6-3",
+        "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q6-3_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+      },
+      "equiva": {
+        "not_run": "1 of 2 model calls failed (ERROR); language steps did not run, so the verdict is not Equiva's answer",
+        "verdict": "INCOMPATIBLE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 17177.9,
+        "fields": {
+          "motor_kw": null,
+          "voltage_v": 208.0,
+          "frequency_hz": 60.0,
+          "phases": null
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 2 hp, 208 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 2 hp, 208 V, 60 Hz, 3 phase, TEFC"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q6-3_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 29.8563,
+          "h_m[Low resistance]": 12.3444,
+          "q_m3h[Nominal]": 27.2545,
+          "h_m[Nominal]": 13.7155,
+          "q_m3h[High resistance]": 24.8809,
+          "h_m[High resistance]": 14.8597,
+          "npsha_m[Low resistance]": 13.25,
+          "npshr_m[Low resistance]": 12.788,
+          "npsha_m[Nominal]": 13.248,
+          "npshr_m[Nominal]": 11.418,
+          "npsha_m[High resistance]": 13.247,
+          "npshr_m[High resistance]": 10.275,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [
+          "npsh_margin@Low resistance"
+        ],
+        "unknowns": [
+          "motor_loading@None",
+          "phases@None",
+          "motor_max_kw@None",
+          "discharge_orientation@None",
+          "flange_pressure_class@None",
+          "fluid_temp@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "FIXTURE"
+        ],
+        "model_calls": {
+          "failed": 1,
+          "live": 0,
+          "cached": 1,
+          "latency_ms_live": 0
+        },
+        "plain_summary": "(as stated in the datasheet) Q6-3_datasheet: INCOMPATIBLE \u2014 does not work in this system as offered. Operating flow by scenario: Low resistance 29.86 m3/h; Nominal 27.25 m3/h; High resistance 24.88 m3/h. Fails: npsh_margin [Low resistance]. Cannot be checked yet: motor_loading, phases, motor_max_kw, discharge_orientation, flange_pressure_class, fluid_temp, static_pressure. Needed: Motor loading cannot be verified \u2014 missing motor rated output (kW); Phases: value not stated in the submittal for Q6-3_datasheet; Motor rating: value not stated in the submittal for Q6-3_datasheet; Discharge orientation: value not stated in the submittal for Q6-3_datasheet. 1 deviation(s) from the spec were not declared by the supplier. Speed/impeller change: A speed or impeller change cannot be judged for (as stated in the datasheet) Q6-3_datasheet: data for motor_loading, motor_max_kw, static_pressure is missing, and scaling cannot replace it. Get that data first. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The required NPSHa in the system is not met across all operating cases because the pump NPSHr exceeds the available NPSH.",
+        "cached": false,
+        "latency_ms": 979.4,
+        "wall_ms": 1450.1,
+        "input_tokens": 1118,
+        "output_tokens": 45,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q6-4": {
+      "inputs": {
+        "case": "Q6-4",
+        "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q6-4_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 37660.8,
+        "fields": {
+          "motor_kw": 1.491399744,
+          "voltage_v": 208.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "208 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "2 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.5 Class 150"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "ASME B16.5 Class 150"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-4_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": null,
+          "h_m[Low resistance]": null,
+          "q_m3h[Nominal]": 27.2553,
+          "h_m[Nominal]": 13.7164,
+          "q_m3h[High resistance]": 24.8802,
+          "h_m[High resistance]": 14.8589,
+          "npsha_m[Nominal]": 13.248,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.247,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Nominal]": 1.018,
+          "shaft_kw[Nominal]": 1.276,
+          "pump_efficiency[Nominal]": 0.798,
+          "hydraulic_kw[High resistance]": 1.007,
+          "shaft_kw[High resistance]": 1.267,
+          "pump_efficiency[High resistance]": 0.7945,
+          "max_shaft_kw_across_envelope": 1.276,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "operating_flow@Low resistance",
+          "npsh_margin@Low resistance",
+          "motor_loading@Low resistance",
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 22569.2
+        },
+        "plain_summary": "(as stated in the datasheet) Q6-4_datasheet: INSUFFICIENT_EVIDENCE \u2014 cannot be judged yet: critical data is missing (listed below). Operating flow by scenario: Low resistance no valid operating point; Nominal 27.26 m3/h; High resistance 24.88 m3/h. Cannot be checked yet: operating_flow [Low resistance], npsh_margin [Low resistance], motor_loading [Low resistance], flange_pressure_class, static_pressure. Needed: Low resistance: No intersection within verified curve range (pump head exceeds system head across the whole verified range; the operating point would lie above 28.6177 m3/h). Curve data covering the operating region is required; no extrapolation.; Low resistance: NPSH margin cannot be verified \u2014 missing no valid operating point; Low resistance: no operating point; Flange pressure class: 'Class 150' cannot be compared automatically with '150.0' \u2014 engineer review. 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INCOMPATIBLE",
+        "reason": "The published performance range caps flow at 126 US gpm, failing to cover Case 1 requiring up to 144 US gpm.",
+        "cached": false,
+        "latency_ms": 641.0,
+        "wall_ms": 1176.0,
+        "input_tokens": 1115,
+        "output_tokens": 50,
+        "model": "gemini-3.5-flash-lite"
+      }
+    },
+    "Q6-5": {
+      "inputs": {
+        "case": "Q6-5",
+        "spec": "data/blind/t2/pumps/Q6_spec.pdf",
+        "datasheet": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+        "curve_table": "data/blind/t2/pumps/Q6-5_curve.csv",
+        "project_data": "data/blind/t2/pumps/Q6_project_data.json"
+      },
+      "equiva": {
+        "not_run": null,
+        "verdict": "CONDITIONAL_EQUIVALENT",
+        "status": "NEEDS_HUMAN",
+        "errors": [],
+        "ms": 19514.3,
+        "fields": {
+          "motor_kw": 1.491399744,
+          "voltage_v": 208.0,
+          "frequency_hz": 60.0,
+          "phases": 3
+        },
+        "evidence": [
+          {
+            "field": "voltage",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "208 V"
+          },
+          {
+            "field": "frequency",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "60 Hz"
+          },
+          {
+            "field": "phases",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "3 phase"
+          },
+          {
+            "field": "motor_max_kw",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Motor: 2 hp"
+          },
+          {
+            "field": "discharge_orientation",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Discharge orientation: top (vertical up)"
+          },
+          {
+            "field": "flange_standard",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          },
+          {
+            "field": "flange_pressure_class",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Flanges: ASME B16.5 Class 150"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          },
+          {
+            "field": "fluid_temp",
+            "file_or_url": "data/blind/t2/pumps/Q6-5_datasheet.pdf",
+            "page": 1,
+            "excerpt": "Fluid temperature range: 0 to 90 degC"
+          }
+        ],
+        "calculated_values": {
+          "q_m3h[Low resistance]": 29.8563,
+          "h_m[Low resistance]": 12.3444,
+          "q_m3h[Nominal]": 27.2545,
+          "h_m[Nominal]": 13.7155,
+          "q_m3h[High resistance]": 24.8809,
+          "h_m[High resistance]": 14.8597,
+          "npsha_m[Low resistance]": 13.25,
+          "npshr_m[Low resistance]": 5.6,
+          "npsha_m[Nominal]": 13.248,
+          "npshr_m[Nominal]": 5.001,
+          "npsha_m[High resistance]": 13.247,
+          "npshr_m[High resistance]": 4.5,
+          "hydraulic_kw[Low resistance]": 1.004,
+          "shaft_kw[Low resistance]": 1.269,
+          "pump_efficiency[Low resistance]": 0.7911,
+          "hydraulic_kw[Nominal]": 1.018,
+          "shaft_kw[Nominal]": 1.273,
+          "pump_efficiency[Nominal]": 0.7997,
+          "hydraulic_kw[High resistance]": 1.007,
+          "shaft_kw[High resistance]": 1.272,
+          "pump_efficiency[High resistance]": 0.7916,
+          "max_shaft_kw_across_envelope": 1.274,
+          "verdict_stable_head_pm3pct": true
+        },
+        "fails": [],
+        "unknowns": [
+          "flange_pressure_class@None",
+          "static_pressure@None"
+        ],
+        "modes": [
+          "CACHED",
+          "DETERMINISTIC",
+          "LIVE"
+        ],
+        "model_calls": {
+          "failed": 0,
+          "live": 1,
+          "cached": 1,
+          "latency_ms_live": 16746.5
+        },
+        "plain_summary": "(as stated in the datasheet) Q6-5_datasheet: CONDITIONAL_EQUIVALENT \u2014 can work, but only with the listed modification, evidence or approvals. Operating flow by scenario: Low resistance 29.86 m3/h; Nominal 27.25 m3/h; High resistance 24.88 m3/h. Cannot be checked yet: flange_pressure_class, static_pressure. Needed: Flange pressure class: 'Class 150' cannot be compared automatically with '150.0' \u2014 engineer review; Casing pressure: cannot verify \u2014 missing system static pressure, shutoff head, maximum casing pressure; requirement 'discharge_size_dn' not provided in the specification (not checked); requirement 'casing_material' not provided in the specification (not checked). 1 deviation(s) from the spec were not declared by the supplier. Engineering screening result requiring responsible engineering review; not an approval for purchase, fabrication or installation."
+      },
+      "baseline": {
+        "label": "INSUFFICIENT_EVIDENCE",
+        "reason": "The supplier datasheet does not provide NPSHr values across the operating flow range to verify that NPSHa - NPSHr >= 3 ft.",
+        "cached": false,
+        "latency_ms": 901.7,
+        "wall_ms": 1349.4,
+        "input_tokens": 1117,
+        "output_tokens": 50,
+        "model": "gemini-3.5-flash-lite"
+      }
+    }
+  },
+  "switchgear": {},
+  "finished": "2026-12-08T14:03:13",
+  "model_calls_total": {
+    "failed": 1,
+    "live": 53,
+    "cached": 36
+  }
+}

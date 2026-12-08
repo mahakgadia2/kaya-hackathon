@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1117,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INSUFFICIENT_EVIDENCE",
+  "reason": "The supplier datasheet does not provide NPSHr values across the operating flow range to verify that NPSHa - NPSHr >= 3 ft."
+ }
+}

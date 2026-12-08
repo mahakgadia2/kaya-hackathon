@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1117,
+ "output_tokens": 55,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The pump's published performance range ends at 525 US gpm, failing to cover Case 1 where flow rates reach up to 600 US gpm."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1124,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "At the maximum flow rate of 36 L/s in Case 1, the required NPSH exceeds the available NPSH by more than the required 1 m margin."
+ }
+}

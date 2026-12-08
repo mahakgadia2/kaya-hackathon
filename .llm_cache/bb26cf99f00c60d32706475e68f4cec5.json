@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1156,
+ "output_tokens": 100,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The absolute suction pressure of 210 kPa minus vapor pressure of 1.2 kPa gives 208.8 kPa, which corresponds to an available NPSH of approximately 21.3 m, while the maximum required NPSH reaches 26.302 m in Case 1, failing the requirement that NPSHa exceeds NPSHr by at least 2 m."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1132,
+ "output_tokens": 70,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The required NPSHa minus NPSHr margin of at least 5 ft is violated across the operating flow range because the pump NPSHr reaches up to 57.057 ft while available NPSHa is approximately 40.5 ft."
+ }
+}

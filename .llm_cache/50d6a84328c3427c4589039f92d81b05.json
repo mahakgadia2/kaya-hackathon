@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1137,
+ "output_tokens": 55,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump offers a rated head of only 21 m against a required 28 m, and fails to meet the required head across the specified operating flow ranges."
+ }
+}

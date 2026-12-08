@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1136,
+ "output_tokens": 49,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump has a rated head of 52.5 ft, which fails to meet the specified design head of 70 ft."
+ }
+}

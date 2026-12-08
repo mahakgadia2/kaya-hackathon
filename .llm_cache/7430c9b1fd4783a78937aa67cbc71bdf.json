@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1131,
+ "output_tokens": 44,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The pump's required NPSH (NPSHr) exceeds the available NPSH (NPSHa) in operating cases with higher flow rates."
+ }
+}

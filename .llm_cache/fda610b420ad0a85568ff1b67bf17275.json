@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1150,
+ "output_tokens": 64,
+ "parsed": {
+  "label": "CONDITIONAL_EQUIVALENT",
+  "reason": "The pump meets all hydraulic, electrical, and physical requirements across all cases, but requires verification of NPSH available against NPSH required to ensure the mandatory 2 m margin is met at the maximum flow rate."
+ }
+}

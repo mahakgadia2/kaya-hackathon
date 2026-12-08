@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1115,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The published performance range caps flow at 126 US gpm, failing to cover Case 1 requiring up to 144 US gpm."
+ }
+}

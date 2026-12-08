@@ -1,0 +1,194 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 750,
+ "output_tokens": 5276,
+ "parsed": {
+  "document_title": "Pump specification - Plant Q3 process cooling pump",
+  "revisions_present": [],
+  "requirements": [
+   {
+    "key": "duty_flow",
+    "label": "Duty Flow",
+    "value_number": 30.0,
+    "value_text": null,
+    "unit_as_written": "L/s",
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The contractor shall supply one end-suction centrifugal pump for 12 degC chilled water in a closed loop (no net static head), selected for 30 L/s against 32 m."
+   },
+   {
+    "key": "duty_head",
+    "label": "Duty Head",
+    "value_number": 32.0,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The contractor shall supply one end-suction centrifugal pump for 12 degC chilled water in a closed loop (no net static head), selected for 30 L/s against 32 m."
+   },
+   {
+    "key": "fluid_temp",
+    "label": "Fluid Temperature",
+    "value_number": 12.0,
+    "value_text": null,
+    "unit_as_written": "degC",
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The contractor shall supply one end-suction centrifugal pump for 12 degC chilled water in a closed loop (no net static head), selected for 30 L/s against 32 m."
+   },
+   {
+    "key": "suction_abs_pressure",
+    "label": "Suction Absolute Pressure",
+    "value_number": 1.5,
+    "value_text": null,
+    "unit_as_written": "bar(a)",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The absolute pressure at the suction flange is 1.50 bar(a)."
+   },
+   {
+    "key": "npsh_margin",
+    "label": "NPSH Margin",
+    "value_number": 1.0,
+    "value_text": null,
+    "unit_as_written": "m",
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "NPSH available shall exceed NPSH required by at least 1 m at every operating point."
+   },
+   {
+    "key": "voltage",
+    "label": "Voltage",
+    "value_number": 415.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Electrical supply is 415 V, 3-phase, 50 Hz."
+   },
+   {
+    "key": "phases",
+    "label": "Phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "phase",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Electrical supply is 415 V, 3-phase, 50 Hz."
+   },
+   {
+    "key": "frequency",
+    "label": "Frequency",
+    "value_number": 50.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Electrical supply is 415 V, 3-phase, 50 Hz."
+   },
+   {
+    "key": "motor_max_kw",
+    "label": "Maximum Motor Power",
+    "value_number": 18.5,
+    "value_text": null,
+    "unit_as_written": "kW",
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The motor shall not exceed 18.5 kW and shall be non-overloading across the operating range of all cases."
+   },
+   {
+    "key": "flange_standard",
+    "label": "Flange Standard",
+    "value_number": null,
+    "value_text": "EN 1092-1",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Flanges to EN 1092-1 PN16; discharge top (vertical up)."
+   },
+   {
+    "key": "flange_pressure_class",
+    "label": "Flange Pressure Class",
+    "value_number": null,
+    "value_text": "PN16",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Flanges to EN 1092-1 PN16; discharge top (vertical up)."
+   },
+   {
+    "key": "discharge_orientation",
+    "label": "Discharge Orientation",
+    "value_number": null,
+    "value_text": "top (vertical up)",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Flanges to EN 1092-1 PN16; discharge top (vertical up)."
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Case 1 - low system resistance (all valves open, clean strainers)",
+    "k_system": 0.0266667,
+    "k_flow_unit_as_written": "L/s",
+    "q_min": 29.4,
+    "q_max": 36.0,
+    "flow_unit_as_written": "L/s",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "- Case 1 - low system resistance (all valves open, clean strainers): K = 0.0266667; flow 29.4 L/s to 36 L/s."
+   },
+   {
+    "name": "Case 2 - design condition",
+    "k_system": 0.0355556,
+    "k_flow_unit_as_written": "L/s",
+    "q_min": 28.5,
+    "q_max": 31.5,
+    "flow_unit_as_written": "L/s",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "- Case 2 - design condition: K = 0.0355556; flow 28.5 L/s to 31.5 L/s."
+   },
+   {
+    "name": "Case 3 - high system resistance (strainers fouled, valves throttled)",
+    "k_system": 0.0462222,
+    "k_flow_unit_as_written": "L/s",
+    "q_min": 24.0,
+    "q_max": 30.6,
+    "flow_unit_as_written": "L/s",
+    "head_unit_as_written": "m",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "- Case 3 - high system resistance (strainers fouled, valves throttled): K = 0.0462222; flow 24 L/s to 30.6 L/s."
+   }
+  ],
+  "instructions_found_in_document": []
+ }
+}

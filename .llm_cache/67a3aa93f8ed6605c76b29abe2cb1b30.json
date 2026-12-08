@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1137,
+ "output_tokens": 57,
+ "parsed": {
+  "label": "INSUFFICIENT_EVIDENCE",
+  "reason": "The supplier datasheet and curve table do not provide sufficient NPSHr data to verify that NPSHa minus NPSHr is at least 1.5 m across all operating cases."
+ }
+}

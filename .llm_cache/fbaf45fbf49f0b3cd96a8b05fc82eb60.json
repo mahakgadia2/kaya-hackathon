@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1131,
+ "output_tokens": 50,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed motor is rated for 50 Hz while the specification mandates 460 V, 3 phase, 60 Hz operation."
+ }
+}

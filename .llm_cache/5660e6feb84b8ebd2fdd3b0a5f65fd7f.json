@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1150,
+ "output_tokens": 52,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The pump fails the required NPSH margin in Case 1 where the required NPSH exceeds the available NPSH by more than the required 2 m margin."
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1126,
+ "output_tokens": 64,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The substitute pump cannot meet the high-flow requirements of Case 1, where the maximum required flow is 360 US gpm, but the published performance range only goes up to 315 US gpm."
+ }
+}

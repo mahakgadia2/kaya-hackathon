@@ -1,0 +1,9 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "input_tokens": 1150,
+ "output_tokens": 51,
+ "parsed": {
+  "label": "INCOMPATIBLE",
+  "reason": "The proposed pump requires 460 V electrical supply while the specification mandates 380 V, 3-phase, 50 Hz."
+ }
+}

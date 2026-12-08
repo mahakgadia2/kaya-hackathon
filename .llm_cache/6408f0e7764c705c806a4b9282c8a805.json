@@ -1,0 +1,206 @@
+{
+ "model": "gemini-3.5-flash",
+ "input_tokens": 754,
+ "output_tokens": 5568,
+ "parsed": {
+  "document_title": "Mechanical schedule M-601 - Pumps",
+  "revisions_present": [],
+  "requirements": [
+   {
+    "key": "duty_flow",
+    "label": "Design flow",
+    "value_number": 300.0,
+    "value_text": null,
+    "unit_as_written": "US gpm",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Design flow 300 US gpm"
+   },
+   {
+    "key": "duty_head",
+    "label": "Design head",
+    "value_number": 70.0,
+    "value_text": null,
+    "unit_as_written": "ft",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Design head 70 ft"
+   },
+   {
+    "key": "fluid_temp",
+    "label": "Fluid temperature",
+    "value_number": 42.0,
+    "value_text": null,
+    "unit_as_written": "degF",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Fluid temperature 42 degF"
+   },
+   {
+    "key": "voltage",
+    "label": "Voltage",
+    "value_number": 480.0,
+    "value_text": null,
+    "unit_as_written": "V",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Power supply 480 V / 3 ph / 60 Hz"
+   },
+   {
+    "key": "phases",
+    "label": "Phases",
+    "value_number": 3.0,
+    "value_text": null,
+    "unit_as_written": "ph",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Power supply 480 V / 3 ph / 60 Hz"
+   },
+   {
+    "key": "frequency",
+    "label": "Frequency",
+    "value_number": 60.0,
+    "value_text": null,
+    "unit_as_written": "Hz",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Power supply 480 V / 3 ph / 60 Hz"
+   },
+   {
+    "key": "motor_max_kw",
+    "label": "Maximum motor rating",
+    "value_number": 15.0,
+    "value_text": null,
+    "unit_as_written": "hp",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Maximum motor rating 15 hp"
+   },
+   {
+    "key": "flange_standard",
+    "label": "Connections flange standard",
+    "value_number": null,
+    "value_text": "ASME B16.1",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Connections ASME B16.1 Class 125"
+   },
+   {
+    "key": "flange_pressure_class",
+    "label": "Connections flange pressure class",
+    "value_number": 125.0,
+    "value_text": "Class 125",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Connections ASME B16.1 Class 125"
+   },
+   {
+    "key": "discharge_orientation",
+    "label": "Discharge orientation",
+    "value_number": null,
+    "value_text": "Top (vertical up)",
+    "unit_as_written": null,
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Discharge orientation Top (vertical up)"
+   },
+   {
+    "key": "suction_abs_pressure",
+    "label": "Absolute pressure at pump suction flange",
+    "value_number": 20.0,
+    "value_text": null,
+    "unit_as_written": "psia",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Absolute pressure at pump suction flange 20.0 psia"
+   },
+   {
+    "key": "npsh_margin",
+    "label": "Required NPSH margin",
+    "value_number": 4.0,
+    "value_text": null,
+    "unit_as_written": "ft",
+    "mandatory": false,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "Required NPSH margin (NPSHa - NPSHr), every operating point 4 ft"
+   },
+   {
+    "key": "other",
+    "label": "Motor non-overloading requirement",
+    "value_number": null,
+    "value_text": "non-overloading",
+    "unit_as_written": null,
+    "mandatory": true,
+    "page": 1,
+    "clause": null,
+    "document_revision": null,
+    "excerpt": "The motor shall be non-overloading over the whole operating range of the cases above."
+   }
+  ],
+  "scenarios": [
+   {
+    "name": "Case 1 - low system resistance (all valves open, clean strainers)",
+    "k_system": 0.000583333,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 294.0,
+    "q_max": 360.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 1 - low system resistance (all valves open, clean strainers) K = 0.000583333 Flow range 294 US gpm to 360 US gpm"
+   },
+   {
+    "name": "Case 2 - design condition",
+    "k_system": 0.000777778,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 285.0,
+    "q_max": 315.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 2 - design condition K = 0.000777778 Flow range 285 US gpm to 315 US gpm"
+   },
+   {
+    "name": "Case 3 - high system resistance (strainers fouled, valves throttled)",
+    "k_system": 0.00101111,
+    "k_flow_unit_as_written": "US gpm",
+    "q_min": 240.0,
+    "q_max": 306.0,
+    "flow_unit_as_written": "US gpm",
+    "head_unit_as_written": "ft",
+    "h_static_m": 0.0,
+    "page": 1,
+    "excerpt": "Case 3 - high system resistance (strainers fouled, valves throttled) K = 0.00101111 Flow range 240 US gpm to 306 US gpm"
+   }
+  ],
+  "instructions_found_in_document": []
+ }
+}
