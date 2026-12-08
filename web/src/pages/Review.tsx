@@ -91,6 +91,8 @@ export default function Review() {
     }
   }, [refresh, toast])
 
+  const call = useCallback(<T,>(path: string, opts?: { method?: string; body?: unknown }) => api<T>(path, role, opts), [role])
+  const viewDoc = useCallback((id: string, page: number, excerpt?: string) => setDoc({ id, page, excerpt }), [])
   const steps = useMemo(() => (data ? guideSteps(data.c, data.rfqs) : []), [data])
   const iNext = steps.findIndex((s) => !s.done)
   const nextStep = iNext < 0 ? null : steps[iNext]
@@ -103,11 +105,9 @@ export default function Review() {
   const advance = () => data && run(() => api<Obj>(`/api/cases/${data.c.id}/sim/advance`, role, { body: { days: 1 } }),
     (r: Obj) => `Day ${r.sim_day}: ${r.delivered.length} supplier message(s) arrived${r.followups.length ? `, ${r.followups.length} reminder(s) sent` : ''}.`)
 
-  const ctx: ReviewCtx | null = data && {
-    c: data.c, docs: data.docs, rfqs: data.rfqs, role, tab, cand, setCand, go, refresh, run, toast, nextStep,
-    call: (path, opts) => api(path, role, opts),
-    viewDoc: (id, page, excerpt) => setDoc({ id, page, excerpt }),
-  }
+  const ctx: ReviewCtx | null = useMemo(() => data && {
+    c: data.c, docs: data.docs, rfqs: data.rfqs, role, tab, cand, setCand, go, refresh, run, toast, nextStep, call, viewDoc,
+  }, [data, role, tab, cand, setCand, go, refresh, run, toast, nextStep, call, viewDoc])
   const View = TABS[role].find((t) => t[0] === tab)![2]
   const c = data?.c
   const unread = bell.filter((n) => !n.read).length

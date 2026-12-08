@@ -86,6 +86,7 @@ export function guideSteps(c: Obj, rfqs: Obj[]): Step[] {
   const clar = fixable ? rfqs.filter((r) => r.kind === 'clarification' && r.candidate_id === fixable.id) : []
   const released = c.purchase_orders.some((p: Obj) => RELEASED.includes(p.status))
   const fl = fixable ? letter(fixable.label) : 'the near-miss'
+  const checked = cs.some((x) => x.engineering)   // before any pump is checked, "no near-miss" is not yet a result
   return [
     { key: 'extract', role: 'ENGINEER', tab: 'requirements', done: c.requirements.length > 0, title: 'Read the specification',
       why: 'Pull the requirements out of the spec PDF. Every value is shown with the page it came from.', target: 'extract' },
@@ -97,10 +98,10 @@ export function guideSteps(c: Obj, rfqs: Obj[]): Step[] {
         : quoteRfqs.some((r) => r.status === 'DRAFT') ? 'Approve and send the requests. Supplier e-mail is simulated.'
         : 'The requests are out. Use Demo controls → Advance one day so the simulated suppliers reply.',
       target: !quoteRfqs.length ? 'rfqdraft' : quoteRfqs.some((r) => r.status === 'DRAFT') ? 'sendall' : 'advance' },
-    { key: 'modify', role: 'ENGINEER', tab: 'analysis', cand: fixable?.id, done: !fixable || !!fixable.modification,
+    { key: 'modify', role: 'ENGINEER', tab: 'analysis', cand: fixable?.id, done: checked && (!fixable || !!fixable.modification),
       title: `Make pump ${fl} work with a permitted change`,
       why: `${fl} misses only on things a new discharge spool can fix. Under "Try a change", simulate the spool, then apply it.`, target: 'modapply' },
-    { key: 'clarify', role: 'ENGINEER', tab: 'analysis', cand: fixable?.id, done: !fixable || fixable.configuration_revision > 1,
+    { key: 'clarify', role: 'ENGINEER', tab: 'analysis', cand: fixable?.id, done: checked && (!fixable || fixable.configuration_revision > 1),
       title: `Ask pump ${fl}'s supplier for the missing data`,
       why: !clar.length ? `${fl}'s datasheet leaves required data out. Draft a question to the supplier; the questions come from the open findings.`
         : clar.some((r) => r.status === 'DRAFT') ? 'Approve and send the question (simulated e-mail).'
