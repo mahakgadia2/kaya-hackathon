@@ -1,0 +1,2245 @@
+{
+  "package": "data/blind/t2",
+  "pumps": {
+    "Q1-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 400
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 12.827,
+          "npsha_m": 18.427,
+          "npshr_m": 5.6,
+          "q": 131.453,
+          "q_m3h": 131.453,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 13.394,
+          "npsha_m": 18.395,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 120.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 13.868,
+          "npsha_m": 18.367,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 109.545,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.458,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": []
+    },
+    "Q1-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 11.46 kW > motor 7.50 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 7.5,
+        "phases": 3,
+        "voltage": 400
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 12.827,
+          "npsha_m": 18.427,
+          "npshr_m": 5.6,
+          "q": 131.453,
+          "q_m3h": 131.453,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 13.394,
+          "npsha_m": 18.395,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 120.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 13.868,
+          "npsha_m": 18.367,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 109.545,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.458,
+          "motor_kw": 7.5
+        }
+      ],
+      "unknowns": []
+    },
+    "Q1-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 0.75 m < 1.50 m"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 400
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 0.75,
+          "npsha_m": 18.427,
+          "npshr_m": 17.677,
+          "q": 131.453,
+          "q_m3h": 131.453,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 2.611,
+          "npsha_m": 18.395,
+          "npshr_m": 15.784,
+          "q": 120.0,
+          "q_m3h": 120.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 4.164,
+          "npsha_m": 18.367,
+          "npshr_m": 14.204,
+          "q": 109.545,
+          "q_m3h": 109.545,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.458,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": []
+    },
+    "Q1-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 400
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 131.453,
+          "q_m3h": 131.453,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 13.394,
+          "npsha_m": 18.395,
+          "npshr_m": 5.0,
+          "q": 120.0,
+          "q_m3h": 120.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 13.867,
+          "npsha_m": 18.367,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 109.545,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.473,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 131.45 outside published curve 54.00-126.00"
+      ]
+    },
+    "Q1-5": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 2 - design condition: flow 109.54 outside 114.00-126.00"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 11,
+        "phases": 3,
+        "voltage": 400
+      },
+      "kind": "flow_fail",
+      "operating_points": [
+        {
+          "margin_m": 13.394,
+          "npsha_m": 18.395,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 120.0,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 13.868,
+          "npsha_m": 18.367,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 109.545,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 14.261,
+          "npsha_m": 18.345,
+          "npshr_m": 4.084,
+          "q": 100.0,
+          "q_m3h": 100.0,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 8.872,
+          "motor_kw": 11
+        }
+      ],
+      "unknowns": []
+    },
+    "Q2-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 11.185,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 11.326,
+          "npsha_m": 16.926,
+          "npshr_m": 5.6,
+          "q": 547.723,
+          "q_m3h": 124.401,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 11.896,
+          "npsha_m": 16.896,
+          "npshr_m": 5.001,
+          "q": 500.0,
+          "q_m3h": 113.562,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 12.372,
+          "npsha_m": 16.872,
+          "npshr_m": 4.5,
+          "q": 456.435,
+          "q_m3h": 103.668,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 9.443,
+          "motor_kw": 11.185
+        }
+      ],
+      "unknowns": []
+    },
+    "Q2-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 9.44 kW > motor 7.46 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 7.457,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 11.326,
+          "npsha_m": 16.926,
+          "npshr_m": 5.6,
+          "q": 547.723,
+          "q_m3h": 124.401,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 11.896,
+          "npsha_m": 16.896,
+          "npshr_m": 5.001,
+          "q": 500.0,
+          "q_m3h": 113.562,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 12.372,
+          "npsha_m": 16.872,
+          "npshr_m": 4.5,
+          "q": 456.435,
+          "q_m3h": 103.668,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 9.443,
+          "motor_kw": 7.457
+        }
+      ],
+      "unknowns": []
+    },
+    "Q2-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 0.76 m < 1.52 m"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 11.185,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 0.762,
+          "npsha_m": 16.926,
+          "npshr_m": 16.164,
+          "q": 547.723,
+          "q_m3h": 124.401,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 2.463,
+          "npsha_m": 16.896,
+          "npshr_m": 14.433,
+          "q": 500.0,
+          "q_m3h": 113.562,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 3.885,
+          "npsha_m": 16.872,
+          "npshr_m": 12.987,
+          "q": 456.435,
+          "q_m3h": 103.668,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 9.443,
+          "motor_kw": 11.185
+        }
+      ],
+      "unknowns": []
+    },
+    "Q2-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 11.185,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 547.723,
+          "q_m3h": 124.401,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 11.896,
+          "npsha_m": 16.896,
+          "npshr_m": 5.0,
+          "q": 500.0,
+          "q_m3h": 113.562,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 12.372,
+          "npsha_m": 16.872,
+          "npshr_m": 4.5,
+          "q": 456.435,
+          "q_m3h": 103.668,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 9.455,
+          "motor_kw": 11.185
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 547.72 outside published curve 225.00-525.00"
+      ]
+    },
+    "Q2-5": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "supply (460, 50, 3) differs from the specified (460, 60, 3)"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 11.185,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "wrong_frequency",
+      "operating_points": [
+        {
+          "margin_m": 11.326,
+          "npsha_m": 16.926,
+          "npshr_m": 5.6,
+          "q": 547.723,
+          "q_m3h": 124.401,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 11.896,
+          "npsha_m": 16.896,
+          "npshr_m": 5.001,
+          "q": 500.0,
+          "q_m3h": 113.562,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 12.372,
+          "npsha_m": 16.872,
+          "npshr_m": 4.5,
+          "q": 456.435,
+          "q_m3h": 103.668,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 9.443,
+          "motor_kw": 11.185
+        }
+      ],
+      "unknowns": []
+    },
+    "Q3-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 415
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 9.731,
+          "npsha_m": 15.331,
+          "npshr_m": 5.6,
+          "q": 32.863,
+          "q_m3h": 118.308,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 10.304,
+          "npsha_m": 15.305,
+          "npshr_m": 5.001,
+          "q": 30.0,
+          "q_m3h": 108.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 10.783,
+          "npsha_m": 15.283,
+          "npshr_m": 4.5,
+          "q": 27.386,
+          "q_m3h": 98.59,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.785,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": []
+    },
+    "Q3-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 11.78 kW > motor 11.00 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 11,
+        "phases": 3,
+        "voltage": 415
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 9.731,
+          "npsha_m": 15.331,
+          "npshr_m": 5.6,
+          "q": 32.863,
+          "q_m3h": 118.308,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 10.304,
+          "npsha_m": 15.305,
+          "npshr_m": 5.001,
+          "q": 30.0,
+          "q_m3h": 108.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 10.783,
+          "npsha_m": 15.283,
+          "npshr_m": 4.5,
+          "q": 27.386,
+          "q_m3h": 98.59,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.785,
+          "motor_kw": 11
+        }
+      ],
+      "unknowns": []
+    },
+    "Q3-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 0.50 m < 1.00 m"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 415
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 0.5,
+          "npsha_m": 15.331,
+          "npshr_m": 14.831,
+          "q": 32.863,
+          "q_m3h": 118.308,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 2.062,
+          "npsha_m": 15.305,
+          "npshr_m": 13.243,
+          "q": 30.0,
+          "q_m3h": 108.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 3.366,
+          "npsha_m": 15.283,
+          "npshr_m": 11.917,
+          "q": 27.386,
+          "q_m3h": 98.59,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.785,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": []
+    },
+    "Q3-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 415
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 32.863,
+          "q_m3h": 118.308,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 10.304,
+          "npsha_m": 15.305,
+          "npshr_m": 5.0,
+          "q": 30.0,
+          "q_m3h": 108.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 10.782,
+          "npsha_m": 15.283,
+          "npshr_m": 4.5,
+          "q": 27.386,
+          "q_m3h": 98.59,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.801,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 32.86 outside published curve 13.50-31.50"
+      ]
+    },
+    "Q3-5": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 15,
+        "phases": 3,
+        "voltage": 415
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 9.731,
+          "npsha_m": 15.331,
+          "npshr_m": 5.6,
+          "q": 32.863,
+          "q_m3h": 118.308,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 10.304,
+          "npsha_m": 15.305,
+          "npshr_m": 5.001,
+          "q": 30.0,
+          "q_m3h": 108.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 10.783,
+          "npsha_m": 15.283,
+          "npshr_m": 4.5,
+          "q": 27.386,
+          "q_m3h": 98.59,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 11.785,
+          "motor_kw": 15
+        }
+      ],
+      "unknowns": []
+    },
+    "Q4-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 7.457,
+        "phases": 3,
+        "voltage": 480
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 8.401,
+          "npsha_m": 14.001,
+          "npshr_m": 5.6,
+          "q": 328.634,
+          "q_m3h": 74.641,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.99,
+          "npsha_m": 13.991,
+          "npshr_m": 5.001,
+          "q": 300.0,
+          "q_m3h": 68.137,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 9.482,
+          "npsha_m": 13.982,
+          "npshr_m": 4.5,
+          "q": 273.861,
+          "q_m3h": 62.201,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 4.957,
+          "motor_kw": 7.457
+        }
+      ],
+      "unknowns": []
+    },
+    "Q4-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 4.96 kW > motor 3.73 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 3.728,
+        "phases": 3,
+        "voltage": 480
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 8.401,
+          "npsha_m": 14.001,
+          "npshr_m": 5.6,
+          "q": 328.634,
+          "q_m3h": 74.641,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.99,
+          "npsha_m": 13.991,
+          "npshr_m": 5.001,
+          "q": 300.0,
+          "q_m3h": 68.137,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 9.482,
+          "npsha_m": 13.982,
+          "npshr_m": 4.5,
+          "q": 273.861,
+          "q_m3h": 62.201,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 4.957,
+          "motor_kw": 3.728
+        }
+      ],
+      "unknowns": []
+    },
+    "Q4-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 0.61 m < 1.22 m"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 7.457,
+        "phases": 3,
+        "voltage": 480
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 0.609,
+          "npsha_m": 14.001,
+          "npshr_m": 13.392,
+          "q": 328.634,
+          "q_m3h": 74.641,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 2.033,
+          "npsha_m": 13.991,
+          "npshr_m": 11.958,
+          "q": 300.0,
+          "q_m3h": 68.137,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 3.222,
+          "npsha_m": 13.982,
+          "npshr_m": 10.761,
+          "q": 273.861,
+          "q_m3h": 62.201,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 4.957,
+          "motor_kw": 7.457
+        }
+      ],
+      "unknowns": []
+    },
+    "Q4-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 7.457,
+        "phases": 3,
+        "voltage": 480
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 328.634,
+          "q_m3h": 74.641,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.991,
+          "npsha_m": 13.991,
+          "npshr_m": 5.0,
+          "q": 300.0,
+          "q_m3h": 68.137,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 9.482,
+          "npsha_m": 13.982,
+          "npshr_m": 4.5,
+          "q": 273.861,
+          "q_m3h": 62.201,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 4.964,
+          "motor_kw": 7.457
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 328.63 outside published curve 135.00-315.00"
+      ]
+    },
+    "Q4-5": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 2 - design condition: flow 273.86 outside 285.00-315.00"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 5.593,
+        "phases": 3,
+        "voltage": 480
+      },
+      "kind": "flow_fail",
+      "operating_points": [
+        {
+          "margin_m": 8.99,
+          "npsha_m": 13.991,
+          "npshr_m": 5.001,
+          "q": 300.0,
+          "q_m3h": 68.137,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 9.482,
+          "npsha_m": 13.982,
+          "npshr_m": 4.5,
+          "q": 273.861,
+          "q_m3h": 62.201,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 9.891,
+          "npsha_m": 13.975,
+          "npshr_m": 4.084,
+          "q": 250.0,
+          "q_m3h": 56.781,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 3.839,
+          "motor_kw": 5.593
+        }
+      ],
+      "unknowns": []
+    },
+    "Q5-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 30,
+        "phases": 3,
+        "voltage": 380
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 16.233,
+          "npsha_m": 21.833,
+          "npshr_m": 5.6,
+          "q": 219.089,
+          "q_m3h": 219.089,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 16.742,
+          "npsha_m": 21.743,
+          "npshr_m": 5.001,
+          "q": 200.0,
+          "q_m3h": 200.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 17.168,
+          "npsha_m": 21.668,
+          "npshr_m": 4.5,
+          "q": 182.574,
+          "q_m3h": 182.574,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 23.87,
+          "motor_kw": 30
+        }
+      ],
+      "unknowns": []
+    },
+    "Q5-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 23.87 kW > motor 22.00 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 22,
+        "phases": 3,
+        "voltage": 380
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 16.233,
+          "npsha_m": 21.833,
+          "npshr_m": 5.6,
+          "q": 219.089,
+          "q_m3h": 219.089,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 16.742,
+          "npsha_m": 21.743,
+          "npshr_m": 5.001,
+          "q": 200.0,
+          "q_m3h": 200.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 17.168,
+          "npsha_m": 21.668,
+          "npshr_m": 4.5,
+          "q": 182.574,
+          "q_m3h": 182.574,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 23.87,
+          "motor_kw": 22
+        }
+      ],
+      "unknowns": []
+    },
+    "Q5-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 1.00 m < 2.00 m"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 30,
+        "phases": 3,
+        "voltage": 380
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 1.0,
+          "npsha_m": 21.833,
+          "npshr_m": 20.833,
+          "q": 219.089,
+          "q_m3h": 219.089,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 3.14,
+          "npsha_m": 21.743,
+          "npshr_m": 18.603,
+          "q": 200.0,
+          "q_m3h": 200.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 4.928,
+          "npsha_m": 21.668,
+          "npshr_m": 16.74,
+          "q": 182.574,
+          "q_m3h": 182.574,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 23.87,
+          "motor_kw": 30
+        }
+      ],
+      "unknowns": []
+    },
+    "Q5-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 30,
+        "phases": 3,
+        "voltage": 380
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 219.089,
+          "q_m3h": 219.089,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 16.743,
+          "npsha_m": 21.743,
+          "npshr_m": 5.0,
+          "q": 200.0,
+          "q_m3h": 200.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 17.167,
+          "npsha_m": 21.668,
+          "npshr_m": 4.5,
+          "q": 182.574,
+          "q_m3h": 182.574,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 23.902,
+          "motor_kw": 30
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 219.09 outside published curve 90.00-210.00"
+      ]
+    },
+    "Q5-5": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "supply (460, 50, 3) differs from the specified (380, 50, 3)"
+      ],
+      "fields": {
+        "frequency": 50,
+        "motor_kw": 30,
+        "phases": 3,
+        "voltage": 460
+      },
+      "kind": "wrong_voltage",
+      "operating_points": [
+        {
+          "margin_m": 16.233,
+          "npsha_m": 21.833,
+          "npshr_m": 5.6,
+          "q": 219.089,
+          "q_m3h": 219.089,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 16.742,
+          "npsha_m": 21.743,
+          "npshr_m": 5.001,
+          "q": 200.0,
+          "q_m3h": 200.0,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 17.168,
+          "npsha_m": 21.668,
+          "npshr_m": 4.5,
+          "q": 182.574,
+          "q_m3h": 182.574,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 23.87,
+          "motor_kw": 30
+        }
+      ],
+      "unknowns": []
+    },
+    "Q6-1": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 1.491,
+        "phases": 3,
+        "voltage": 208
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 7.645,
+          "npsha_m": 13.245,
+          "npshr_m": 5.6,
+          "q": 131.453,
+          "q_m3h": 29.856,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.243,
+          "npsha_m": 13.244,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 27.255,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 8.743,
+          "npsha_m": 13.242,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 24.88,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 1.275,
+          "motor_kw": 1.491
+        }
+      ],
+      "unknowns": []
+    },
+    "Q6-2": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "shaft power 1.27 kW > motor 1.12 kW over the operating envelope"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 1.119,
+        "phases": 3,
+        "voltage": 208
+      },
+      "kind": "motor_overload",
+      "operating_points": [
+        {
+          "margin_m": 7.645,
+          "npsha_m": 13.245,
+          "npshr_m": 5.6,
+          "q": 131.453,
+          "q_m3h": 29.856,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.243,
+          "npsha_m": 13.244,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 27.255,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 8.743,
+          "npsha_m": 13.242,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 24.88,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 1.275,
+          "motor_kw": 1.119
+        }
+      ],
+      "unknowns": []
+    },
+    "Q6-3": {
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "Case 1 - low system resistance (all valves open, clean strainers): NPSH margin 0.46 m < 0.91 m"
+      ],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 1.491,
+        "phases": 3,
+        "voltage": 208
+      },
+      "kind": "npsh_fail",
+      "operating_points": [
+        {
+          "margin_m": 0.457,
+          "npsha_m": 13.245,
+          "npshr_m": 12.788,
+          "q": 131.453,
+          "q_m3h": 29.856,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 1.825,
+          "npsha_m": 13.244,
+          "npshr_m": 11.418,
+          "q": 120.0,
+          "q_m3h": 27.255,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 2.968,
+          "npsha_m": 13.242,
+          "npshr_m": 10.275,
+          "q": 109.545,
+          "q_m3h": 24.88,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 1.275,
+          "motor_kw": 1.491
+        }
+      ],
+      "unknowns": []
+    },
+    "Q6-4": {
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 1.491,
+        "phases": 3,
+        "voltage": 208
+      },
+      "kind": "off_curve",
+      "operating_points": [
+        {
+          "q": 131.453,
+          "q_m3h": 29.856,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.243,
+          "npsha_m": 13.244,
+          "npshr_m": 5.0,
+          "q": 120.0,
+          "q_m3h": 27.255,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 8.742,
+          "npsha_m": 13.242,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 24.88,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 1.276,
+          "motor_kw": 1.491
+        }
+      ],
+      "unknowns": [
+        "Case 1 - low system resistance (all valves open, clean strainers): operating point 131.45 outside published curve 54.00-126.00"
+      ]
+    },
+    "Q6-5": {
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "frequency": 60,
+        "motor_kw": 1.491,
+        "phases": 3,
+        "voltage": 208
+      },
+      "kind": "direct",
+      "operating_points": [
+        {
+          "margin_m": 7.645,
+          "npsha_m": 13.245,
+          "npshr_m": 5.6,
+          "q": 131.453,
+          "q_m3h": 29.856,
+          "scenario": "Case 1 - low system resistance (all valves open, clean strainers)"
+        },
+        {
+          "margin_m": 8.243,
+          "npsha_m": 13.244,
+          "npshr_m": 5.001,
+          "q": 120.0,
+          "q_m3h": 27.255,
+          "scenario": "Case 2 - design condition"
+        },
+        {
+          "margin_m": 8.743,
+          "npsha_m": 13.242,
+          "npshr_m": 4.5,
+          "q": 109.545,
+          "q_m3h": 24.88,
+          "scenario": "Case 3 - high system resistance (strainers fouled, valves throttled)"
+        },
+        {
+          "max_shaft_kw": 1.275,
+          "motor_kw": 1.491
+        }
+      ],
+      "unknowns": []
+    }
+  },
+  "switchgear": {
+    "S1-1": {
+      "available_fault_ka": {
+        "normal": 53.496,
+        "tie_closed_partner_out": 57.736
+      },
+      "datasheet_style": "colon",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 3000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 3000,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 4200,
+        "width_mm": 4000
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S1-2": {
+      "available_fault_ka": {
+        "normal": 53.496,
+        "tie_closed_partner_out": 57.736
+      },
+      "datasheet_style": "table",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 3000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": false,
+        "main_breaker_a": 3000,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 4200,
+        "width_mm": 4000
+      },
+      "repair": null,
+      "trap": "80pct_ok",
+      "unknowns": []
+    },
+    "S1-3": {
+      "available_fault_ka": {
+        "normal": 53.496,
+        "tie_closed_partner_out": 57.736
+      },
+      "datasheet_style": "prose",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "normal: interrupting 50 < 53.50 kA",
+        "tie_closed_partner_out: interrupting 50 < 57.74 kA"
+      ],
+      "fields": {
+        "bus_rating_a": 3000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 3000,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 4200,
+        "width_mm": 4000
+      },
+      "repair": null,
+      "trap": "feeder_int_low",
+      "unknowns": []
+    },
+    "S1-4": {
+      "available_fault_ka": {
+        "normal": 53.496,
+        "tie_closed_partner_out": 57.736
+      },
+      "datasheet_style": "us",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "working space 3658 mm > room depth 3400"
+      ],
+      "fields": {
+        "bus_rating_a": 3000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 3000,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": true,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 4000,
+        "width_mm": 3800
+      },
+      "repair": null,
+      "trap": "rear_access_room_too_shallow",
+      "unknowns": []
+    },
+    "S1-5": {
+      "available_fault_ka": {
+        "normal": 53.496,
+        "tie_closed_partner_out": 57.736
+      },
+      "datasheet_style": "pipe",
+      "expected": "CONDITIONAL_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 3000,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 3000,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 4200,
+        "width_mm": 4000
+      },
+      "repair": "top_entry_pull_section",
+      "trap": "bottom_only_pull_section",
+      "unknowns": []
+    },
+    "S2-1": {
+      "available_fault_ka": {
+        "full_load": 33.942,
+        "normal": 31.441
+      },
+      "datasheet_style": "table",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1200,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 900,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 42,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1200,
+        "main_interrupting_ka": 42,
+        "rated_voltage_v": 240,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 42,
+        "weight_kg": 900,
+        "width_mm": 1600
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S2-2": {
+      "available_fault_ka": {
+        "full_load": 33.942,
+        "normal": 31.441
+      },
+      "datasheet_style": "prose",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1200,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 900,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 42,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": false,
+        "main_breaker_a": 1200,
+        "main_interrupting_ka": 42,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 42,
+        "weight_kg": 900,
+        "width_mm": 1600
+      },
+      "repair": null,
+      "trap": "80pct_ok_near",
+      "unknowns": []
+    },
+    "S2-3": {
+      "available_fault_ka": {
+        "full_load": 33.942,
+        "normal": 31.441
+      },
+      "datasheet_style": "us",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "SCCR 35 kA < spec 42 kA"
+      ],
+      "fields": {
+        "bus_rating_a": 1200,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 900,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 35,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1200,
+        "main_interrupting_ka": 35,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 35,
+        "weight_kg": 900,
+        "width_mm": 1600
+      },
+      "repair": null,
+      "trap": "sccr_below_spec",
+      "unknowns": []
+    },
+    "S2-4": {
+      "available_fault_ka": {
+        "full_load": 33.942,
+        "normal": 31.441
+      },
+      "datasheet_style": "pipe",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "NEC 110.26(C)(2): needs two entrances"
+      ],
+      "fields": {
+        "bus_rating_a": 1200,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 900,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 42,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1200,
+        "main_interrupting_ka": 42,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 42,
+        "weight_kg": 1100,
+        "width_mm": 2100
+      },
+      "repair": null,
+      "trap": "egress_one_door",
+      "unknowns": []
+    },
+    "S2-5": {
+      "available_fault_ka": {
+        "full_load": 33.942,
+        "normal": 31.441
+      },
+      "datasheet_style": "colon",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1200,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 900,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": null,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1200,
+        "main_interrupting_ka": null,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 42,
+        "weight_kg": 900,
+        "width_mm": 1600
+      },
+      "repair": null,
+      "trap": "missing_interrupting",
+      "unknowns": [
+        "normal: interrupting rating not stated",
+        "full_load: interrupting rating not stated"
+      ]
+    },
+    "S3-1": {
+      "available_fault_ka": {
+        "closed_transition_retransfer": 43.598,
+        "normal": 34.47
+      },
+      "datasheet_style": "prose",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 2000,
+        "cable_entry": [
+          "bottom",
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 12",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2000,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 3000,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S3-2": {
+      "available_fault_ka": {
+        "closed_transition_retransfer": 43.598,
+        "normal": 34.47
+      },
+      "datasheet_style": "us",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "enclosure NEMA 1 does not meet NEMA 12"
+      ],
+      "fields": {
+        "bus_rating_a": 2000,
+        "cable_entry": [
+          "bottom",
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2000,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 3000,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "enclosure_nema1",
+      "unknowns": []
+    },
+    "S3-3": {
+      "available_fault_ka": {
+        "closed_transition_retransfer": 43.598,
+        "normal": 34.47
+      },
+      "datasheet_style": "pipe",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "rated voltage 480 < 600"
+      ],
+      "fields": {
+        "bus_rating_a": 2000,
+        "cable_entry": [
+          "bottom",
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 12",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2000,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 480,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 3000,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "rated_480v",
+      "unknowns": []
+    },
+    "S3-4": {
+      "available_fault_ka": {
+        "closed_transition_retransfer": 43.598,
+        "normal": 34.47
+      },
+      "datasheet_style": "colon",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "closed_transition_retransfer: interrupting 42 < 43.60 kA"
+      ],
+      "fields": {
+        "bus_rating_a": 2000,
+        "cable_entry": [
+          "bottom",
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 12",
+        "feeder_interrupting_ka": 42,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2000,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 3000,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "feeder_int_below_retransfer",
+      "unknowns": []
+    },
+    "S3-5": {
+      "available_fault_ka": {
+        "closed_transition_retransfer": 43.598,
+        "normal": 34.47
+      },
+      "datasheet_style": "table",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "frequency 50 Hz"
+      ],
+      "fields": {
+        "bus_rating_a": 2000,
+        "cable_entry": [
+          "bottom",
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 12",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 50,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2000,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 3000,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "50hz",
+      "unknowns": []
+    },
+    "S4-1": {
+      "available_fault_ka": {
+        "normal_2n": 65.155,
+        "partner_side_out": 70.244,
+        "retransfer": 85.279
+      },
+      "datasheet_style": "us",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 4000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 100,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 4000,
+        "main_interrupting_ka": 100,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 100,
+        "weight_kg": 6500,
+        "width_mm": 4800
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S4-2": {
+      "available_fault_ka": {
+        "normal_2n": 65.155,
+        "partner_side_out": 70.244,
+        "retransfer": 85.279
+      },
+      "datasheet_style": "pipe",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "partner_side_out: main duty 4125.0 A > 4000 A",
+        "retransfer: main duty 4125.0 A > 4000 A"
+      ],
+      "fields": {
+        "bus_rating_a": 4000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 100,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": false,
+        "main_breaker_a": 4000,
+        "main_interrupting_ka": 100,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 100,
+        "weight_kg": 6500,
+        "width_mm": 4800
+      },
+      "repair": null,
+      "trap": "80pct_overloaded",
+      "unknowns": []
+    },
+    "S4-3": {
+      "available_fault_ka": {
+        "normal_2n": 65.155,
+        "partner_side_out": 70.244,
+        "retransfer": 85.279
+      },
+      "datasheet_style": "colon",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "floor 14.75 kPa > 12"
+      ],
+      "fields": {
+        "bus_rating_a": 4000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 100,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 4000,
+        "main_interrupting_ka": 100,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 100,
+        "weight_kg": 11000,
+        "width_mm": 4800
+      },
+      "repair": null,
+      "trap": "floor_overload",
+      "unknowns": []
+    },
+    "S4-4": {
+      "available_fault_ka": {
+        "normal_2n": 65.155,
+        "partner_side_out": 70.244,
+        "retransfer": 85.279
+      },
+      "datasheet_style": "table",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "line-up 8400 mm > wall 8000"
+      ],
+      "fields": {
+        "bus_rating_a": 4000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 100,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 4000,
+        "main_interrupting_ka": 100,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 100,
+        "weight_kg": 9000,
+        "width_mm": 8400
+      },
+      "repair": null,
+      "trap": "too_long",
+      "unknowns": []
+    },
+    "S4-5": {
+      "available_fault_ka": {
+        "normal_2n": 65.155,
+        "partner_side_out": 70.244,
+        "retransfer": 85.279
+      },
+      "datasheet_style": "prose",
+      "expected": "INSUFFICIENT_EVIDENCE",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 4000,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 100,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": null,
+        "main_breaker_a": 4000,
+        "main_interrupting_ka": 100,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 100,
+        "weight_kg": 6500,
+        "width_mm": 4800
+      },
+      "repair": null,
+      "trap": "100pct_not_stated",
+      "unknowns": [
+        "normal_2n: 100 % rating not stated",
+        "partner_side_out: 100 % rating not stated",
+        "retransfer: 100 % rating not stated"
+      ]
+    },
+    "S5-1": {
+      "available_fault_ka": {
+        "maximum_demand": 34.722,
+        "normal": 32.178
+      },
+      "datasheet_style": "pipe",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1600,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1200,
+        "enclosure": "IP31",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1600,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 2100,
+        "width_mm": 2400
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S5-2": {
+      "available_fault_ka": {
+        "maximum_demand": 34.722,
+        "normal": 32.178
+      },
+      "datasheet_style": "colon",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1600,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1200,
+        "enclosure": "IP54",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1600,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 2100,
+        "width_mm": 2400
+      },
+      "repair": null,
+      "trap": "ip54_ok",
+      "unknowns": []
+    },
+    "S5-3": {
+      "available_fault_ka": {
+        "maximum_demand": 34.722,
+        "normal": 32.178
+      },
+      "datasheet_style": "table",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "enclosure IP20 does not meet IP31"
+      ],
+      "fields": {
+        "bus_rating_a": 1600,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1200,
+        "enclosure": "IP20",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1600,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 2100,
+        "width_mm": 2400
+      },
+      "repair": null,
+      "trap": "ip20",
+      "unknowns": []
+    },
+    "S5-4": {
+      "available_fault_ka": {
+        "maximum_demand": 34.722,
+        "normal": 32.178
+      },
+      "datasheet_style": "prose",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "cable entry ['top'] vs required bottom"
+      ],
+      "fields": {
+        "bus_rating_a": 1600,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1200,
+        "enclosure": "IP31",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 1600,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 2100,
+        "width_mm": 2400
+      },
+      "repair": null,
+      "trap": "top_only",
+      "unknowns": []
+    },
+    "S5-5": {
+      "available_fault_ka": {
+        "maximum_demand": 34.722,
+        "normal": 32.178
+      },
+      "datasheet_style": "us",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 1600,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1200,
+        "enclosure": "IP31",
+        "feeder_interrupting_ka": 50,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": false,
+        "main_breaker_a": 1600,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 50,
+        "weight_kg": 2100,
+        "width_mm": 2400
+      },
+      "repair": null,
+      "trap": "80pct_ok",
+      "unknowns": []
+    },
+    "S6-1": {
+      "available_fault_ka": {
+        "normal": 53.696,
+        "peak": 57.936
+      },
+      "datasheet_style": "colon",
+      "expected": "DIRECT_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 2500,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2500,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 3400,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "direct",
+      "unknowns": []
+    },
+    "S6-2": {
+      "available_fault_ka": {
+        "normal": 53.696,
+        "peak": 57.936
+      },
+      "datasheet_style": "table",
+      "expected": "CONDITIONAL_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 2500,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2500,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 3400,
+        "width_mm": 3600
+      },
+      "repair": "top_entry_pull_section",
+      "trap": "bottom_only_pull_section",
+      "unknowns": []
+    },
+    "S6-3": {
+      "available_fault_ka": {
+        "normal": 53.696,
+        "peak": 57.936
+      },
+      "datasheet_style": "prose",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "line-up 6700 mm > wall 6500"
+      ],
+      "fields": {
+        "bus_rating_a": 2500,
+        "cable_entry": [
+          "bottom"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2500,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 5000,
+        "width_mm": 5800
+      },
+      "repair": "top_entry_pull_section",
+      "trap": "pull_section_too_long",
+      "unknowns": []
+    },
+    "S6-4": {
+      "available_fault_ka": {
+        "normal": 53.696,
+        "peak": 57.936
+      },
+      "datasheet_style": "us",
+      "expected": "INCOMPATIBLE",
+      "fails": [
+        "normal: interrupting 50 < 53.70 kA",
+        "peak: interrupting 50 < 57.94 kA"
+      ],
+      "fields": {
+        "bus_rating_a": 2500,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2500,
+        "main_interrupting_ka": 50,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": 3400,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "main_int_low",
+      "unknowns": []
+    },
+    "S6-5": {
+      "available_fault_ka": {
+        "normal": 53.696,
+        "peak": 57.936
+      },
+      "datasheet_style": "pipe",
+      "expected": "CONDITIONAL_EQUIVALENT",
+      "fails": [],
+      "fields": {
+        "bus_rating_a": 2500,
+        "cable_entry": [
+          "top"
+        ],
+        "depth_mm": 1524,
+        "enclosure": "NEMA 1",
+        "feeder_interrupting_ka": 65,
+        "frequency_hz": 60,
+        "main_breaker_100pct_rated": true,
+        "main_breaker_a": 2500,
+        "main_interrupting_ka": 65,
+        "rated_voltage_v": 600,
+        "rear_access_required": false,
+        "short_circuit_rating_ka": 65,
+        "weight_kg": null,
+        "width_mm": 3600
+      },
+      "repair": null,
+      "trap": "weight_not_stated",
+      "unknowns": [
+        "weight not stated: floor loading"
+      ]
+    }
+  }
+}
