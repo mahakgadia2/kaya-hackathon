@@ -65,6 +65,7 @@ TOOLS: list[Callable] = [
     commercial_svc.calculate_installed_cost,
     commercial_svc.calculate_commissioning_readiness,
     commercial_svc.forecast_readiness,
+    commercial_svc.leadtime_prior,
     commercial_svc.rank_substitutions,
     # Vendor prequalification (scorecard from supplied or cited evidence only)
     commercial_svc.prequalify_vendor,

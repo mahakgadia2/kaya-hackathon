@@ -1,0 +1,78 @@
+{
+  "_note": "Market lead-time priors by equipment category, in weeks from order. A figure marked REAL_SOURCE is quoted word for word from the cited public page (retrieved 2026-12-08). Everything else is an ENGINEERING_ASSUMPTION and says so. A category with no cited source has no numbers: the forecast then needs the supplier's quoted lead time (unknown, never guessed). These are market-wide figures, not a promise for any supplier or project.",
+  "retrieved": "2026-12-08",
+  "spread": {
+    "provenance": "ENGINEERING_ASSUMPTION",
+    "model": "lognormal",
+    "p90_over_p50": 1.4,
+    "basis": "Market reports give one average figure, not a spread. Equiva assumes a lognormal spread with P90 = 1.4 x P50 and P10 = P50 / 1.4. It also treats a reported average as the median."
+  },
+  "sources": {
+    "woodmac_2025": {
+      "title": "Mind the gap: tackling supply-chain challenges in the electric T&D sector",
+      "publisher": "Wood Mackenzie",
+      "authors": ["Benjamin Boucher", "Devin Thomas", "Michael Mendrek-Laske"],
+      "published": "2025-10-15",
+      "url": "https://www.woodmac.com/news/opinion/mind-the-gap-tackling-supply-chain-challenges-in-the-electric-td-sector/",
+      "note": "The page reports Q2 averages but does not state the year of that quarter. The article is dated 15 Oct 2025."
+    },
+    "nrel_2024": {
+      "title": "Major Drivers of Long-Term Distribution Transformer Demand (NREL/TP-6A40-87653)",
+      "publisher": "National Renewable Energy Laboratory",
+      "authors": ["Kevin McKenna", "Sherin Ann Abraham", "Wenbo Wang"],
+      "published": "2024-02",
+      "url": "https://www.osti.gov/biblio/2309697",
+      "note": "Report from February 2024. It gives an upper figure ('up to 2 years'), not an average."
+    }
+  },
+  "categories": {
+    "switchgear": {
+      "label": "Switchgear (electric T&D sector)",
+      "applies_to": ["lv_switchgear"],
+      "p50_weeks": 44,
+      "p50_provenance": "REAL_SOURCE",
+      "source": "woodmac_2025",
+      "quote": "while switchgear edged down to an average of 44 weeks.",
+      "applicability": "The report covers switchgear for the electric transmission and distribution sector. Low-voltage switchboards in buildings may be quicker or slower. Treat this as a proxy, not as a figure for low-voltage switchgear."
+    },
+    "power_transformer": {
+      "label": "Power transformer",
+      "applies_to": [],
+      "p50_weeks": 128,
+      "p50_provenance": "REAL_SOURCE",
+      "source": "woodmac_2025",
+      "quote": "Power transformer lead times also eased in Q2, falling by 10 weeks to an average of 128 weeks,"
+    },
+    "gsu_transformer": {
+      "label": "Generator step-up (GSU) transformer",
+      "applies_to": [],
+      "p50_weeks": 143,
+      "p50_provenance": "REAL_SOURCE",
+      "source": "woodmac_2025",
+      "quote": "GSUs saw a slight decline quarter over quarter in Q2, easing to 143 weeks on average,"
+    },
+    "distribution_transformer": {
+      "label": "Distribution transformer",
+      "applies_to": [],
+      "p90_weeks": 104,
+      "p90_provenance": "REAL_SOURCE",
+      "source": "nrel_2024",
+      "quote": "Utilities are experiencing extended lead times for transformers of up to 2 years (a 4x increase on lead times pre-2022)",
+      "applicability": "'Up to 2 years' is read as P90 = 104 weeks (an ENGINEERING_ASSUMPTION: the report gives an upper figure, not a percentile). P50 and P10 then follow from the assumed spread. The figure dates from February 2024."
+    },
+    "ups": {
+      "label": "Uninterruptible power supply (UPS)",
+      "applies_to": [],
+      "p50_weeks": null,
+      "source": null,
+      "fallback": "No cited public lead-time survey was found (only manufacturer quick-ship claims), so there is no prior. A forecast needs the supplier's quoted lead time, which goes through the ENGINEERING_ASSUMPTION slip model in data/demo/leadtime_assumptions.json."
+    },
+    "centrifugal_pump": {
+      "label": "Centrifugal pump",
+      "applies_to": ["centrifugal_pump"],
+      "p50_weeks": null,
+      "source": null,
+      "fallback": "No cited public lead-time survey was found (only manufacturer quick-ship claims), so there is no prior. A forecast needs the supplier's quoted lead time, which goes through the ENGINEERING_ASSUMPTION slip model in data/demo/leadtime_assumptions.json."
+    }
+  }
+}

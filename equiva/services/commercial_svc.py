@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Optional
 
 from equiva.commercial import forecast as fc
+from equiva.commercial import leadtime_priors as lp
 from equiva.commercial.installed import installed_cost, load_plugs
 from equiva.commercial.leveling import condition_flags, level
 from equiva.commercial.lifecycle import lifecycle_cost
@@ -15,8 +16,8 @@ from equiva.commercial.prequalify import PrequalPolicy, VendorRecord, parse_date
 from equiva.commercial.ranking import rank
 from equiva.commercial.schedule import ScheduleError, compute_schedule
 from equiva.engineering import confidence
-from equiva.schemas import (Classification, DataProvenance, Finding, ModificationPlan, QuoteRevision,
-                            ScheduleActivity, ToolResponse, ToolStatus)
+from equiva.schemas import (Classification, DataProvenance, EvidenceReference, Finding, ModificationPlan,
+                            QuoteRevision, ScheduleActivity, ToolResponse, ToolStatus)
 from equiva.services._common import timed
 
 READINESS_NOTE = "Equipment readiness only — not a claim about overall project delay."
@@ -185,13 +186,17 @@ def calculate_commissioning_readiness(candidate_id: str, activities: list[Schedu
 
 
 def forecast_readiness(candidate_id: str, activities: list[ScheduleActivity], quote: QuoteRevision,
-                       target_day: Optional[float] = None, n_samples: int = 5000, seed: int = 42) -> ToolResponse:
+                       target_day: Optional[float] = None, n_samples: int = 5000, seed: int = 42,
+                       equipment_category: Optional[str] = None) -> ToolResponse:
     """Monte Carlo over the DAG with lead-time ranges from the quote + leadtime_assumptions.json.
-    The activity with id 'delivery' receives the quoted lead-time distribution. result = LeadTimeForecast."""
+    The activity with id 'delivery' receives the quoted lead-time distribution. result = LeadTimeForecast.
+    Optional equipment_category (e.g. 'lv_switchgear', 'power_transformer'; see leadtime_prior): adds the cited
+    market prior, flags a quote shorter than the market P10, and uses the prior when the quote gives no lead time."""
     t: dict = {}
     try:
         with timed(t):
-            f = fc.forecast(candidate_id, activities, quote, target_day, n_samples, seed)
+            f = fc.forecast(candidate_id, activities, quote, target_day, n_samples, seed,
+                            equipment_category=equipment_category)
     except (fc.ForecastError, ScheduleError) as e:
         return _error("forecast_readiness", str(e), candidate_id)
     biz = (f"Likely ready between day {f.p10_ready_day:.0f} and day {f.p90_ready_day:.0f} "
@@ -203,16 +208,28 @@ def forecast_readiness(candidate_id: str, activities: list[ScheduleActivity], qu
     if top:
         biz += (f" In the slowest 10% of runs, {top['name']} sets the ready day {top['share_of_slow_runs']:.0%} of "
                 f"the time (it averages {top['mean_days_slow']:.1f} d there vs {top['mean_days_all']:.1f} d overall).")
+    findings = [Finding(severity="info", message=f"P10/P50/P90 ready day {f.p10_ready_day}/"
+                        f"{f.p50_ready_day}/{f.p90_ready_day}", business_message=biz)]
+    evidence = list(quote.evidence)
+    mp = f.market_prior or {}
+    if mp.get("quote_check"):
+        findings.append(Finding(severity="warning", message=mp["quote_check"], business_message=mp["quote_check"]))
+    if mp.get("delivery_from_prior"):
+        findings.append(Finding(severity="warning", message="No quoted lead time: delivery drawn from the market prior",
+                                business_message="The supplier gave no lead time, so this range uses market data "
+                                "for the category. Ask the supplier for a quoted lead time."))
+    if mp.get("source"):
+        evidence.append(_prior_evidence(mp))
     return ToolResponse(tool_name="forecast_readiness", candidate_id=candidate_id, result=f.model_dump(),
-                        findings=[Finding(severity="info", message=f"P10/P50/P90 ready day {f.p10_ready_day}/"
-                                          f"{f.p50_ready_day}/{f.p90_ready_day}", business_message=biz)],
+                        findings=findings,
                         calculated_values={"p10_ready_day": f.p10_ready_day, "p50_ready_day": f.p50_ready_day,
                                            "p90_ready_day": f.p90_ready_day,
                                            "prob_ready_by_target": f.prob_ready_by_target,
                                            "point_estimate_ready_day": f.point_estimate_ready_day},
-                        evidence=list(quote.evidence), confidence_score=0.5,
+                        evidence=evidence, confidence_score=0.35 if mp.get("delivery_from_prior") else 0.5,
                         assumptions=f.assumptions + [READINESS_NOTE],
-                        requires_human_review=(f.prob_ready_by_target is not None and f.prob_ready_by_target < 0.8),
+                        requires_human_review=((f.prob_ready_by_target is not None and f.prob_ready_by_target < 0.8)
+                                               or bool(mp.get("quote_check")) or bool(mp.get("delivery_from_prior"))),
                         execution_time_ms=t["ms"], model_used=None)
 
 
@@ -308,3 +325,45 @@ def prequalify_vendor(vendor_name: str, records: Optional[list[VendorRecord]] = 
         + [f"{c.check}: which source is current ({', '.join(x['field'] for x in c.conflicts)})"
            for c in sc.checks if c.conflicts],
         requires_human_review=True, execution_time_ms=t["ms"], model_used=None)
+
+
+def _prior_evidence(pct: dict) -> EvidenceReference:
+    src = pct["source"]
+    return EvidenceReference(source_type="url", document_title=f"{src['publisher']}: {src['title']}",
+                             file_or_url=src["url"], excerpt=pct.get("quote"), section=src.get("published"),
+                             provenance=DataProvenance.REAL_SOURCE)
+
+
+def leadtime_prior(category: str, target_weeks: Optional[float] = None) -> ToolResponse:
+    """Market lead-time prior for an equipment category, from cited public reports (data/leadtime_priors.json):
+    P10/P50/P90 weeks from order and, given target_weeks, the chance of delivery within it. Categories: switchgear
+    (also 'lv_switchgear'), power_transformer, gsu_transformer, distribution_transformer, ups, centrifugal_pump.
+    The one sourced figure is REAL_SOURCE; the spread is an ENGINEERING_ASSUMPTION. A category with no cited source
+    returns NEEDS_HUMAN and no numbers. Market context only: never a supplier's lead time."""
+    t: dict = {}
+    try:
+        with timed(t):
+            pct = lp.percentiles(category)
+    except lp.PriorError as e:
+        return _error("leadtime_prior", str(e))
+    if not pct["available"]:
+        r = _error("leadtime_prior", pct["fallback"])
+        r.result = pct
+        return r
+    prob = None if target_weeks is None else round(lp.prob_within(target_weeks, pct), 4)
+    biz = (f"Market lead time for {pct['label']}: typically {pct['p50_weeks']:g} weeks (range "
+           f"{pct['p10_weeks']:g}–{pct['p90_weeks']:g}).")
+    if prob is not None:
+        biz += f" About {prob:.0%} of orders would arrive within {target_weeks:g} weeks on this market data."
+    sourced = [k for k, v in pct["provenance"].items() if v == lp.REAL]
+    return ToolResponse(tool_name="leadtime_prior", result={**pct, "target_weeks": target_weeks,
+                                                            "prob_within_target": prob},
+                        findings=[Finding(severity="info", message=lp.describe(pct), business_message=biz)],
+                        calculated_values={"p10_weeks": pct["p10_weeks"], "p50_weeks": pct["p50_weeks"],
+                                           "p90_weeks": pct["p90_weeks"], "prob_within_target": prob},
+                        evidence=[_prior_evidence(pct)], confidence_score=0.4,
+                        assumptions=[pct["spread"]["basis"]] + ([pct["applicability"]] if pct.get("applicability")
+                                                                else [])
+                        + [f"Sourced: {', '.join(x.upper() for x in sourced)}; the other percentiles are assumed.",
+                           "Market-wide figure, not a promise for any supplier or project."],
+                        requires_human_review=False, execution_time_ms=t["ms"], model_used=None)

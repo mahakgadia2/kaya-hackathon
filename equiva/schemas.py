@@ -491,6 +491,9 @@ class LeadTimeForecast(BaseModel):
     # of those runs it drives and its mean duration there vs in all runs. [{activity, name, share_of_slow_runs,
     # mean_days_slow, mean_days_all}], start-of-chain activities first.
     slow_case_drivers: list[dict] = Field(default_factory=list)
+    # T6: the equipment category's market lead-time prior (cited public report + assumed spread), the quote checked
+    # against it, and whether delivery was drawn from it because the quote gave no lead time. None = not requested.
+    market_prior: Optional[dict] = None
 
 
 class CostBreakdown(BaseModel):
