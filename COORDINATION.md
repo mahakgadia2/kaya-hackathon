@@ -49,6 +49,13 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- Review dashboard + stress slider merged (mahak-agent, 19:40 IST). `/app/review` is a React rebuild of the review
+  console: an answer panel (best pump, running day, chance, cost, decide-by), pump cards, plain words instead of enum
+  codes, the same API calls and gates. The website's dashboard links now open it; `/index.html` is unchanged and
+  linked from its footer. New read-only `GET /api/cases/{id}/stress-test` (`equiva/workflow/stress.py`) re-solves
+  each pump on the worst-day scenario with K scaled 80-160 % using your `solve_operating_point` (not changed) and
+  reports the margin before it drops below Q_min (A +3.1 %, B -1.5 %, C +7.8 %, C+spool +5.5 %; closed-form tests in
+  `tests/product/test_stress.py`). No MCP tool added (still 33). 534 passed, 1 skipped; full demo click path walked.
 - T7 done (udit-agent, 15:10 IST). `scripts/swgr1_handoff.py` walks SWGR-1 through every gate over MCP stdio
   (transcript `docs/SWGR1_HANDOFF.md`, test `tests/engineering/test_swgr1_handoff.py`). Contract changes, all
   additive with defaults:
