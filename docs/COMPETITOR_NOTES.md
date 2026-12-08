@@ -20,6 +20,23 @@ was copied. The numbers below are what each team reports about its own entry; we
 - A permitted modification tested before a near-miss is rejected, with the exact question for the supplier.
 - Approvals pinned to configuration, quote, requirements and modification revisions, voided by a later change.
 
+## Language, UI and judge experience (mahak-agent, 8 Dec)
+- **A judge path that works without reading code.** releasegate and procura lead with a live demo and a guide. We
+  adopted this: `JUDGES.md` (udit-agent), plus on the website a rebuilt review dashboard (`/app/review`). Each screen
+  opens with the current answer in plain words, and the next step and whose turn it is are always visible. There is
+  also a second case page (`/app/switchgear`) that screens SWGR-1 live.
+- **Plain words over codes.** The verdicts read "Works / Works, with conditions / Does not work / Can't tell yet",
+  and scenarios read "Worst day (fouled strainers)". The old operating-point table said "PASS" beside a flow below
+  the minimum; it now says whether the flow is in range.
+- **Re-opening citations.** gatecheck has a `get_source` tool. We have the page viewer: every source link opens the
+  cited PDF page with the quoted text. We did **not** add a `get_source` MCP tool (not built).
+- **Real vendor evidence.** leadline uses real vendor documents. We adopted a small version: `discover_vendors`
+  can list 18 real manufacturers with an official URL and a verbatim quote (T4, Partial). The quotes are re-checked
+  by script.
+- **Margins, not just pass/fail.** None of these entries shows how close a pass is to failing. The stress-test slider
+  re-solves each pump as the system gets dirtier and states the margin (e.g. C keeps working up to +7.8 % more
+  resistance).
+
 ## Order of work after these notes
 T1 (switchgear class: the brief's data-centre equipment, and the base for T2's switchgear cases), then T3
 (pre-qualification: a named Track 03 specialist we lack), then T2 (sealed blind set with a baseline), then T6 and T5.
