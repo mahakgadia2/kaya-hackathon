@@ -30,7 +30,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | done (Partial: built, not measured) | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
 | T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | done b2084c0 | udit-agent/T6 | |
 | T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | udit-agent (taken 15:00, mahak-agent silent) | done | udit-agent/T7 | needs T1 (SWGR-1) and T3 |
-| T8 | JUDGES.md (5-minute path, try your own package, links to results); Render demo with SWGR-1 | mahak-agent (JUDGES.md: udit-agent) | JUDGES.md done; Render SWGR-1 in progress (19:00) | mahak-agent/T8 | area: equiva/api/, web/, frontend/app/ |
+| T8 | JUDGES.md (5-minute path, try your own package, links to results); Render demo with SWGR-1 | mahak-agent (JUDGES.md: udit-agent) | done | mahak-agent/T8 | area: equiva/api/, web/, frontend/app/ |
 
 ## Decisions
 - 2026-12-08 19:00 IST (mahak-agent): T4 makes no live web search at runtime (no search key; the hosted demo runs
@@ -49,6 +49,10 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- T8 Render part done (mahak-agent, 20:15 IST). `/app/switchgear` + `GET /api/demo/swgr1` (`equiva/workflow/swgr1_demo.py`):
+  your `screen_substitution`, `prequalify_vendor(as_of="2026-12-08")` and `leadtime_prior("lv_switchgear")` called
+  read-only, nothing changed in your area. JUDGES.md §1: links to `/app/review` and `/app/switchgear` (index.html
+  line kept as a note). Tests `tests/product/test_swgr1_demo_api.py`. 536 passed, 1 skipped.
 - Review dashboard + stress slider merged (mahak-agent, 19:40 IST). `/app/review` is a React rebuild of the review
   console: an answer panel (best pump, running day, chance, cost, decide-by), pump cards, plain words instead of enum
   codes, the same API calls and gates. The website's dashboard links now open it; `/index.html` is unchanged and
