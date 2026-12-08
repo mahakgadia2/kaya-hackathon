@@ -147,3 +147,57 @@ def test_list_equipment_classes():
     assert ids == {"centrifugal_pump", "lv_switchgear"}
     sw = next(c for c in r.result if c["id"] == "lv_switchgear")
     assert any("Arc-flash" in u for u in sw["unknown_list"])
+
+
+# ---------------------------------------------------------------- generic reader styles (added before the T2 blind set)
+
+def _read_tmp(body: str, kind: str = "datasheet"):
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_textbox(pymupdf.Rect(40, 40, 555, 800), body, fontsize=10)
+    target = ROOT / "data" / "demo" / "swgr1" / f"_tmp_style_{kind}.pdf"
+    doc.save(target)
+    try:
+        rel = str(target.relative_to(ROOT))
+        return read_datasheet(rel) if kind == "datasheet" else read_spec(rel)
+    finally:
+        target.unlink()
+
+
+def test_reader_us_units_and_kaic():
+    cfg, w = _read_tmp("Make: DEMO-X [SYNTHETIC]\nVoltage rating: 600 Vac max\nthree-phase, four-wire, 60 Hz\n"
+                       "1600 A copper main bus\nMain circuit breaker: 1600 A, standard rated (80%)\n"
+                       "Main breaker 1600 A, 42 kAIC\nFeeder breakers: 35 kAIC\nBus bracing: 42,000 A RMS sym\n"
+                       "Enclosure: NEMA Type 12\nCable entry: bottom\n"
+                       "Dimensions: 90 in wide x 48 in deep x 91.5 in high\nShipping weight: 4,400 lb\n"
+                       "Front and rear accessible")
+    assert w == []
+    assert (cfg.rated_voltage_v, cfg.phases, cfg.wires, cfg.frequency_hz) == (600, 3, 4, 60)
+    assert cfg.bus_rating_a == 1600 and cfg.main_breaker_a == 1600 and cfg.main_breaker_100pct_rated is False
+    assert (cfg.main_interrupting_ka, cfg.feeder_interrupting_ka, cfg.short_circuit_rating_ka) == (42, 35, 42)
+    assert cfg.enclosure == "NEMA 12" and cfg.cable_entry == ["bottom"]
+    assert cfg.width_mm == pytest.approx(90 * 25.4) and cfg.depth_mm == pytest.approx(48 * 25.4)
+    assert cfg.weight_kg == pytest.approx(4400 * 0.45359237, abs=0.1)
+    assert cfg.rear_access_required is True
+
+
+def test_reader_table_layout_split_lines():
+    """A table cell and its value on separate lines (how PyMuPDF often returns tables)."""
+    cfg, _ = _read_tmp("Rated voltage\n600 V\nSCCR\n100 kA\nMain bus\n3000 A\nWeight (kg)\n3,900 kg\n"
+                       "Width (mm)\n4000\nDepth (mm)\n1500")
+    assert (cfg.rated_voltage_v, cfg.short_circuit_rating_ka, cfg.bus_rating_a) == (600, 100, 3000)
+    assert (cfg.width_mm, cfg.depth_mm, cfg.weight_kg) == (4000, 1500, 3900)
+
+
+def test_reader_never_guesses_a_missing_unit():
+    cfg, _ = _read_tmp("Width: 2400\nDepth: 1200\nWeight: 2000")
+    assert (cfg.width_mm, cfg.depth_mm, cfg.weight_kg) == (None, None, None)
+
+
+def test_spec_reader_prose_style():
+    values, _, _ = _read_tmp("Service: 208Y/120 volts, 3 phase, 4 wire, 60 hertz.\n"
+                             "Switchboard bus shall be 800 amperes, braced for 42,000 A symmetrical.\n"
+                             "Enclosure: NEMA 1.\nConduits shall enter from below (bottom entry).", kind="spec")
+    assert values["nominal_voltage_v"] == 208 and values["voltage_to_ground_v"] == 120
+    assert values["required_bus_a"] == 800 and values["required_sccr_ka"] == 42
+    assert values["cable_entry_required"] == "bottom"
