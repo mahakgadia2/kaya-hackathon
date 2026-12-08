@@ -91,13 +91,13 @@ _SYSTEM: list[Rule] = [
     ("wires", r"\b(\d)\s*-?\s*wire\b|\b(\d)W\b", lambda m, l: int(m.group(1) or m.group(2)), None),
     ("wires", r"\b(two|three|four)[- ]wire\b", lambda m, l: _WORDNUM[m.group(1).lower()], None),
     ("frequency_hz", r"\b(50|60)\s*-?\s*(?:Hz|hertz|cycles?)\b", lambda m, l: float(m.group(1)), None),
-    ("bus_rating_a", rf"\b(?:main\s+)?(?:horizontal\s+)?bus(?:bar)?(?:\s+(?:rating|ampacity|current))?\s*[:=]?\s*"
+    ("bus_rating_a", rf"\b(?:main\s+)?(?:horizontal\s+)?bus(?:bar)?(?:\s+(?:rating|ampacity|current))?\s*[:=|]?\s*"
                      rf"(?:of\s+|shall\s+be\s+(?:rated\s+)?(?:at\s+)?|is\s+(?:rated\s+)?|rated\s+(?:at\s+)?)?{_N}{_AMP}",
      lambda m, l: _f(m.group(1)), r"\bvertical|\bsection\s+bus|\bneutral"),
     ("bus_rating_a", rf"\b{_N}{_AMP}\s+(?:copper\s+|aluminum\s+|aluminium\s+)?(?:main\s+)?(?:horizontal\s+)?bus\b",
      lambda m, l: _f(m.group(1)), r"\bvertical|\bneutral"),
     ("short_circuit_rating_ka", r"\b(?:short[- ]circuit\s+(?:current\s+)?(?:rating|withstand(?:\s+rating)?)|SCCR|"
-                                r"bus\s+(?:bracing|withstand)|withstand\s+rating)\s*[:=]?\s*(?:of\s+|not\s+less\s+than"
+                                r"bus\s+(?:bracing|withstand)|withstand\s+rating)\s*[:=|]?\s*(?:of\s+|is\s+|not\s+less\s+than"
                                 r"\s+|minimum\s+|min\.?\s+|braced\s+(?:for|to)\s+)?" + _KA,
      lambda m, l: _ka(m), r"short[- ]time"),
     ("short_circuit_rating_ka", r"\bbraced\s+(?:for|to)\s+" + _KA, lambda m, l: _ka(m), r"short[- ]time"),
@@ -113,12 +113,12 @@ _SPEC_ONLY: list[Rule] = [
 ]
 _DATASHEET_ONLY: list[Rule] = [
     ("rated_voltage_v", rf"\b(?:rated\s+|max(?:imum)?\s+|rated\s+max(?:imum)?\s+)(?:operating\s+|system\s+)?voltage"
-                        rf"(?:\s+rating)?\s*[:=]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b", lambda m, l: _f(m.group(1)), None),
-    ("rated_voltage_v", rf"\bvoltage\s+(?:rating|class)\s*[:=]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b",
+                        rf"(?:\s+rating)?\s*[:=|]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b", lambda m, l: _f(m.group(1)), None),
+    ("rated_voltage_v", rf"\bvoltage\s+(?:rating|class)\s*[:=|]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b",
      lambda m, l: _f(m.group(1)), None),
     ("rated_voltage_v", rf"\b{_N}\s*(?:V|volts?|VAC|Vac)\s+(?:max(?:imum)?|class)\b", lambda m, l: _f(m.group(1)), None),
     ("main_breaker_a", rf"\bmain\s+(?:circuit\s+)?(?:breaker|device|disconnect|protective\s+device)"
-                       rf"(?:\s+(?:rating|frame|size|trip))?\s*[:=]\s*{_N}{_AMP}", lambda m, l: _f(m.group(1)), None),
+                       rf"(?:\s+(?:rating|frame|size|trip))?\s*(?:[:=|]\s*|is\s+(?:rated\s+)?)?{_N}{_AMP}", lambda m, l: _f(m.group(1)), None),
     ("main_breaker_a", rf"\b{_N}{_AMP}\s+(?:frame\s+)?main\s+(?:circuit\s+)?(?:breaker|device)\b",
      lambda m, l: _f(m.group(1)), None),
     ("main_breaker_100pct_rated", r"\b(100|80)\s*(?:%|percent|pct)\s*(?:-\s*)?(?:rated|continuous|rating)\b|"
@@ -127,11 +127,11 @@ _DATASHEET_ONLY: list[Rule] = [
                    False if re.search(r"not\s+100|standard[- ]rated|\b80\s*(?:%|percent|pct)", l, re.I)
                    else True if re.search(r"\b100\s*(?:%|percent|pct)", l, re.I) else None), None),
     ("main_interrupting_ka", r"\bmain\s+(?:circuit\s+)?(?:breaker|device)?\s*(?:interrupting\s+(?:rating|capacity)|"
-                             r"AIC|IC\s+rating)\s*[:=]?\s*" + _KA, lambda m, l: _ka(m), None),
+                             r"AIC|IC\s+rating)\s*[:=|]?\s*(?:is\s+)?" + _KA, lambda m, l: _ka(m), None),
     ("main_interrupting_ka", rf"\bmain\s+(?:circuit\s+)?(?:breaker|device)\b[^;]*?{_N}\s*(?P<ku>kAIC|kA\s+interrupting)",
      lambda m, l: _f(m.group(1)), None),
     ("feeder_interrupting_ka", r"\b(?:feeder|branch|distribution)\s+(?:circuit\s+)?(?:breakers?|devices?)?\s*"
-                               r"(?:interrupting\s+(?:rating|capacity)|AIC|IC\s+rating)\s*[:=]?\s*(?:\(min(?:imum)?\.?\)"
+                               r"(?:interrupting\s+(?:rating|capacity)|AIC|IC\s+rating)\s*[:=|]?\s*(?:is\s+)?(?:\(min(?:imum)?\.?\)"
                                r"\s*)?" + _KA, lambda m, l: _ka(m), None),
     ("feeder_interrupting_ka", rf"\b(?:feeder|branch|distribution)\s+(?:circuit\s+)?(?:breakers?|devices?)\b[^;]*?"
                                rf"{_N}\s*(?P<ku>kAIC|kA\s+interrupting)", lambda m, l: _f(m.group(1)), None),
@@ -144,14 +144,14 @@ _DATASHEET_ONLY: list[Rule] = [
     ("depth_mm", _DIM_RX[1], lambda m, l: _dims(m)[1], _PULL),
     ("width_mm", _DIM_RX[2], lambda m, l: _mm(_f(m.group("w")), m.group("lu") or m.group("lu2")), _PULL),
     ("depth_mm", _DIM_RX[2], lambda m, l: _mm(_f(m.group("d")), m.group("lu") or m.group("lu2")), _PULL),
-    ("width_mm", rf"^\s*(?:overall\s+|total\s+|line-?up\s+|assembly\s+)?width\s*(?:\({_LU}\))?\s*[:=]?\s*"
+    ("width_mm", rf"^\s*(?:overall\s+|total\s+|line-?up\s+|assembly\s+)?width\s*(?:\({_LU}\))?\s*[:=|]?\s*"
                  rf"(?P<v>{_N[1:-1]})\s*(?P<lu2>mm|in\b|inches|\"|ft)?",
      lambda m, l: _mm(_f(m.group("v")), m.group("lu") or m.group("lu2")), _PULL + r"|\bsection\s+width|\bper\s+section"),
-    ("depth_mm", rf"^\s*(?:overall\s+|total\s+|assembly\s+)?depth\s*(?:\({_LU}\))?\s*[:=]?\s*"
+    ("depth_mm", rf"^\s*(?:overall\s+|total\s+|assembly\s+)?depth\s*(?:\({_LU}\))?\s*[:=|]?\s*"
                  rf"(?P<v>{_N[1:-1]})\s*(?P<lu2>mm|in\b|inches|\"|ft)?",
      lambda m, l: _mm(_f(m.group("v")), m.group("lu") or m.group("lu2")), _PULL),
     ("weight_kg", rf"\b(?:shipping\s+|approx(?:imate|\.)?\s+|total\s+|installed\s+|net\s+)?weight\s*"
-                  rf"(?:\((?:approx\.?|{_WU})\))?\s*[:=]?\s*(?:approx\.?\s*|~\s*)?(?P<v>{_N[1:-1]})\s*(?P<wu2>kg|kgs|lbs?\b|pounds?)?",
+                  rf"(?:\((?:approx\.?|{_WU})\))?\s*[:=|]?\s*(?:is\s+)?(?:approx\.?\s*|~\s*)?(?P<v>{_N[1:-1]})\s*(?P<wu2>kg|kgs|lbs?\b|pounds?)?",
      lambda m, l: _kg(_f(m.group("v")), m.group("wu") or m.group("wu2")), _PULL + r"|\bper\s+section|\bfloor"),
     ("rear_access_required", r"\bno\s+rear\s+access\b|\bfront[- ]access(?:ible)?\s+only\b|\bfront[- ]accessible\b|"
                              r"\bfront[- ]connected\b|\brear\s+access\s+not\s+required\b|\bagainst\s+(?:a|the)\s+wall\b",
@@ -163,8 +163,8 @@ _DATASHEET_ONLY: list[Rule] = [
      lambda m, l: _mm(_f(m.group("v")), m.group("lu")), None),
     ("pull_section_weight_kg", rf"(?:{_PULL})\b.*?(?P<v>{_N[1:-1]})\s*{_WU}",
      lambda m, l: _kg(_f(m.group("v")), m.group("wu")), None),
-    ("manufacturer", r"^\s*(?:manufacturer|mfr\.?|make|brand)\s*[:=]\s*(.+?)\s*$", lambda m, l: m.group(1), None),
-    ("model", r"^\s*(?:model|catalog(?:ue)?\s+(?:no\.?|number)|series)\s*[:=]\s*(.+?)\s*$", lambda m, l: m.group(1),
+    ("manufacturer", r"^\s*(?:manufacturer|mfr\.?|make|brand)\s*[:=|]\s*(.+?)\s*$", lambda m, l: m.group(1), None),
+    ("model", r"^\s*(?:model|catalog(?:ue)?\s+(?:no\.?|number)|series)\s*[:=|]\s*(.+?)\s*$", lambda m, l: m.group(1),
      None),
 ]
 _UNITS = {"nominal_voltage_v": "V", "voltage_to_ground_v": "V", "bus_rating_a": "A", "rated_voltage_v": "V",
