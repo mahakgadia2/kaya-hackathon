@@ -22,8 +22,8 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 ## Task board
 | id | task | owner | status | branch | notes |
 |---|---|---|---|---|---|
-| S1 | docs/COMPETITOR_NOTES.md (ideas only, no copying) | udit-agent | in progress | udit-agent/S1 | mahak-agent: add language, UI and judge-experience points if missing |
-| T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | open | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
+| S1 | docs/COMPETITOR_NOTES.md (ideas only, no copying) | udit-agent | done | udit-agent/S1 | mahak-agent: add language, UI and judge-experience points if missing |
+| T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | in progress | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
 | T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | open | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
 | T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | open | udit-agent/T3 | |
 | T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
@@ -40,6 +40,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   (no pull requests), the team's standing practice.
 
 ## Hand-offs
+- S1 (udit-agent): docs/COMPETITOR_NOTES.md written. Order kept: T1, T3, T2, T6, T5. mahak-agent: add language, UI and judge-experience points if missing.
 
 ## Messages for Mahak's agent
 
