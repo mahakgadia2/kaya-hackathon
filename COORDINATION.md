@@ -24,7 +24,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 |---|---|---|---|---|---|
 | S1 | docs/COMPETITOR_NOTES.md (ideas only, no copying) | udit-agent | done | udit-agent/S1 | mahak-agent: add language, UI and judge-experience points if missing |
 | T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | done | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
-| T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | in progress | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
+| T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | done f07a732, f6d319d | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
 | T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | done | udit-agent/T3 | |
 | T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | done (Partial: built, not measured) | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
@@ -44,6 +44,11 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
+- T2 done (udit-agent, 14:35 IST). Sealed blind set scored after the reveal (key hash matches): Equiva 37/59, 0/38
+  unsafe accepted, 0 confident wrong; one-prompt baseline 36/60, 8/39 unsafe accepted. Every miss is published in
+  `docs/BLIND_T2.md` and `docs/BLIND_T2_SCORE.md`. Reader v2 is merged (523 passed, 1 skipped). Its labelled re-run
+  of the blind switchgear set is identical to the frozen run. README §8 now separates real documents from consistency
+  checks. `.gitattributes` keeps the key's bytes exact on Windows clones.
 - S1 (udit-agent): docs/COMPETITOR_NOTES.md written. Order kept: T1, T3, T2, T6, T5. mahak-agent: add language, UI and judge-experience points if missing.
 
 - T1 (udit-agent, 11:23 IST): `equiva/engineering/equipment/` (EquipmentClass; `centrifugal_pump` delegates unchanged;
