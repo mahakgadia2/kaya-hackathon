@@ -1,0 +1,47 @@
+{
+  "_note": "SYNTHETIC BLIND TEST project data: single-line sources, operating states, room.",
+  "_provenance": "SYNTHETIC_DEMO",
+  "sources": [
+    {
+      "name": "TX-6",
+      "kind": "transformer",
+      "kva": 2500,
+      "voltage_v": 480,
+      "impedance_pct": 5.75
+    },
+    {
+      "name": "MOT-6",
+      "kind": "motors",
+      "motor_fla_a": 350,
+      "contribution_multiplier": 4
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "normal",
+      "continuous_load_a": 1500,
+      "sources": [
+        "TX-6",
+        "MOT-6"
+      ],
+      "transformer_at_min_impedance": false
+    },
+    {
+      "name": "peak",
+      "continuous_load_a": 2000,
+      "sources": [
+        "TX-6",
+        "MOT-6"
+      ],
+      "transformer_at_min_impedance": true
+    }
+  ],
+  "room": {
+    "name": "Electrical room S6",
+    "length_mm": 6500,
+    "depth_mm": 3200,
+    "floor_rating_kpa": 13,
+    "entrances": 2,
+    "working_space_condition": 2
+  }
+}

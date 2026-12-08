@@ -1,8 +1,8 @@
 """Rule-based reader for switchgear specs, datasheets and project data. OWNER: Udityt0989.
 
 Deterministic (regular expressions, no model). Every value it returns sits inside a quote taken from the page it
-cites, and the quote is checked against that page (docs.excerpt_on_page) and the number against the quote
-(docs.value_in_quote) before it is used. A field stated twice with different values is a conflict: it is reported
+cites: the value is parsed out of that quote (never from elsewhere) and the quote is checked against the page
+(docs.excerpt_on_page) before it is used. A length or weight without a stated unit is not guessed. A field stated twice with different values is a conflict: it is reported
 and left empty (UNKNOWN), never resolved. Anything the patterns do not find stays empty (UNKNOWN).
 Extraction mode is reported as RULE_BASED.
 """
@@ -19,52 +19,147 @@ from equiva.engineering.equipment.switchgear import (FaultSource, SwitchgearConf
 from equiva.schemas import DataProvenance, EvidenceReference, ExtractionMethod, Requirement
 
 MODE = "RULE_BASED"
-_F = r"(\d[\d,]*(?:\.\d+)?)"
+_N = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+_AMP = r"\s*(?:A|amps?|amperes?)\b"
+_KA = rf"{_N}\s*(?P<ku>kA(?:IC)?|k\s*A|kA\s*rms|(?:A|amps?|amperes?)\b)"
+_LU = r"(?P<lu>mm|millimet(?:er|re)s?|inch(?:es)?|in\b\.?|\"|ft\b|feet)"
+_WU = r"(?P<wu>kg|kgs|kilograms?|lbs?\b\.?|pounds?)"
+_PULL = r"pull\s+(?:section|box)|top[- ]entry\s+(?:section|transition)|auxiliary\s+(?:top\s+)?section|transition\s+section"
+_WORDNUM = {"single": 1, "one": 1, "two": 2, "three": 3, "four": 4}
 
 
 def _f(s: str) -> float:
     return float(s.replace(",", ""))
 
 
-# (field, regex, parse(match) -> value). Applied line by line, case-insensitive.
-_SYSTEM = [
-    ("nominal_voltage_v", rf"\b{_F}\s*Y\s*/\s*{_F}\s*V\b", lambda m: _f(m.group(1))),
-    ("voltage_to_ground_v", rf"\b{_F}\s*Y\s*/\s*{_F}\s*V\b", lambda m: _f(m.group(2))),
-    ("phases", r"\b(\d)\s*-?\s*(?:phase|ph)\b", lambda m: int(m.group(1))),
-    ("wires", r"\b(\d)\s*-?\s*wire\b", lambda m: int(m.group(1))),
-    ("frequency_hz", r"\b(50|60)\s*Hz\b", lambda m: float(m.group(1))),
-    ("bus_rating_a", rf"\bmain\s+bus(?:\s+rating)?\s*[:=]?\s*{_F}\s*A\b", lambda m: _f(m.group(1))),
-    ("short_circuit_rating_ka", rf"\bshort[- ]circuit\s+(?:current\s+)?rating\s*[:=]?\s*{_F}\s*kA\b",
-     lambda m: _f(m.group(1))),
-    ("enclosure", r"\benclosure\s*[:=]?\s*((?:NEMA|Type)\s*(?:Type\s*)?\d{1,2}[A-Z]?|IP\s?\d[\dX])",
-     lambda m: re.sub(r"\s+", " ", m.group(1)).upper().replace("TYPE ", "NEMA ").replace("IP ", "IP")),
+def _ka(m: re.Match, g: int = 1) -> Optional[float]:
+    v, u = _f(m.group(g)), (m.group("ku") or "").lower().replace(" ", "")
+    if u.startswith("k"):
+        return v
+    return v / 1000 if v >= 1000 else None          # "65,000 A" -> 65 kA; "65 A" is not a fault rating
+
+
+def _mm(v: float, unit: Optional[str]) -> Optional[float]:
+    u = (unit or "").lower().rstrip(".")
+    if u.startswith("mm") or u.startswith("millimet"):
+        return v
+    if u in ("in", "inch", "inches", '"'):
+        return round(v * 25.4, 1)
+    if u in ("ft", "feet"):
+        return round(v * 304.8, 1)
+    return None                                       # no unit stated: never guessed
+
+
+def _kg(v: float, unit: Optional[str]) -> Optional[float]:
+    u = (unit or "").lower().rstrip(".")
+    if u.startswith("k"):
+        return v
+    if u.startswith("lb") or u.startswith("pound"):
+        return round(v * 0.45359237, 1)
+    return None
+
+
+def _sides(text: str) -> list[str]:
+    t = text.lower()
+    return sorted({s for s in ("top", "bottom") if re.search(rf"\b{s}\b", t)})
+
+
+def _dims(m: re.Match) -> tuple[Optional[float], Optional[float]]:
+    unit = m.group("lu")
+    return _mm(_f(m.group("w")), unit), _mm(_f(m.group("d")), unit)
+
+
+# Rule = (field, regex, parse(match, line) -> value or None, exclude regex or None).
+# Applied to each line, and to "label line + next line" when a label line carries no value (table layouts).
+Rule = tuple[str, str, Callable[[re.Match, str], Any], Optional[str]]
+_VOLT_WYE = rf"\b{_N}\s*Y?\s*/\s*{_N}\s*(?:V|volts?|VAC)\b"
+_DIM_RX = [rf"\b(?P<w>{_N[1:-1]})\s*(?:mm|in\b|inches|\"|ft)?\s*(?:wide|W)\b\s*[x×X]\s*(?P<d>{_N[1:-1]})\s*{_LU}\s*(?:deep|D)\b",
+           rf"\b(?P<w>{_N[1:-1]})\s*(?:wide|W)\s*[x×X]\s*(?P<d>{_N[1:-1]})\s*(?:deep|D)\b[^\d]*?{_LU}",
+           rf"\bW\s*[x×X]\s*D(?:\s*[x×X]\s*H)?\s*(?:\({_LU}\))?\s*[:=]?\s*(?P<w>{_N[1:-1]})\s*[x×X]\s*"
+           rf"(?P<d>{_N[1:-1]})(?:\s*[x×X]\s*{_N})?\s*(?P<lu2>mm|in\b|inches|\"|ft)?"]
+_SYSTEM: list[Rule] = [
+    ("nominal_voltage_v", _VOLT_WYE, lambda m, l: _f(m.group(1)), None),
+    ("voltage_to_ground_v", _VOLT_WYE, lambda m, l: _f(m.group(2)), None),
+    ("phases", r"\b(\d)\s*-?\s*(?:phase|ph|Ø|φ)\b", lambda m, l: int(m.group(1)), None),
+    ("phases", r"\b(single|three)[- ]phase\b", lambda m, l: _WORDNUM[m.group(1).lower()], None),
+    ("wires", r"\b(\d)\s*-?\s*wire\b|\b(\d)W\b", lambda m, l: int(m.group(1) or m.group(2)), None),
+    ("wires", r"\b(two|three|four)[- ]wire\b", lambda m, l: _WORDNUM[m.group(1).lower()], None),
+    ("frequency_hz", r"\b(50|60)\s*-?\s*(?:Hz|hertz|cycles?)\b", lambda m, l: float(m.group(1)), None),
+    ("bus_rating_a", rf"\b(?:main\s+)?(?:horizontal\s+)?bus(?:bar)?(?:\s+(?:rating|ampacity|current))?\s*[:=]?\s*"
+                     rf"(?:of\s+|shall\s+be\s+(?:rated\s+)?(?:at\s+)?|is\s+(?:rated\s+)?|rated\s+(?:at\s+)?)?{_N}{_AMP}",
+     lambda m, l: _f(m.group(1)), r"\bvertical|\bsection\s+bus|\bneutral"),
+    ("bus_rating_a", rf"\b{_N}{_AMP}\s+(?:copper\s+|aluminum\s+|aluminium\s+)?(?:main\s+)?(?:horizontal\s+)?bus\b",
+     lambda m, l: _f(m.group(1)), r"\bvertical|\bneutral"),
+    ("short_circuit_rating_ka", r"\b(?:short[- ]circuit\s+(?:current\s+)?(?:rating|withstand(?:\s+rating)?)|SCCR|"
+                                r"bus\s+(?:bracing|withstand)|withstand\s+rating)\s*[:=]?\s*(?:of\s+|not\s+less\s+than"
+                                r"\s+|minimum\s+|min\.?\s+|braced\s+(?:for|to)\s+)?" + _KA,
+     lambda m, l: _ka(m), r"short[- ]time"),
+    ("short_circuit_rating_ka", r"\bbraced\s+(?:for|to)\s+" + _KA, lambda m, l: _ka(m), r"short[- ]time"),
+    ("enclosure", r"\b(?:NEMA\s*(?:Type\s*)?|Type\s+)(\d{1,2}[A-Z]?)\b",
+     lambda m, l: f"NEMA {m.group(1).upper()}" if re.search(r"enclosure|nema", l, re.I) else None,
+     r"\bSPD\b|surge|\bPB\s*\d"),
+    ("enclosure", r"\bIP\s?(\d[\dX])\b", lambda m, l: f"IP{m.group(1).upper()}", None),
 ]
-_SPEC_ONLY = [
-    ("cable_entry_required", r"\bcable\s+entry\s*[:=]?\s*(top|bottom)\b(?!\s+or\b)", lambda m: m.group(1).lower()),
-    ("cable_entry_required", r"\bcable\s+entry\s*[:=]?\s*(?:top\s+or\s+bottom|bottom\s+or\s+top|either)\b",
-     lambda m: "either"),
+_SPEC_ONLY: list[Rule] = [
+    ("cable_entry_required", r"\b(?:cable|conduit|cables|feeder)s?\b.*\b(?:entry|entrance|enter|arrive|access)\b|"
+                             r"\b(?:entry|entrance)\b.*\b(?:cable|conduit)s?\b|\b(?:top|bottom)[- ](?:entry|fed|feed)\b",
+     lambda m, l: (lambda s: None if not s else "either" if len(s) == 2 else s[0])(_sides(l)), _PULL),
 ]
-_DATASHEET_ONLY = [
-    ("rated_voltage_v", rf"\brated\s+(?:maximum\s+)?voltage\s*[:=]?\s*{_F}\s*V\b", lambda m: _f(m.group(1))),
-    ("main_breaker_a", rf"\bmain\s+(?:breaker|device)\s*[:=]\s*{_F}\s*A\b", lambda m: _f(m.group(1))),
-    ("main_breaker_100pct_rated", r"\bmain\s+(?:breaker|device)\s*[:=].*?\b(100|80)\s*%\s*rated",
-     lambda m: m.group(1) == "100"),
-    ("main_interrupting_ka", rf"\bmain\s+(?:breaker\s+)?interrupting\s+rating\s*[:=]?\s*{_F}\s*kA\b",
-     lambda m: _f(m.group(1))),
-    ("feeder_interrupting_ka", rf"\bfeeder\s+(?:breaker\s+)?interrupting\s+rating\s*[:=]?\s*{_F}\s*kA\b",
-     lambda m: _f(m.group(1))),
-    ("cable_entry", r"\bcable\s+entry\s*[:=]?\s*(top|bottom)(?:\s+(?:or|and)\s+(top|bottom))?",
-     lambda m: sorted({m.group(1).lower(), (m.group(2) or m.group(1)).lower()})),
-    ("width_mm", rf"\b{_F}\s*mm\s+wide\s*x\s*{_F}\s*mm\s+deep", lambda m: _f(m.group(1))),
-    ("depth_mm", rf"\b{_F}\s*mm\s+wide\s*x\s*{_F}\s*mm\s+deep", lambda m: _f(m.group(2))),
-    ("weight_kg", rf"^\s*(?:shipping\s+)?weight\s*[:=]?\s*{_F}\s*kg\b", lambda m: _f(m.group(1))),
-    ("rear_access_required", r"\bno\s+rear\s+access\s+required\b", lambda m: False),
-    ("rear_access_required", r"(?<!no )\brear\s+access\s+(?:is\s+)?required\b",
-     lambda m: True),
-    ("pull_section_width_mm", rf"\bpull\s+section\b.*?{_F}\s*mm\s+wide", lambda m: _f(m.group(1))),
-    ("pull_section_weight_kg", rf"\bpull\s+section\b.*?{_F}\s*kg\b", lambda m: _f(m.group(1))),
-    ("manufacturer", r"^\s*manufacturer\s*:\s*(.+?)\s*$", lambda m: m.group(1)),
-    ("model", r"^\s*model\s*:\s*(.+?)\s*$", lambda m: m.group(1)),
+_DATASHEET_ONLY: list[Rule] = [
+    ("rated_voltage_v", rf"\b(?:rated\s+|max(?:imum)?\s+|rated\s+max(?:imum)?\s+)(?:operating\s+|system\s+)?voltage"
+                        rf"(?:\s+rating)?\s*[:=]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b", lambda m, l: _f(m.group(1)), None),
+    ("rated_voltage_v", rf"\bvoltage\s+(?:rating|class)\s*[:=]?\s*{_N}\s*(?:V|volts?|VAC|Vac)\b",
+     lambda m, l: _f(m.group(1)), None),
+    ("rated_voltage_v", rf"\b{_N}\s*(?:V|volts?|VAC|Vac)\s+(?:max(?:imum)?|class)\b", lambda m, l: _f(m.group(1)), None),
+    ("main_breaker_a", rf"\bmain\s+(?:circuit\s+)?(?:breaker|device|disconnect|protective\s+device)"
+                       rf"(?:\s+(?:rating|frame|size|trip))?\s*[:=]\s*{_N}{_AMP}", lambda m, l: _f(m.group(1)), None),
+    ("main_breaker_a", rf"\b{_N}{_AMP}\s+(?:frame\s+)?main\s+(?:circuit\s+)?(?:breaker|device)\b",
+     lambda m, l: _f(m.group(1)), None),
+    ("main_breaker_100pct_rated", r"\b(100|80)\s*(?:%|percent|pct)\s*(?:-\s*)?(?:rated|continuous|rating)\b|"
+                                  r"\bstandard[- ]rated\b|\bnot\s+100\s*(?:%|percent)",
+     lambda m, l: (None if not re.search(r"\bmain\b", l, re.I) else
+                   False if re.search(r"not\s+100|standard[- ]rated|\b80\s*(?:%|percent|pct)", l, re.I)
+                   else True if re.search(r"\b100\s*(?:%|percent|pct)", l, re.I) else None), None),
+    ("main_interrupting_ka", r"\bmain\s+(?:circuit\s+)?(?:breaker|device)?\s*(?:interrupting\s+(?:rating|capacity)|"
+                             r"AIC|IC\s+rating)\s*[:=]?\s*" + _KA, lambda m, l: _ka(m), None),
+    ("main_interrupting_ka", rf"\bmain\s+(?:circuit\s+)?(?:breaker|device)\b[^;]*?{_N}\s*(?P<ku>kAIC|kA\s+interrupting)",
+     lambda m, l: _f(m.group(1)), None),
+    ("feeder_interrupting_ka", r"\b(?:feeder|branch|distribution)\s+(?:circuit\s+)?(?:breakers?|devices?)?\s*"
+                               r"(?:interrupting\s+(?:rating|capacity)|AIC|IC\s+rating)\s*[:=]?\s*(?:\(min(?:imum)?\.?\)"
+                               r"\s*)?" + _KA, lambda m, l: _ka(m), None),
+    ("feeder_interrupting_ka", rf"\b(?:feeder|branch|distribution)\s+(?:circuit\s+)?(?:breakers?|devices?)\b[^;]*?"
+                               rf"{_N}\s*(?P<ku>kAIC|kA\s+interrupting)", lambda m, l: _f(m.group(1)), None),
+    ("cable_entry", r"\b(?:cable|conduit)s?\s+(?:entry|entrance|access)\b|\b(?:top|bottom)[- ](?:entry|fed|feed)\b|"
+                    r"\b(?:incoming|outgoing)\s+cables?\b",
+     lambda m, l: _sides(l) or None, _PULL + r"|\boption"),
+    ("width_mm", "|".join(f"(?:{r})" for r in _DIM_RX[:1]), lambda m, l: _dims(m)[0], _PULL),
+    ("depth_mm", "|".join(f"(?:{r})" for r in _DIM_RX[:1]), lambda m, l: _dims(m)[1], _PULL),
+    ("width_mm", _DIM_RX[1], lambda m, l: _dims(m)[0], _PULL),
+    ("depth_mm", _DIM_RX[1], lambda m, l: _dims(m)[1], _PULL),
+    ("width_mm", _DIM_RX[2], lambda m, l: _mm(_f(m.group("w")), m.group("lu") or m.group("lu2")), _PULL),
+    ("depth_mm", _DIM_RX[2], lambda m, l: _mm(_f(m.group("d")), m.group("lu") or m.group("lu2")), _PULL),
+    ("width_mm", rf"^\s*(?:overall\s+|total\s+|line-?up\s+|assembly\s+)?width\s*(?:\({_LU}\))?\s*[:=]?\s*"
+                 rf"(?P<v>{_N[1:-1]})\s*(?P<lu2>mm|in\b|inches|\"|ft)?",
+     lambda m, l: _mm(_f(m.group("v")), m.group("lu") or m.group("lu2")), _PULL + r"|\bsection\s+width|\bper\s+section"),
+    ("depth_mm", rf"^\s*(?:overall\s+|total\s+|assembly\s+)?depth\s*(?:\({_LU}\))?\s*[:=]?\s*"
+                 rf"(?P<v>{_N[1:-1]})\s*(?P<lu2>mm|in\b|inches|\"|ft)?",
+     lambda m, l: _mm(_f(m.group("v")), m.group("lu") or m.group("lu2")), _PULL),
+    ("weight_kg", rf"\b(?:shipping\s+|approx(?:imate|\.)?\s+|total\s+|installed\s+|net\s+)?weight\s*"
+                  rf"(?:\((?:approx\.?|{_WU})\))?\s*[:=]?\s*(?:approx\.?\s*|~\s*)?(?P<v>{_N[1:-1]})\s*(?P<wu2>kg|kgs|lbs?\b|pounds?)?",
+     lambda m, l: _kg(_f(m.group("v")), m.group("wu") or m.group("wu2")), _PULL + r"|\bper\s+section|\bfloor"),
+    ("rear_access_required", r"\bno\s+rear\s+access\b|\bfront[- ]access(?:ible)?\s+only\b|\bfront[- ]accessible\b|"
+                             r"\bfront[- ]connected\b|\brear\s+access\s+not\s+required\b|\bagainst\s+(?:a|the)\s+wall\b",
+     lambda m, l: False, r"\bfront\s+and\s+rear\b|\brear[- ]accessible\b(?!.*\bno\b)"),
+    ("rear_access_required", r"(?<!no )\brear\s+access\s+(?:is\s+)?required\b|\bfront\s+and\s+rear\s+access(?:ible)?\b"
+                             r"|\brear[- ]accessible\b|\brear\s+access\s+for\b",
+     lambda m, l: None if re.search(r"\bno\s+rear|\bnot\s+required|\bnot\s+rear", l, re.I) else True, None),
+    ("pull_section_width_mm", rf"(?:{_PULL})\b.*?(?P<v>{_N[1:-1]})\s*{_LU}\s*(?:wide|W\b|width)?",
+     lambda m, l: _mm(_f(m.group("v")), m.group("lu")), None),
+    ("pull_section_weight_kg", rf"(?:{_PULL})\b.*?(?P<v>{_N[1:-1]})\s*{_WU}",
+     lambda m, l: _kg(_f(m.group("v")), m.group("wu")), None),
+    ("manufacturer", r"^\s*(?:manufacturer|mfr\.?|make|brand)\s*[:=]\s*(.+?)\s*$", lambda m, l: m.group(1), None),
+    ("model", r"^\s*(?:model|catalog(?:ue)?\s+(?:no\.?|number)|series)\s*[:=]\s*(.+?)\s*$", lambda m, l: m.group(1),
+     None),
 ]
 _UNITS = {"nominal_voltage_v": "V", "voltage_to_ground_v": "V", "bus_rating_a": "A", "rated_voltage_v": "V",
           "short_circuit_rating_ka": "kA", "main_breaker_a": "A", "main_interrupting_ka": "kA",
@@ -77,38 +172,55 @@ _REQ_KEY = {"nominal_voltage_v": "nominal_voltage", "voltage_to_ground_v": "nomi
             "enclosure": "enclosure", "cable_entry_required": "cable_entry"}
 
 
-def _scan(path: str, rules: list[tuple[str, str, Callable]], source_type: str, title: str,
+def _candidates(text: str) -> list[tuple[str, bool]]:
+    """(text, is_pair): every line, plus 'label line + next line' when the label line carries no number and is
+    short (a table cell split from its value). Pairs are used for a field only if no single line gave it."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    out = [(ln, False) for ln in lines]
+    for a, b in zip(lines, lines[1:]):
+        if not re.search(r"\d", a) and len(a) <= 45 and not a.endswith("."):
+            out.append((f"{a} {b}", True))
+    return out
+
+
+def _scan(path: str, rules: list[Rule], source_type: str, title: str,
           provenance: DataProvenance) -> tuple[dict[str, Any], dict[str, EvidenceReference], list[str]]:
     pages = docs.page_texts(path)
-    found: dict[str, list[tuple[Any, EvidenceReference]]] = {}
+    found: dict[str, list[tuple[Any, EvidenceReference, bool]]] = {}
     for pno, text in pages:
-        for line in text.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            for field, rx, parse in rules:
-                m = re.search(rx, line, re.IGNORECASE)
+        for cand, is_pair in _candidates(text):
+            for field, rx, parse, exclude in rules:
+                if exclude and re.search(exclude, cand, re.IGNORECASE):
+                    continue
+                m = re.search(rx, cand, re.IGNORECASE)
                 if not m:
                     continue
-                value = parse(m)
+                try:
+                    value = parse(m, cand)
+                except (ValueError, TypeError, IndexError):
+                    value = None
+                if value is None:
+                    continue
+                ok, _ = docs.excerpt_on_page(cand, pages, pno)     # the quote is really on the cited page
+                if not ok:
+                    continue
                 ev = EvidenceReference(source_type=source_type, document_title=title, file_or_url=path, page=pno,
-                                       excerpt=line, extraction_method=ExtractionMethod.DETERMINISTIC,
+                                       excerpt=cand, extraction_method=ExtractionMethod.DETERMINISTIC,
                                        provenance=provenance)
-                ok, _ = docs.excerpt_on_page(line, pages, pno)
-                if ok and (not isinstance(value, (int, float)) or isinstance(value, bool)
-                           or docs.value_in_quote(float(value), None, line)):
-                    found.setdefault(field, []).append((value, ev))
+                found.setdefault(field, []).append((value, ev, is_pair))
     values: dict[str, Any] = {}
     evidence: dict[str, EvidenceReference] = {}
     warnings: list[str] = []
     for field, hits in found.items():
-        distinct = {json.dumps(v, sort_keys=True) for v, _ in hits}
+        singles = [h for h in hits if not h[2]]
+        hits = singles or hits
+        distinct = {json.dumps(v, sort_keys=True) for v, _, _ in hits}
         if len(distinct) > 1:
-            quotes = "; ".join(f"p{e.page}: \"{e.excerpt}\"" for _, e in hits)
+            quotes = "; ".join(f"p{e.page}: \"{e.excerpt}\"" for _, e, _ in hits)
             warnings.append(f"{Path(path).name}: {field} stated with different values ({quotes}) - left UNKNOWN; "
                             "ask which one applies")
             continue
-        values[field], evidence[field] = hits[0]
+        values[field], evidence[field] = hits[0][0], hits[0][1]
     return values, evidence, warnings
 
 
@@ -217,10 +329,12 @@ def build_system(spec_path: str, project_data_path: Optional[str]) -> tuple[Swit
 def looks_like_switchgear(spec_path: str) -> bool:
     """Strong signal only: names a switchboard / switchgear as the equipment, gives a main bus rating, and never
     mentions a pump. A transformer spec that mentions a 'switchgear interface' does not qualify."""
-    text = " ".join(t for _, t in docs.page_texts(spec_path))
-    low = text.lower()
+    pages = docs.page_texts(spec_path)
+    low = " ".join(t for _, t in pages).lower()
     if "pump" in low:
         return False
     named = re.search(r"\b(?:section\s+26\s+2[34]\s+\d\d|switchboards?\b|low[- ]voltage\s+switchgear)", low)
-    bus = re.search(rf"\bmain\s+bus(?:\s+rating)?\s*[:=]?\s*{_F}\s*A\b", text, re.IGNORECASE)
+    bus_rules = [r for r in _SYSTEM if r[0] == "bus_rating_a"]
+    bus = any(re.search(rx, cand, re.IGNORECASE) and not (ex and re.search(ex, cand, re.IGNORECASE))
+              for _, text in pages for cand, _ in _candidates(text) for _, rx, _, ex in bus_rules)
     return bool(named and bus)
