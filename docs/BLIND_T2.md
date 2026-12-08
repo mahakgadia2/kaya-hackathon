@@ -52,6 +52,14 @@ recorded verdicts would have been quota artefacts. It wrote no results file. Its
 - `gemini-3.5-flash-lite` is a lighter model than the `gemini-3.5-flash` used for the pump baseline. The switchgear
   comparison therefore favours Equiva, and the score says so.
 
+**Amendment 3, 12:20 IST, before the pump part and before any scoring or reveal.**
+- The supplementary switchgear baseline ran all 30 cases on `gemini-3.5-flash-lite` (commit `ad76756`, 30 live calls,
+  none failed). Equiva's answers in it are identical to the recorded switchgear part.
+- So that one baseline model covers all 60 cases, the pump part also runs its baseline on `gemini-3.5-flash-lite`.
+  The aborted first attempt's pump baseline answers (`gemini-3.5-flash`, Q1-1 to Q2-4) are not scored.
+- Equiva's own pump language steps use `gemini-3.5-flash`, the model configured for Equiva. They run after that
+  model's free quota resets (13:30 IST); cases it cannot cover are recorded as not run.
+
 Honest limits, stated up front: the same agent wrote the generator and the code under test, so "unseen" means
 written after the code was frozen, not written by a stranger. The pump cases need a live model to read the
 documents; the switchgear cases use a rule-based reader and no model.
