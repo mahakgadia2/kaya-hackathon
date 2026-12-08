@@ -17,6 +17,8 @@ to Amber, and the `scripts/amber_standin.py` agent is a labelled stand-in, not A
 
 ## At a glance
 
+**Judges: [JUDGES.md](JUDGES.md) is a five-minute path through everything.**
+
 **Try it now, nothing to install: https://equiva.onrender.com**
 - The agent chat is at `/app/chat`; the review dashboard is at `/index.html` (follow the yellow guide box).
 - It runs with no API key, replaying recorded Gemini outputs.
@@ -92,10 +94,10 @@ applied correctly, not that the rules are right (see [§8](#8-measured-results))
 | Spec and submittal compliance | `review_submittal`, deviation notice | **Built**: line by line, citing spec page and datasheet page, undeclared deviations flagged |
 | Product discovery | `discover_candidates`, then physics verification | **Built** over a curated synthetic catalogue; no live web search |
 | Schedule and delivery risk | `forecast_readiness`, `calculate_commissioning_readiness` | **Partial**: equipment ready-for-service day with P10/P50/P90 and chance by the target day; not a whole-project schedule analysis |
-| Lead time prediction | `forecast_readiness` | **Partial**: ranges from the quoted lead time plus stated slip assumptions; no model trained on real delivery history (we have none) |
+| Lead time prediction | `forecast_readiness`, `leadtime_prior` | **Partial**: ranges from the quoted lead time plus stated slip assumptions, checked against cited market priors for switchgear and transformers; no prior for pumps or UPS (no source found); no model trained on real delivery history (we have none) |
 | Vendor and subcontractor discovery | `discover_vendors` | **Not built** beyond the curated demo supplier list |
-| Vendor pre-qualification | none | **Not built** |
-| Private deployment | provider-agnostic `equiva/llm.py`; deterministic core | **Partial**: engineering, commercial and governance run fully offline, and language steps replay cached outputs or use rule-based FIXTURE mode; no local open-weight model is served |
+| Vendor pre-qualification | `prequalify_vendor` | **Partial**: scorecard (pass / review / fail / not run) from evidence supplied or cited, with each quote verified; it does not search licence, sanctions or court registries itself |
+| Private deployment | `EQUIVA_LLM_PROVIDER=ollama`, `compose.offline.yml` ([PRIVATE_DEPLOYMENT.md](docs/PRIVATE_DEPLOYMENT.md)) | **Partial**: engineering, commercial and governance run fully offline, and the language steps can call a local Ollama model with the same schema, cache and logging. **Not measured**: no local model was run on our machine, so there is no local-vs-Gemini figure |
 
 Beyond the list, these are Equiva's own specialists:
 - physics verification of each candidate in the real system
@@ -251,7 +253,8 @@ print(r.result["plain_summary"])
 
 The tool takes a spec PDF, supplier datasheet(s), a curve table (CSV, units in the column names) and project data.
 It returns one of DIRECT / CONDITIONAL / INSUFFICIENT_EVIDENCE / INCOMPATIBLE, or **OUT_OF_SCOPE**, which hands
-anything that isn't a centrifugal pump to a human instead of guessing.
+anything that isn't a centrifugal pump or low-voltage switchgear to a human instead of guessing. Switchgear needs a
+spec, one datasheet and a project JSON (fault sources, operating states, room); see [JUDGES.md](JUDGES.md) §2.
 
 **→ Full input format and rules: [`data/screen_your_own/README.md`](data/screen_your_own/README.md)**
 
@@ -259,7 +262,7 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 - `.mcp.json` registers the server for Claude Code in this folder. Any MCP client can launch
   `python -m equiva.mcp_server`, or connect over HTTP with `--http`.
-- Every one of the 29 tools returns the same envelope:
+- Every one of the 33 tools returns the same envelope:
 
 ```json
 { "tool_name": "...", "status": "OK | PARTIAL | NEEDS_HUMAN | ERROR",
@@ -276,11 +279,12 @@ anything that isn't a centrifugal pump to a human instead of guessing.
 
 ## 6. The specialists
 
-All 29 tools are listed in `equiva/mcp_server.py`. Grouped by job:
+All 33 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 
 | Specialist | MCP tools | What makes it reliable |
 |---|---|---|
-| **One-call screening** | `screen_substitution` | Documents in, verdict out. Non-pumps are refused with a hand-off. |
+| **One-call screening** | `screen_substitution` | Documents in, verdict out, for centrifugal pumps and low-voltage switchgear. Other equipment (and switchgear above 600 V) is refused with a hand-off. |
+| **Equipment classes** | `list_equipment_classes`, `verify_switchgear` | One interface per class (required fields, operating scenarios, repair library, unsupported list). Low-voltage switchgear: available fault current per operating state (transformer, generator and motor contributions) against SCCR and interrupting ratings; NEC 215.3 continuous loading of an 80 %- or 100 %-rated main; NEC 110.26 working space and egress; enclosure; cable entry; floor load. Read by a rule-based reader with a verified quote per value. Protection coordination, arc flash, X/R asymmetry, seismic and heat are UNKNOWN. |
 | **Spec intelligence** | `extract_requirements` | Page-level citations, each checked against the PDF text. Units normalised with Pint. GPM and revision conflicts flagged, never resolved. |
 | **Spec & submittal compliance** | `review_submittal` | Line by line: COMPLIES / DEVIATES / MISSING, citing the spec page **and** the datasheet page. Undeclared deviations are flagged. |
 | **Pump-curve digitiser (chart image)** | `digitize_pump_curve` | Vision reading of every gridline, then deterministic checks: unambiguous units, inside the axes, head falls with flow, smoothness, agreement with the datasheet's rated point. Output is a curve table in the same CSV format, always marked for engineer verification. On the demo chart it reads within 0.23 m of the true curve, and the operating points come out within 0.16 m³/h. |
@@ -289,8 +293,10 @@ All 29 tools are listed in `equiva/mcp_server.py`. Grouped by job:
 | **Engineering verification** | `verify_operating_envelope`, `check_equipment_interfaces`, `verify_candidate` | Operating point in every scenario, NPSH, motor loading across the envelope, electrical / mechanical / material interfaces. Analyses not implemented are reported as UNKNOWN. Every verdict is re-checked with the head curve at ±3 %; one that changes is flagged as fragile and sent to a person. |
 | **Counterfactual repair** | `evaluate_modification`, `screen_speed_or_impeller_change`, `list_modification_types` | Bounded library. The spool is implemented in full, including new failures it causes. The affinity-law window gives the speed or impeller size to ask the manufacturer about. |
 | **Supplier sourcing** | `discover_vendors`, `generate_rfq`, `process_supplier_reply`, `generate_technical_clarification` | Human approval before anything is sent, with idempotency keys. Replies are treated as untrusted: injection attempts are flagged, duplicates ignored. Questions come from engineering findings. |
+| **Vendor pre-qualification** | `prequalify_vendor` | Licence, safety (EMR), financial health, legal history and sanctions screening from evidence the caller supplies or cites. Each record must name the vendor and quote its source; a quote not found on the cited page is rejected. Conflicts are shown, never resolved. Checks with no evidence are `not_run`. Always needs a person; it never qualifies a vendor by itself. |
 | **Bid leveling** | `level_bids`, `compare_quotations` | Common scope matrix. Excluded scope gets plug costs, labelled as assumptions. Condition flags. Award goes only to technically viable bids. |
 | **Cost & readiness** | `calculate_installed_cost`, `calculate_commissioning_readiness`, `forecast_readiness`, `rank_substitutions` | Unknown costs stay unknown. Ready day = max(delivery, site readiness) + install + test, plus P10/P50/P90 ranges from a seeded Monte Carlo. Hard constraints are applied before Pareto ranking. |
+| **Market lead-time prior** | `leadtime_prior` (also `forecast_readiness(..., equipment_category=...)`) | P10/P50/P90 weeks from order from cited public reports (Wood Mackenzie 2025: switchgear 44 wk, power transformers 128 wk, GSU 143 wk; NREL 2024: distribution transformers up to 2 years). The quoted figure is REAL_SOURCE and the spread is a labelled assumption. A quote shorter than the market P10 is flagged. Pumps and UPS have no cited source, so they have no prior ([LEADTIME_PRIORS.md](docs/LEADTIME_PRIORS.md)). |
 | **Governance** | `check_release`, `validate_approval`, `diff_configuration`, `diff_quote` | Approvals are pinned to configuration, quote, requirements and modification revisions. A manager can never clear a technical failure. A material change voids the affected approvals. |
 | **Goods-receipt check** | `check_delivered_equipment` | The delivered unit's nameplate (typed, or read from a photo) is compared with the configuration revision the purchase order approved. A field not read stays UNKNOWN. A difference (e.g. an unapproved 18.5 kW motor) stops installation and reopens engineering review. |
 | **Order handoff** | `prepare_order_handoff` | What exactly the buying agent (e.g. Amber) should order, from whom, on what terms and by which day, or why nothing may be ordered yet. READY only when every release gate passes. It then carries the exact configuration, PO clauses that lock it, the supplier's written hold and the goods-receipt checklist. A blocked package carries no order lines at all, only who has to act. After a supplier change it says amend, never order twice. Equiva never places the order. |
@@ -310,7 +316,7 @@ All 29 tools are listed in `equiva/mcp_server.py`. Grouped by job:
    engineering · commercial · governance       (root-finding, PCHIP curves, Darcy–Weisbach, CPM, seeded Monte Carlo)
             │ ToolResponse envelope
             ▼
-   services  ──►  MCP server (29 tools)   ──►  any agent (e.g. the Amber stand-in)
+   services  ──►  MCP server (33 tools)   ──►  any agent (e.g. the Amber stand-in)
              └─►  REST API + review console ──►  people (engineer · manager · procurement)
    workflow orchestrator: persistent state machine (SQLite), audit log, notifications
 ```
@@ -403,8 +409,11 @@ of Equiva's code.
 
 ## 11. Limitations
 
-- **Physics verification covers fixed-speed centrifugal pumps** in closed chilled-water loops. Parallel pumps,
-  variable-speed control and other equipment are refused or flagged, not modelled. The procurement specialists
+- **Physics verification covers fixed-speed centrifugal pumps** in closed chilled-water loops and **low-voltage
+  (≤ 600 V) switchgear** (fault duty, continuous loading, working space, enclosure, entry, floor load). Parallel pumps,
+  variable-speed control, medium-voltage gear and other equipment are refused or flagged, not modelled.
+- **Real switchgear documents are read by rules, not a model.** On 10 public specs and product sheets the first run
+  filled 12 fields wrongly from option lists and metering lines ([REAL_T2.md](docs/REAL_T2.md)). The procurement specialists
   (extraction, compliance, leveling, readiness, governance) are not pump-specific.
 - **Analyses not implemented:** nozzle loads, pipe stress, foundations, hydraulic transients and electrical
   protection coordination. They are reported as UNKNOWN and need a named engineer's clearance before release.

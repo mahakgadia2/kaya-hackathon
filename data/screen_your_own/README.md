@@ -5,8 +5,13 @@ CONDITIONAL_EQUIVALENT, INSUFFICIENT_EVIDENCE, INCOMPATIBLE, or OUT_OF_SCOPE (ha
 the operating point in every scenario, what fails, what cannot be checked yet and why, and which supplier deviations
 were not declared. For an incompatible near-miss it adds the speed or impeller size to ask the manufacturer about.
 
-Equiva screens **centrifugal pumps** only. Anything else (transformers, switchgear, chillers, positive-displacement
-pumps...) is refused with a hand-off, never guessed.
+Equiva screens **centrifugal pumps** and **low-voltage (≤ 600 V) switchgear**. Anything else (transformers,
+medium-voltage gear, chillers, positive-displacement pumps...) is refused with a hand-off, never guessed.
+
+**Switchgear** needs a spec PDF, exactly one datasheet PDF and a project JSON with the fault sources, operating
+states and room, in the shape of `data/demo/swgr1/swgr1_project_data.json`. No curve table and no language model
+are needed: the reader is rule-based and every value it takes carries a verified quote. The rest of this page is
+about pumps.
 
 ## What to provide
 
