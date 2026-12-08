@@ -201,3 +201,26 @@ def test_spec_reader_prose_style():
     assert values["nominal_voltage_v"] == 208 and values["voltage_to_ground_v"] == 120
     assert values["required_bus_a"] == 800 and values["required_sccr_ka"] == 42
     assert values["cable_entry_required"] == "bottom"
+
+
+def test_repair_that_does_not_fit_makes_the_verdict_incompatible():
+    """Bottom-entry only; the top-entry pull section is offered but the line-up then outgrows the 6000 mm wall
+    (5600 + 600 = 6200 mm). The only route fails, so the candidate is INCOMPATIBLE, not CONDITIONAL."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_textbox(pymupdf.Rect(40, 40, 555, 800), (
+        "Manufacturer: DEMO-MFR-LONG [SYNTHETIC]\nRated voltage: 600 V maximum\nSystem: 3-phase, 4-wire, 60 Hz\n"
+        "Main bus rating: 2000 A\nMain breaker: 2000 A, 100 % rated\nShort-circuit current rating: 65 kA at 480 V\n"
+        "Main breaker interrupting rating: 65 kA\nFeeder breaker interrupting rating: 65 kA\nEnclosure: NEMA 1\n"
+        "Cable entry: bottom only\nTop-entry pull section (option): 600 mm wide, 280 kg\n"
+        "Dimensions: 5600 mm wide x 1524 mm deep\nShipping weight: 3900 kg\nAccess: front accessible"), fontsize=10)
+    target = ROOT / "data" / "demo" / "swgr1" / "_tmp_long.pdf"
+    doc.save(target)
+    try:
+        r = screening_svc.screen_substitution(SPEC, str(target.relative_to(ROOT)), project_data_path=PROJECT)
+    finally:
+        target.unlink()
+    assert r.result["verdict"] == "INCOMPATIBLE"
+    assert r.result["repair"]["verdict"] == "INCOMPATIBLE"
+    assert any("room_length" == c["requirement_key"] and c["status"] == "FAIL"
+               for c in r.result["engineering_result"]["checks"])

@@ -388,6 +388,14 @@ def _screen_switchgear(spec_path: str, datasheet_path: Optional[str], project_da
                  "verdict": getattr((rep.result or {}).get("classification"), "value",
                                     (rep.result or {}).get("classification"))}
     label = f"{cfg.manufacturer} {cfg.model}".strip()
+    if after and verdict == Classification.CONDITIONAL_EQUIVALENT.value and after["verdict"] in (
+            Classification.INCOMPATIBLE.value, Classification.INSUFFICIENT_EVIDENCE.value):
+        # the repair is the only route to CONDITIONAL; if the repaired line-up fails (or cannot be checked), so
+        # does the candidate
+        warnings.append(f"as offered: CONDITIONAL_EQUIVALENT only through {after['repair_id']}; with it: "
+                        f"{after['verdict']} - the verdict is the repaired one")
+        verdict = after["verdict"]
+        er = after["engineering_result"] or er
 
     def where(c: dict) -> str:
         return c["requirement_key"] + (f" [{c['scenario']}]" if c.get("scenario") else "")
