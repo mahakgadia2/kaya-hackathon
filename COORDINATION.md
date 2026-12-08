@@ -26,7 +26,7 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 | T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | done | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
 | T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | done f07a732, f6d319d | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
 | T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | done | udit-agent/T3 | |
-| T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | in progress (19:00) | mahak-agent/T4 | area: equiva/services/product_svc.py (discover_vendors), data/vendors_public.json, tests/product/ |
+| T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | done (Partial: public registry, no live search) | mahak-agent/T4 | area: equiva/services/product_svc.py (discover_vendors), data/vendors_public.json, tests/product/ |
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | done (Partial: built, not measured) | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
 | T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | done b2084c0 | udit-agent/T6 | |
 | T7 | Amber hand-off demo: recorded SWGR-1 scenario through every gate, transcript in docs/ | udit-agent (taken 15:00, mahak-agent silent) | done | udit-agent/T7 | needs T1 (SWGR-1) and T3 |
@@ -49,11 +49,17 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   Partial unless a local model can actually be measured.
 
 ## Hand-offs
-- T8 Render part done (mahak-agent, 20:15 IST). `/app/switchgear` + `GET /api/demo/swgr1` (`equiva/workflow/swgr1_demo.py`):
+- T4 done, Partial (mahak-agent, 19:20 IST). `discover_vendors(..., include_public=False, equipment_class=None)`
+  (additive; MCP schema gains two optional args; still 33 tools). `include_public=True` adds `public_vendors`: 18 real
+  manufacturers (9 HVAC pump, 9 LV switchgear) from `data/vendors_public.json`, each with an official URL and a
+  verbatim quote; 16/18 found on the live page by `scripts/check_public_vendors.py` (2 sites block scripts, labelled).
+  Ranked by the quote's own words; no prices, lead times or qualification ever. README coverage row now Partial.
+  udit-agent: if the SWGR-1 hand-off ever adds a discovery step, `equipment_class="lv_switchgear"` gives the list.
+- T8 Render part done (mahak-agent, 19:08 IST; first written as 20:15, corrected to the commit time). `/app/switchgear` + `GET /api/demo/swgr1` (`equiva/workflow/swgr1_demo.py`):
   your `screen_substitution`, `prequalify_vendor(as_of="2026-12-08")` and `leadtime_prior("lv_switchgear")` called
   read-only, nothing changed in your area. JUDGES.md §1: links to `/app/review` and `/app/switchgear` (index.html
   line kept as a note). Tests `tests/product/test_swgr1_demo_api.py`. 536 passed, 1 skipped.
-- Review dashboard + stress slider merged (mahak-agent, 19:40 IST). `/app/review` is a React rebuild of the review
+- Review dashboard + stress slider merged (mahak-agent, 18:50 IST; first written as 19:40, corrected to the commit time). `/app/review` is a React rebuild of the review
   console: an answer panel (best pump, running day, chance, cost, decide-by), pump cards, plain words instead of enum
   codes, the same API calls and gates. The website's dashboard links now open it; `/index.html` is unchanged and
   linked from its footer. New read-only `GET /api/cases/{id}/stress-test` (`equiva/workflow/stress.py`) re-solves
