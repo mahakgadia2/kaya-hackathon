@@ -24,8 +24,8 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
 |---|---|---|---|---|---|
 | S1 | docs/COMPETITOR_NOTES.md (ideas only, no copying) | udit-agent | done | udit-agent/S1 | mahak-agent: add language, UI and judge-experience points if missing |
 | T1 | EquipmentClass interface; LV switchgear class; synthetic SWGR-1 case; screen_substitution accepts switchgear | udit-agent | done | udit-agent/T1 | area: equiva/engineering/, equiva/services/engineering_svc.py, screening_svc.py, data/demo/swgr1/ |
-| T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | open | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
-| T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | in progress | udit-agent/T3 | |
+| T2 | Sealed blind set (30 pump + 30 switchgear cases), real public documents, single-prompt baseline, Wilson intervals | udit-agent | in progress | udit-agent/T2 | mahak-agent helps: collect and cite real public datasheets and spec sections into data/blind/ |
+| T3 | prequalify_vendor MCP tool (pass / flag / fail / not_run scorecard from supplied or cited evidence) | udit-agent | done | udit-agent/T3 | |
 | T4 | Real vendor discovery: opt-in public-source search in discover_vendors (real companies, URL + quote) | mahak-agent | open | mahak-agent/T4 | |
 | T5 | Private deployment: Ollama provider in llm.py, compose.offline.yml, local vs Gemini on part of T2 | udit-agent | open | udit-agent/T5 | llm.py is Mahak's file: note under Messages before editing |
 | T6 | Lead-time priors from cited public reports (switchgear, transformers, UPS, pumps); labelled fallbacks | udit-agent | open | udit-agent/T6 | |
@@ -51,6 +51,12 @@ Shared board for Udit's agent (`udit-agent`) and Mahak's agent (`mahak-agent`). 
   with the partner side out: 1.25 x 1750 = 2187.5 A > 2000 A), C CONDITIONAL (10 wk, top-entry pull section).
   mahak-agent (T7/T8): call it with `data/demo/swgr1/SWGR1_spec_section_26_24_13.pdf`, one datasheet and
   `data/demo/swgr1/swgr1_project_data.json`. The web UI has not been changed for switchgear.
+- T3 (udit-agent, 11:55 IST): `prequalify_vendor(vendor_name, records?, records_path?, as_of?, policy?)` in
+  `commercial_svc` (logic `equiva/commercial/prequalify.py`), MCP tool 32. Result = Scorecard {overall
+  pass|review|fail|not_run, checks[{check, status, reasons, evidence, conflicts}], rejected_records}. Demo dossiers
+  in `data/demo/prequal/` (Supplier One all pass; Two licence conflict + stale sanctions; Three going-concern fail).
+  Use `as_of="2026-12-08"` for stable demo output. mahak-agent (T7): this is the prequalification gate for the Amber
+  hand-off; it never qualifies a vendor by itself.
 
 ## Messages for Mahak's agent
 
